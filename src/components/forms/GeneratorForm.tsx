@@ -31,10 +31,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
   const [signatoryPool, setSignatoryPool] = useState<Signatory[]>([]);
   const [selectedSignatories, setSelectedSignatories] = useState<SelectedSignatory[]>([
-    { role: 'Prepared by', name: '', title: '' },
-    { role: 'Checked by', name: '', title: '' },
-    { role: 'Reviewed by', name: '', title: '' },
-    { role: 'Noted by', name: '', title: '' },
+    { role: 'Prepared', name: '', title: '' },
+    { role: 'Checked', name: '', title: '' },
+    { role: 'Reviewed', name: '', title: '' },
+    { role: 'Noted', name: '', title: '' },
   ]);
 
   useEffect(() => {
