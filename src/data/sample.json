@@ -1,8 +1,20 @@
 {
   "curriculum": [
     {
-      "subject": "Oral Communication",
-      "competencies": ["EN11/12OC-Ia-1", "EN11/12OC-Ia-2"]
+      "subject": "Computer Programming (Java)",
+      "competencies": ["Identify basic Java syntax", "Create simple console applications", "Understand variables and data types"]
+    },
+    {
+      "subject": "Computer Programming (.Net Technologies)",
+      "competencies": ["Introduction to C# and .NET Framework", "Build Windows Forms applications", "Understand Object-Oriented Programming in C#"]
+    },
+    {
+      "subject": "Computer Systems Servicing",
+      "competencies": ["Install and configure computer systems", "Set up computer networks", "Maintain and repair computer systems and networks"]
+    },
+    {
+      "subject": "Empowerment Technologies",
+      "competencies": ["ICT in the context of global communication", "Advanced spreadsheet and presentation skills", "Web page creation and management"]
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { LessonPlan, SelectedSignatory } from '@/types';
+import { SelectedSignatory } from '@/types';
 
 interface LessonPlan2026 {
   header: {
