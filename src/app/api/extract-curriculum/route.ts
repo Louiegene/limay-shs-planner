@@ -19,10 +19,17 @@ export async function POST(req: NextRequest) {
     const model = getGeminiModel();
 
     const prompt = `
-      You are an expert DepEd curriculum analyst. 
-      Attached is the Curriculum Guide for the subject: ${subject}.
+      You are an expert DepEd curriculum analyst for Senior High School. 
+      Attached is the complete Curriculum Guide for the subject: ${subject}.
       
-      Extract the Learning Competencies and group them by Term (e.g., Term 1, Term 2, Term 3) and Week.
+      Your task is to extract ALL Learning Competencies for the ENTIRE duration of the subject (typically 2 semesters or 3 terms).
+      
+      Requirements:
+      1. Group the competencies by Term: "Term 1", "Term 2", and "Term 3".
+      2. If the document uses "Quarters" instead of "Terms", map them accordingly (e.g., Quarter 1 & early Quarter 2 to Term 1, etc.), ensuring all weeks are accounted for.
+      3. For each Term, list the competencies by Week (Week 1, Week 2, etc.).
+      4. Ensure NO weeks or competencies are skipped. Process the document from start to finish.
+      
       Return the data strictly as a JSON object with this structure:
       {
         "subject": "${subject}",
@@ -40,9 +47,9 @@ export async function POST(req: NextRequest) {
       }
       
       Important:
-      1. Only return valid JSON. No markdown formatting or extra text.
-      2. If a week spans multiple competencies, list them all.
-      3. Focus on accurate extraction from the text in the PDF.
+      - Only return valid JSON. No markdown backticks or preamble.
+      - If a week has many competencies, include them all in the array.
+      - Focus on high accuracy and completeness.
     `;
 
     const result = await model.generateContent([

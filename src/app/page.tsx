@@ -6,7 +6,7 @@ export default function Home() {
       <div className="max-w-4xl w-full space-y-12 text-center">
         <header className="space-y-4">
           <h1 className="text-5xl font-extrabold tracking-tight text-blue-700">
-            Limay SHS Lesson Planner
+            Limay SHS Lesson Plan Generator
           </h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Generate, manage, and export professional lesson plans for Limay Senior High School with the power of AI.
