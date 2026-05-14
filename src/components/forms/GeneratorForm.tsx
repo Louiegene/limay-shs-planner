@@ -90,7 +90,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Failed to generate lesson');
       
-      onGenerate(data.lessonPlan);
+      onGenerate({ ...data.lessonPlan, signatories: selectedSignatories });
     } catch (error: any) {
       alert(error.message);
     } finally {

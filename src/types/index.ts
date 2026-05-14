@@ -4,6 +4,7 @@ export interface LessonPlan {
   term: string;
   week: number;
   content: string;
+  signatories?: SelectedSignatory[];
 }
 
 export interface Signatory {
