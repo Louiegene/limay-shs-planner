@@ -9,5 +9,11 @@ export interface LessonPlan {
 export interface Signatory {
   id: string;
   name: string;
+  title: string;
+}
+
+export interface SelectedSignatory {
   role: string;
+  name: string;
+  title: string;
 }
