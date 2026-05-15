@@ -1,43 +1,10 @@
-import { SelectedSignatory } from '@/types';
-
-interface LessonPlan2026 {
-  header: {
-    teacher: string;
-    learning_area: string;
-    grade_level: string;
-    section_time: string;
-  };
-  curriculum_integration: {
-    learning_competencies: string[];
-    objectives_per_session: string[];
-  };
-  learning_resources: {
-    session_1: string[];
-    session_2: string[];
-    session_3: string[];
-  };
-  instructional_flow: {
-    session_1: {
-      pre_lesson: string;
-      learning_experience: string[];
-    };
-  };
-  assessment_extension: {
-    integration: string;
-    formative_assessment: string;
-    extended_learning: string;
-  };
-  reflection_disclosure: {
-    reflection: string;
-    ai_disclosure: string;
-  };
-}
+import { SelectedSignatory, DepEdLessonPlan } from '@/types';
 
 export default function LessonPreview({ 
   data, 
   signatories 
 }: { 
-  data: LessonPlan2026 | null;
+  data: DepEdLessonPlan | null;
   signatories?: SelectedSignatory[];
 }) {
   if (!data) {
@@ -58,128 +25,252 @@ export default function LessonPreview({
     );
   }
 
-  // Use signatories from prop or from data if available
-  const displaySignatories = signatories || (data as any)?.signatories || [];
+  // Merge signatories from prop if they exist to override data.footer.signatories
+  const finalSignatories = { ...data.footer.signatories };
+  if (signatories) {
+    signatories.forEach(sig => {
+      if (sig.role === 'Prepared By') finalSignatories.prepared_by = { name: sig.name, title: sig.title };
+      if (sig.role === 'Checked By') finalSignatories.checked_by = { name: sig.name, title: sig.title };
+      if (sig.role === 'Reviewed By') finalSignatories.reviewed_by = { name: sig.name, title: sig.title };
+      if (sig.role === 'Noted By') finalSignatories.noted_by = { name: sig.name, title: sig.title };
+    });
+  }
+
+  const sessions = ['session_1', 'session_2', 'session_3', 'session_4'] as const;
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col h-full text-sm">
-      <div className="bg-emerald-700 px-6 py-4 flex justify-between items-center shrink-0">
-        <h2 className="text-xl font-bold text-white uppercase tracking-wider">2026 Lesson Plan Preview</h2>
-        <button className="bg-white text-emerald-700 px-4 py-1.5 rounded-lg font-semibold text-sm hover:bg-emerald-50 transition-colors">
+    <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col h-full text-xs">
+      <div className="bg-blue-800 px-6 py-4 flex justify-between items-center shrink-0">
+        <h2 className="text-xl font-bold text-white uppercase tracking-wider">DepEd Lesson Plan (DO 3 s.2026)</h2>
+        <button className="bg-white text-blue-800 px-4 py-1.5 rounded-lg font-semibold text-sm hover:bg-blue-50 transition-colors">
           Export PDF
         </button>
       </div>
       
-      <div className="p-8 overflow-y-auto space-y-10 prose prose-emerald max-w-none">
+      <div className="p-8 overflow-y-auto space-y-8 max-w-none">
         {/* I. Header Information */}
         <section>
-          <h3 className="text-lg font-bold text-gray-900 border-b-2 border-emerald-700 pb-2 mb-4">I. Header Information</h3>
-          <div className="grid grid-cols-2 gap-4">
-            <p><strong>Teacher(s):</strong> {data.header.teacher}</p>
-            <p><strong>Learning Area:</strong> {data.header.learning_area}</p>
-            <p><strong>Grade Level:</strong> {data.header.grade_level}</p>
-            <p><strong>Section and Time:</strong> {data.header.section_time}</p>
-          </div>
+          <table className="w-full border-collapse border border-black">
+            <tbody>
+              <tr>
+                <td className="border border-black p-2 font-bold bg-gray-50 w-1/4">Teacher(s)</td>
+                <td className="border border-black p-2 w-1/4">{data.header.teachers}</td>
+                <td className="border border-black p-2 font-bold bg-gray-50 w-1/4">Learning Area</td>
+                <td className="border border-black p-2 w-1/4">{data.header.learning_area}</td>
+              </tr>
+              <tr>
+                <td className="border border-black p-2 font-bold bg-gray-50">Grade Level</td>
+                <td className="border border-black p-2">{data.header.grade_level}</td>
+                <td className="border border-black p-2 font-bold bg-gray-50">Section and Time</td>
+                <td className="border border-black p-2">{data.header.section_and_time}</td>
+              </tr>
+            </tbody>
+          </table>
         </section>
 
-        {/* II. Curriculum Integration */}
-        <section>
-          <h3 className="text-lg font-bold text-gray-900 border-b-2 border-emerald-700 pb-2 mb-4">II. Curriculum Integration</h3>
-          <div className="space-y-4">
-            <div>
-              <h4 className="font-bold text-gray-800">Learning Competencies:</h4>
-              <ul className="list-disc list-inside text-gray-700">
-                {data.curriculum_integration.learning_competencies.map((c, i) => (
-                  <li key={i}>{c}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-bold text-gray-800">Learning Objectives per Session:</h4>
-              <ul className="list-disc list-inside text-gray-700">
-                {data.curriculum_integration.objectives_per_session.map((o, i) => (
-                  <li key={i}>{o}</li>
-                ))}
-              </ul>
-            </div>
+        {/* II. Curriculum Alignment */}
+        <section className="space-y-4">
+          <h3 className="text-sm font-bold uppercase border-b-2 border-blue-800 pb-1">II. Curriculum Alignment</h3>
+          <div className="p-2 border border-black mb-4">
+            <h4 className="font-bold underline mb-1">Learning Competencies:</h4>
+            <ul className="list-disc list-inside">
+              {data.curriculum_alignment.learning_competencies.map((c, i) => (
+                <li key={i}>{c}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse border border-black">
+              <thead>
+                <tr className="bg-gray-100 uppercase text-[10px]">
+                  <th className="border border-black p-2">Instructional Matrix</th>
+                  <th className="border border-black p-2">Session 1</th>
+                  <th className="border border-black p-2">Session 2</th>
+                  <th className="border border-black p-2">Session 3</th>
+                  {data.curriculum_alignment.instructional_matrix.session_4 && (
+                    <th className="border border-black p-2">Session 4 (Enrichment)</th>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="border border-black p-2 font-bold">Smaller Knowledge Tasks</td>
+                  <td className="border border-black p-2">{data.curriculum_alignment.instructional_matrix.session_1.smaller_knowledge_tasks}</td>
+                  <td className="border border-black p-2">{data.curriculum_alignment.instructional_matrix.session_2.smaller_knowledge_tasks}</td>
+                  <td className="border border-black p-2">{data.curriculum_alignment.instructional_matrix.session_3.smaller_knowledge_tasks}</td>
+                  {data.curriculum_alignment.instructional_matrix.session_4 && (
+                    <td className="border border-black p-2">{data.curriculum_alignment.instructional_matrix.session_4.smaller_knowledge_tasks}</td>
+                  )}
+                </tr>
+                <tr>
+                  <td className="border border-black p-2 font-bold">Evidence of Learning</td>
+                  <td className="border border-black p-2">{data.curriculum_alignment.instructional_matrix.session_1.evidence_of_learning}</td>
+                  <td className="border border-black p-2">{data.curriculum_alignment.instructional_matrix.session_2.evidence_of_learning}</td>
+                  <td className="border border-black p-2">{data.curriculum_alignment.instructional_matrix.session_3.evidence_of_learning}</td>
+                  {data.curriculum_alignment.instructional_matrix.session_4 && (
+                    <td className="border border-black p-2">{data.curriculum_alignment.instructional_matrix.session_4.evidence_of_learning}</td>
+                  )}
+                </tr>
+                <tr>
+                  <td className="border border-black p-2 font-bold">Applicable Standards</td>
+                  <td className="border border-black p-2">{data.curriculum_alignment.instructional_matrix.session_1.applicable_standards}</td>
+                  <td className="border border-black p-2">{data.curriculum_alignment.instructional_matrix.session_2.applicable_standards}</td>
+                  <td className="border border-black p-2">{data.curriculum_alignment.instructional_matrix.session_3.applicable_standards}</td>
+                  {data.curriculum_alignment.instructional_matrix.session_4 && (
+                    <td className="border border-black p-2">{data.curriculum_alignment.instructional_matrix.session_4.applicable_standards}</td>
+                  )}
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
 
         {/* III. Learning Resources */}
-        <section>
-          <h3 className="text-lg font-bold text-gray-900 border-b-2 border-emerald-700 pb-2 mb-4">III. Learning Resources</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div>
-              <h4 className="font-bold text-emerald-700">Session 1</h4>
-              <p className="text-gray-600">{data.learning_resources.session_1.join(', ')}</p>
-            </div>
-            <div>
-              <h4 className="font-bold text-emerald-700">Session 2</h4>
-              <p className="text-gray-600">{data.learning_resources.session_2.join(', ')}</p>
-            </div>
-            <div>
-              <h4 className="font-bold text-emerald-700">Session 3</h4>
-              <p className="text-gray-600">{data.learning_resources.session_3.join(', ')}</p>
-            </div>
-          </div>
+        <section className="space-y-4">
+          <h3 className="text-sm font-bold uppercase border-b-2 border-blue-800 pb-1">III. Learning Resources</h3>
+          <table className="w-full border-collapse border border-black">
+            <thead>
+              <tr className="bg-gray-100 text-center">
+                <th className="border border-black p-2">Session 1</th>
+                <th className="border border-black p-2">Session 2</th>
+                <th className="border border-black p-2">Session 3</th>
+                {data.learning_resources.session_4 && (
+                  <th className="border border-black p-2">Session 4</th>
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="border border-black p-2 align-top">
+                  <ul className="list-disc list-inside">
+                    {data.learning_resources.session_1.map((r, i) => <li key={i}>{r}</li>)}
+                  </ul>
+                </td>
+                <td className="border border-black p-2 align-top">
+                  <ul className="list-disc list-inside">
+                    {data.learning_resources.session_2.map((r, i) => <li key={i}>{r}</li>)}
+                  </ul>
+                </td>
+                <td className="border border-black p-2 align-top">
+                  <ul className="list-disc list-inside">
+                    {data.learning_resources.session_3.map((r, i) => <li key={i}>{r}</li>)}
+                  </ul>
+                </td>
+                {data.learning_resources.session_4 && (
+                  <td className="border border-black p-2 align-top">
+                    <ul className="list-disc list-inside">
+                      {data.learning_resources.session_4.map((r, i) => <li key={i}>{r}</li>)}
+                    </ul>
+                  </td>
+                )}
+              </tr>
+              <tr>
+                <td colSpan={data.learning_resources.session_4 ? 4 : 3} className="border border-black p-2 bg-gray-50">
+                  <strong>Emergency Alternatives:</strong> {data.learning_resources.emergency_alternatives}
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </section>
 
-        {/* IV. Session 1 Instructional Flow */}
-        <section>
-          <h3 className="text-lg font-bold text-gray-900 border-b-2 border-emerald-700 pb-2 mb-4">IV. Session 1 Instructional Flow</h3>
-          <div className="space-y-6">
-            <div className="bg-emerald-50 p-4 rounded-lg border-l-4 border-emerald-600">
-              <h4 className="font-bold text-emerald-800 mb-2 underline">Pre-Lesson</h4>
-              <p className="text-gray-700">{data.instructional_flow.session_1.pre_lesson}</p>
-            </div>
-            <div className="bg-gray-50 p-4 rounded-lg border-l-4 border-gray-400">
-              <h4 className="font-bold text-gray-800 mb-2 underline">Learning Experience</h4>
-              <ul className="list-disc list-inside space-y-2 text-gray-700">
-                {data.instructional_flow.session_1.learning_experience.map((step, i) => (
-                  <li key={i}>{step}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* V. Assessment and Extension */}
-        <section>
-          <h3 className="text-lg font-bold text-gray-900 border-b-2 border-emerald-700 pb-2 mb-4">V. Assessment and Extension</h3>
-          <div className="space-y-4">
-            <p><strong>Opportunities for Integration:</strong> {data.assessment_extension.integration}</p>
-            <p><strong>Formative Assessment:</strong> {data.assessment_extension.formative_assessment}</p>
-            <p><strong>Extended Learning:</strong> {data.assessment_extension.extended_learning}</p>
-          </div>
-        </section>
-
-        {/* VI. Professional Reflection and AI Disclosure */}
-        <section className="bg-gray-100 p-6 rounded-xl border border-gray-200">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">VI. Professional Reflection and AI Disclosure</h3>
-          <div className="space-y-4">
-            <div>
-              <h4 className="font-bold text-gray-800">Reflecting on Practice:</h4>
-              <p className="text-gray-600 italic">{data.reflection_disclosure.reflection}</p>
-            </div>
-            <div className="pt-4 border-t border-gray-300">
-              <h4 className="font-bold text-gray-800">Declaration of AI Use:</h4>
-              <p className="text-gray-700 font-medium italic">{data.reflection_disclosure.ai_disclosure}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Signatories Section */}
-        {displaySignatories.length > 0 && (
-          <div className="grid grid-cols-4 gap-4 mt-8 pt-8 border-t border-gray-300 not-prose">
-            {displaySignatories.map((sig: SelectedSignatory, i: number) => (
-              <div key={i} className="text-center">
-                <p className="font-bold text-xs mb-4">{sig.role}:</p>
-                <p className="underline font-bold uppercase text-sm">{sig.name}</p>
-                <p className="text-[10px] text-gray-600 leading-tight">{sig.title}</p>
+        {/* IV. Instructional Flow */}
+        <section className="space-y-4">
+          <h3 className="text-sm font-bold uppercase border-b-2 border-blue-800 pb-1">IV. Instructional Flow</h3>
+          {sessions.map((sessionKey) => {
+            const flow = data[`instructional_flow_${sessionKey}` as keyof DepEdLessonPlan] as any;
+            if (!flow) return null;
+            
+            return (
+              <div key={sessionKey} className="border border-black p-4 space-y-4">
+                <h4 className="font-bold uppercase text-blue-800 border-b border-blue-200 pb-1">
+                  {sessionKey.replace('_', ' ')}
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <p className="font-bold underline">Pre-Lesson:</p>
+                    <p><strong>Teacher Action:</strong> {flow.pre_lesson.teacher_action}</p>
+                    <p><strong>Learner Readiness:</strong> {flow.pre_lesson.learner_readiness}</p>
+                  </div>
+                  <div className="space-y-2">
+                    <p className="font-bold underline">Learning Experience:</p>
+                    <p><strong>Activity:</strong> {flow.learning_experience.activity}</p>
+                    <p><strong>Objectives Clarity:</strong> {flow.learning_experience.objectives_clarity}</p>
+                    <p><strong>Guided Practice:</strong> {flow.learning_experience.guided_practice}</p>
+                    <p><strong>Mastery Check:</strong> {flow.learning_experience.mastery_check}</p>
+                    <p><strong>Collaboration & Inclusion:</strong> {flow.learning_experience.collaboration_inclusion}</p>
+                  </div>
+                </div>
               </div>
-            ))}
+            );
+          })}
+        </section>
+
+        {/* V. Integration and Assessment */}
+        <section className="space-y-4">
+          <h3 className="text-sm font-bold uppercase border-b-2 border-blue-800 pb-1">V. Integration and Assessment</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border border-black p-4">
+            <p><strong>Integration Opportunities:</strong> {data.integration_and_assessment.opportunities_for_integration}</p>
+            <p><strong>Formative Assessment:</strong> {data.integration_and_assessment.formative_assessment_tasks}</p>
+            <p><strong>Extended Learning:</strong> {data.integration_and_assessment.extended_learning_opportunities}</p>
+            <p><strong>Parent Guide Questions:</strong> {data.integration_and_assessment.parent_guide_questions}</p>
           </div>
-        )}
+        </section>
+
+        {/* VI. Compliance Self-Check */}
+        <section className="space-y-4">
+          <h3 className="text-sm font-bold uppercase border-b-2 border-blue-800 pb-1">VI. Compliance Self-Check</h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px]">
+            <div className="flex items-center space-x-2 border border-black p-2">
+              <span className={data.self_check_compliance.objectives_aligned ? 'text-green-600 font-bold' : 'text-red-600'}>
+                {data.self_check_compliance.objectives_aligned ? '✓' : '✗'}
+              </span>
+              <span>Objectives Aligned</span>
+            </div>
+            <div className="flex items-center space-x-2 border border-black p-2">
+              <span className={data.self_check_compliance.learning_design_embedded ? 'text-green-600 font-bold' : 'text-red-600'}>
+                {data.self_check_compliance.learning_design_embedded ? '✓' : '✗'}
+              </span>
+              <span>Learning Design Embedded</span>
+            </div>
+            <div className="flex items-center space-x-2 border border-black p-2">
+              <span className={data.self_check_compliance.assessment_strategies_met ? 'text-green-600 font-bold' : 'text-red-600'}>
+                {data.self_check_compliance.assessment_strategies_met ? '✓' : '✗'}
+              </span>
+              <span>Assessment Strategies Met</span>
+            </div>
+            <div className="flex items-center space-x-2 border border-black p-2">
+              <span className={data.self_check_compliance.inclusion_present ? 'text-green-600 font-bold' : 'text-red-600'}>
+                {data.self_check_compliance.inclusion_present ? '✓' : '✗'}
+              </span>
+              <span>Inclusion Present</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Footer & Disclosure */}
+        <footer className="mt-8 pt-4 border-t border-black space-y-4">
+          <p className="italic text-gray-600 text-[10px]">{data.footer.declaration_of_ai_use}</p>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center mt-8">
+            <div>
+              <p className="font-bold underline uppercase">{finalSignatories.prepared_by.name || '____________________'}</p>
+              <p className="text-[10px] uppercase font-semibold">Prepared By: {finalSignatories.prepared_by.title}</p>
+            </div>
+            <div>
+              <p className="font-bold underline uppercase">{finalSignatories.checked_by.name || '____________________'}</p>
+              <p className="text-[10px] uppercase font-semibold">Checked By: {finalSignatories.checked_by.title}</p>
+            </div>
+            <div>
+              <p className="font-bold underline uppercase">{finalSignatories.reviewed_by.name || '____________________'}</p>
+              <p className="text-[10px] uppercase font-semibold">Reviewed By: {finalSignatories.reviewed_by.title}</p>
+            </div>
+            <div>
+              <p className="font-bold underline uppercase">{finalSignatories.noted_by.name || '____________________'}</p>
+              <p className="text-[10px] uppercase font-semibold">Noted By: {finalSignatories.noted_by.title}</p>
+            </div>
+          </div>
+        </footer>
       </div>
     </div>
   );
