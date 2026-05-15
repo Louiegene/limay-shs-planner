@@ -3,13 +3,15 @@
 import React from 'react';
 import { SelectedSignatory, DepEdLessonPlan } from '@/types';
 
+interface LessonPreviewProps {
+  data: DepEdLessonPlan | (DepEdLessonPlan & { signatories?: SelectedSignatory[] }) | null;
+  signatories?: SelectedSignatory[];
+}
+
 export default function LessonPreview({ 
   data, 
   signatories 
-}: { 
-  data: DepEdLessonPlan | null;
-  signatories?: SelectedSignatory[];
-}) {
+}: LessonPreviewProps) {
   if (!data) {
     return (
       <div className="bg-gray-50 border-2 border-dashed border-gray-200 rounded-xl p-12 flex flex-col items-center justify-center text-center space-y-4 h-full">
@@ -38,9 +40,12 @@ export default function LessonPreview({
 
   const finalSignatories = { ...baseSignatories };
   
-  if (signatories && Array.isArray(signatories)) {
-    signatories.forEach(sig => {
-      const role = sig.role.toLowerCase();
+  // Use signatories from prop or from the data object itself if merged
+  const combinedSignatories = signatories || (data as any).signatories;
+
+  if (combinedSignatories && Array.isArray(combinedSignatories)) {
+    combinedSignatories.forEach(sig => {
+      const role = sig.role?.toLowerCase() || '';
       if (role.includes('prepared')) finalSignatories.prepared_by = { name: sig.name, title: sig.title };
       if (role.includes('checked')) finalSignatories.checked_by = { name: sig.name, title: sig.title };
       if (role.includes('reviewed')) finalSignatories.reviewed_by = { name: sig.name, title: sig.title };
