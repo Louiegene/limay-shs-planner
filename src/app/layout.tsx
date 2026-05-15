@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "Limay SHS Planner",
   description: "Lesson Plan Builder for Limay Senior High School",
   icons: {
-    icon: "/assets/lshs-logo.png",
+    icon: "./assets/favicon_io/favicon.ico",
   },
 };
 
