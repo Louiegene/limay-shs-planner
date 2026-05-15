@@ -36,46 +36,69 @@ export async function POST(req: NextRequest) {
       Week: ${week}
       Target Competencies: ${relevantWeek.competencies.join(', ')}
 
-      Return ONLY a JSON object with this exact structure based on the 2026 template:
+      Return ONLY a JSON object with this exact structure based on the new DepEd 3-term template:
       {
         "header": {
-          "teacher": "[Placeholder for Teacher Name]",
+          "teachers": "[Placeholder for Teacher Name]",
           "learning_area": "${subject}",
           "grade_level": "Senior High School",
-          "section_time": "[Placeholder for Section/Time]"
+          "section_and_time": "[Placeholder for Section/Time]"
         },
-        "curriculum_integration": {
+        "curriculum_alignment": {
           "learning_competencies": ${JSON.stringify(relevantWeek.competencies)},
-          "objectives_per_session": [
-            "Session 1 Objective: [Specific to week/competency]",
-            "Session 2 Objective: [Specific to week/competency]",
-            "Session 3 Objective: [Specific to week/competency]"
-          ]
+          "instructional_matrix": {
+            "session_1": { "smaller_knowledge_tasks": "...", "evidence_of_learning": "...", "applicable_standards": "..." },
+            "session_2": { "smaller_knowledge_tasks": "...", "evidence_of_learning": "...", "applicable_standards": "..." },
+            "session_3": { "smaller_knowledge_tasks": "...", "evidence_of_learning": "...", "applicable_standards": "..." },
+            "session_4": { "smaller_knowledge_tasks": "Enrichment/Extension activity details", "evidence_of_learning": "...", "applicable_standards": "..." }
+          }
         },
         "learning_resources": {
           "session_1": ["Resource 1", "Resource 2"],
           "session_2": ["Resource 1", "Resource 2"],
-          "session_3": ["Resource 1", "Resource 2"]
+          "session_3": ["Resource 1", "Resource 2"],
+          "session_4": ["Enrichment Resource"],
+          "emergency_alternatives": "Alternative activities in case of power interruption or other emergencies"
         },
-        "instructional_flow": {
-          "session_1": {
-            "pre_lesson": "Activities like Guided Imagery or Drawing",
-            "learning_experience": ["Activity 1", "Activity 2", "Discussion points"]
+        "instructional_flow_session_1": {
+          "pre_lesson": { "teacher_action": "...", "learner_readiness": "..." },
+          "learning_experience": { "activity": "...", "objectives_clarity": "...", "guided_practice": "...", "mastery_check": "...", "collaboration_inclusion": "..." }
+        },
+        "instructional_flow_session_2": {
+          "pre_lesson": { "teacher_action": "...", "learner_readiness": "..." },
+          "learning_experience": { "activity": "...", "objectives_clarity": "...", "guided_practice": "...", "mastery_check": "...", "collaboration_inclusion": "..." }
+        },
+        "instructional_flow_session_3": {
+          "pre_lesson": { "teacher_action": "...", "learner_readiness": "..." },
+          "learning_experience": { "activity": "...", "objectives_clarity": "...", "guided_practice": "...", "mastery_check": "...", "collaboration_inclusion": "..." }
+        },
+        "integration_and_assessment": {
+          "opportunities_for_integration": "...",
+          "formative_assessment_tasks": "...",
+          "extended_learning_opportunities": "...",
+          "parent_guide_questions": "..."
+        },
+        "self_check_compliance": {
+          "objectives_aligned": true,
+          "learning_design_embedded": true,
+          "assessment_strategies_met": true,
+          "inclusion_present": true
+        },
+        "footer": {
+          "declaration_of_ai_use": "AI was used in the formulation of this lesson plan. See DO 3 s.2026 Annex A.",
+          "signatories": {
+            "prepared_by": { "name": "", "title": "Teacher I" },
+            "checked_by": { "name": "", "title": "Master Teacher I" },
+            "reviewed_by": { "name": "", "title": "Head Teacher III" },
+            "noted_by": { "name": "", "title": "School Principal II" }
           }
-        },
-        "assessment_extension": {
-          "integration": "Opportunities for cross-subject integration (e.g. Math, Literacy)",
-          "formative_assessment": "How to check for understanding during the session",
-          "extended_learning": "Home activities or parent involvement"
-        },
-        "reflection_disclosure": {
-          "reflection": "Four-session grid placeholder for teacher notes",
-          "ai_disclosure": "This lesson plan was developed with the assistance of AI (Gemini 2.0) in compliance with DO 3 s.2026 Annex A."
         }
       }
       
-      Tone: Professional, pedagogical, and contextually relevant for Senior High School students in the Philippines.
-      Return ONLY valid JSON. No markdown.
+      Important:
+      1. Ensure all 3 main sessions are fully detailed. Session 4 is for enrichment.
+      2. Tone: Professional, pedagogical, and contextually relevant for Senior High School students in the Philippines.
+      3. Return ONLY valid JSON. No markdown.
     `;
 
     const result = await model.generateContent(prompt);
