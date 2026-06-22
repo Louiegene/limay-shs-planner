@@ -24,7 +24,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   // State for Block A: API Configuration
   const [apiKey, setApiKey] = useState('');
   const [showApiKey, setShowApiKey] = useState(false);
-  const [selectedModel, setSelectedModel] = useState('gemini-1.5-flash');
+  const [selectedModel, setSelectedModel] = useState('gemini-flash-latest');
 
   // State for Block B: Weekly Lesson Details & Intentions
   // Part 1: Administrative Information Matrix
@@ -519,11 +519,11 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 onChange={(e) => handleModelChange(e.target.value)}
                 className="w-full text-xs p-2 bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-800 font-semibold"
               >
-                <option value="gemini-1.5-flash">Gemini 1.5 Flash (Standard)</option>
-                <option value="gemini-1.5-flash-latest">Gemini 1.5 Flash (Latest Version)</option>
-                <option value="gemini-2.5-flash">Gemini 2.5 Flash (Latest Release)</option>
+                <option value="gemini-flash-latest">Gemini Flash (Latest Stable)</option>
+                <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
                 <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
-                <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                <option value="gemini-3.5-flash">Gemini 3.5 Flash (Preview)</option>
+                <option value="gemini-pro-latest">Gemini Pro (Latest Stable)</option>
                 <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
               </select>
             </div>
