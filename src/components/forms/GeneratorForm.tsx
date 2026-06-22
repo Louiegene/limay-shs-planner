@@ -252,9 +252,15 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         You are an expert DepEd curriculum analyzer.
         Analyze the attached Budget of Work (BOW) or Curriculum Guide.
         
-        Extract the following fields for:
-        - Term: ${bowTerm} (Must be strictly one of Term 1, Term 2, or Term 3)
-        - Week: ${bowWeek}
+        We are extracting content for:
+        - Target Term: ${bowTerm} (Strictly one of Term 1, Term 2, or Term 3)
+        - Target Week: ${bowWeek}
+        
+        Mapping Rules (If the uploaded document contains 4 Quarters/Terms instead of 3 Terms):
+        - If the user asks for "Term 1", look at Quarter 1 and the first half of Quarter 2.
+        - If the user asks for "Term 2", look at the second half of Quarter 2 and Quarter 3.
+        - If the user asks for "Term 3", look at Quarter 4 (and any final weeks of the document).
+        - Translate the target week of the term chronologically to find the corresponding week in the document (e.g. Term 3 Week 1 is Quarter 4 Week 1; Term 2 Week 1 is roughly Quarter 2 Week 6).
         
         Return a JSON object with this exact structure:
         {
