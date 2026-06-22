@@ -93,8 +93,34 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
   // UI state variables
   const [loading, setLoading] = useState(false);
+  const [loadingText, setLoadingText] = useState('Initiating lesson planner generator...');
   const [extracting, setExtracting] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
+
+  // Rotate loading texts while generation is in progress
+  useEffect(() => {
+    let interval: any;
+    if (loading) {
+      const loadingTexts = [
+        'Reading curriculum guide and weekly requirements...',
+        'Aligning intentions with DepEd Order 3 s.2026 guidelines...',
+        'Crafting Smaller Knowledge Tasks (Intentions) for each session...',
+        'Selecting appropriate learning resources (L) for Limay SHS...',
+        'Structuring active learning activities (A) session-by-session...',
+        'Formulating formative assessments (Way of Assessment) and rubrics...',
+        'Generating emergency alternative offline tasks...',
+        'Verifying self-check compliance checklists...',
+        'Polishing lesson layouts and finalizing details...'
+      ];
+      let index = 0;
+      setLoadingText(loadingTexts[0]);
+      interval = setInterval(() => {
+        index = (index + 1) % loadingTexts.length;
+        setLoadingText(loadingTexts[index]);
+      }, 4000);
+    }
+    return () => clearInterval(interval);
+  }, [loading]);
 
   const [isDetecting, setIsDetecting] = useState(false);
 
@@ -1352,13 +1378,46 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
           ) : (
             <>
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904 9 21l8.982-8.983m-9 9 9-9m-9 9H2.25m11.813-16.196L15 2.25m0 0 1.5 1.5m-1.5-1.5H21.75M21 9l-9 9m9-9-9 9m9-9H14.25" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707-.707M12 5a7 7 0 00-7 7c0 2.9 1.76 5.39 4.3 6.51A1 1 0 0110 19.4V20a2 2 0 002 2h0a2 2 0 002-2v-.6a1 1 0 01.7-1c2.54-1.12 4.3-3.61 4.3-6.51a7 7 0 00-7-7z" />
               </svg>
               Draft ILAW Matrix (AI)
             </>
           )}
         </button>
       </form>
+
+      {/* Loading Modal overlay with animations and rotating texts */}
+      {loading && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl border border-slate-100 flex flex-col items-center text-center space-y-6">
+            <div className="relative flex items-center justify-center w-24 h-24">
+              <div className="absolute inset-0 rounded-full bg-emerald-500/10 animate-ping"></div>
+              <div className="absolute inset-2 rounded-full border-4 border-emerald-500/20"></div>
+              <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-emerald-600 animate-spin"></div>
+              <div className="relative bg-emerald-100 text-emerald-700 p-4 rounded-full shadow-inner animate-pulse">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707-.707M12 5a7 7 0 00-7 7c0 2.9 1.76 5.39 4.3 6.51A1 1 0 0110 19.4V20a2 2 0 002 2h0a2 2 0 002-2v-.6a1 1 0 01.7-1c2.54-1.12 4.3-3.61 4.3-6.51a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-xl font-bold text-gray-800">Generating ILAW Matrix</h3>
+              <p className="text-sm text-gray-500 min-h-[40px] px-2 leading-relaxed animate-pulse">
+                {loadingText}
+              </p>
+            </div>
+
+            <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+              <div className="bg-emerald-600 h-full rounded-full animate-pulse" style={{ width: '85%' }}></div>
+            </div>
+            
+            <p className="text-[10px] text-gray-400 italic">
+              Limay SHS Lesson Planner • Processing with Gemini
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
