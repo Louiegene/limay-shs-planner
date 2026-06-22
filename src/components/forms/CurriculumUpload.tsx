@@ -136,12 +136,19 @@ export default function CurriculumUploader({
 
     try {
       let fileArg: any = null;
+      let fileTextContent = '';
       if (file.type === 'application/pdf' || file.type.startsWith('image/')) {
         fileArg = await fileToGenerativePart(file);
       } else {
         const text = await fileToText(file);
         fileArg = { text };
+        fileTextContent = text;
       }
+
+      const isElective = 
+        subject.toLowerCase().includes('elective') || 
+        file.name.toLowerCase().includes('elective') ||
+        fileTextContent.toLowerCase().includes('elective');
 
       // Model will be resolved during generation waterfall
 
@@ -149,7 +156,16 @@ export default function CurriculumUploader({
         You are an expert DepEd curriculum analyst for Senior High School. 
         Attached is the Curriculum Guide for the subject: ${subject}.
         
-        Your task is to extract ALL Learning Competencies for the ENTIRE duration of the subject (strictly 3 terms) and align them with the provided academic calendar dates.
+        Your task is to extract ALL Learning Competencies for the duration of the subject and align them with the provided academic calendar dates.
+        
+        ${isElective ? `
+        **CRITICAL REQUIREMENT: ELECTIVE DETECTED**
+        The subject or file has been identified as an 'Elective' course (TechPro Elective). TechPro Electives are completed within exactly ONE Term. 
+        You MUST compress, align, and generate all competencies to fit inside exactly ONE Term (labeled "Term 1" only). Do NOT output a "Term 2" or "Term 3". All weeks and competencies must belong to "Term 1".
+        ` : `
+        **CRITICAL REQUIREMENT: STANDARD COURSE**
+        This is a standard subject. You MUST distribute and align all competencies across exactly THREE Terms (labeled "Term 1", "Term 2", and "Term 3"). Do NOT output a "Term 4".
+        `}
         
         --- DEPED ACADEMIC CALENDAR & DATES ---
         Use these dates to label the weeks and exams chronologically:
@@ -161,6 +177,7 @@ export default function CurriculumUploader({
         - Summative Exam 2 Date: ${t1Summative2}
         - Term Exam Dates: ${t1Exam}
         
+        ${!isElective ? `
         **Term 2**:
         - Start Date: ${t2Start}
         - End Date: ${t2End}
@@ -174,24 +191,29 @@ export default function CurriculumUploader({
         - Summative Exam 1 Date: ${t3Summative1}
         - Summative Exam 2 Date: ${t3Summative2}
         - Term Exam Dates: ${t3Exam}
+        ` : ''}
 
         Requirements:
-        1. Group the competencies by Term: "Term 1", "Term 2", and "Term 3".
-        2. Redistribute all curriculum competencies across exactly 3 Terms (Term 1, Term 2, and Term 3). Do not skip or omit any competencies; distribute the full material sequentially.
+        1. Group the competencies by Term: ${isElective ? '"Term 1" only.' : '"Term 1", "Term 2", and "Term 3".'}
+        2. ${isElective ? 'Compress and align all curriculum guide competencies into exactly 1 Term (Term 1).' : 'Redistribute all curriculum competencies across exactly 3 Terms (Term 1, Term 2, and Term 3).'} Do not skip or omit any competencies; distribute the full material sequentially.
         3. **Term 1 Calendar Layout**:
            - **Week 1 (Opening Block)**: This week must strictly be labeled as the "Opening Block". The activities/competencies for this week MUST strictly be "Orientation" and "Pre-Test" (e.g., "Orientation, Pre-Test"). It must have "is_opening_block": true.
            - **Week 2**: Start of the "Instructional Block" (lessons start). Map the first set of curriculum guide learning competencies starting here.
+        ${!isElective ? `
         4. **Term 2 and Term 3 Calendar Layout**:
            - **Week 1**: Start of the "Instructional Block" (lessons start immediately on Week 1 of Term 2 and Term 3). Do NOT include an Opening Block or orientation for Term 2 and Term 3.
-        5. **Exam Dates / Entries (Term 1, Term 2, and Term 3)**:
-           - For EACH Term, you must insert exactly 2 Summative Exam entries and 1 Term Exam entry as separate week entries inside the "weeks" array:
+        ` : ''}
+        5. **Exam Dates / Entries**:
+           - You must insert exactly 2 Summative Exam entries and 1 Term Exam entry as separate week entries inside the "weeks" array for each active Term:
              - **Term 1**: Summative Exam 1 on ${t1Summative1}, Summative Exam 2 on ${t1Summative2}, and Term 1 Exam on ${t1Exam}.
+             ${!isElective ? `
              - **Term 2**: Summative Exam 1 on ${t2Summative1}, Summative Exam 2 on ${t2Summative2}, and Term 2 Exam on ${t2Exam}.
              - **Term 3**: Summative Exam 1 on ${t3Summative1}, Summative Exam 2 on ${t3Summative2}, and Term 3 Exam on ${t3Exam}.
+             ` : ''}
            - For each exam entry, set "is_exam": true, "exam_type": "Summative Exam 1" or "Summative Exam 2" or "Term Exam", and "competencies": ["Teacher-made testing"] or similar. The week property must still be sequential.
         6. **Date Assignments**:
            - For each week entry, compute and assign the chronological calendar dates (e.g., "June 8-12", "June 15-19") using a standard Monday-Friday 5-day cycle based on the term start date. Skip or split weeks around the exact exam dates where necessary to ensure they align correctly with the calendar.
-        7. **STRICT LIMITATION**: Do NOT output "Term 4" or have more than 3 elements in the "terms" array. The entire guide must be compressed and mapped to fit inside exactly 3 Terms (Term 1, Term 2, and Term 3).
+        7. **STRICT LIMITATION**: ${isElective ? 'Do NOT output "Term 2", "Term 3", or "Term 4". The entire guide must fit inside exactly ONE Term (Term 1).' : 'Do NOT output "Term 4" or have more than 3 elements in the "terms" array. The entire guide must be compressed and mapped to fit inside exactly 3 Terms (Term 1, Term 2, and Term 3).'}
         
         Return the data strictly as a JSON object with this exact structure:
         {
@@ -225,7 +247,7 @@ export default function CurriculumUploader({
         
         Important:
         - Only return valid JSON. No markdown code blocks, no preambles.
-        - **NO TERM 4**: The "terms" array MUST contain exactly 3 objects (for Term 1, Term 2, and Term 3 only). Any extra or late curriculum guides must be merged into Term 3.
+        - ${isElective ? 'The "terms" array MUST contain exactly 1 object (for Term 1 only).' : 'The "terms" array MUST contain exactly 3 objects (for Term 1, Term 2, and Term 3 only). Any extra or late curriculum guides must be merged into Term 3.'}
       `;
 
       let contents: any[] = [];
@@ -295,6 +317,33 @@ export default function CurriculumUploader({
 
           extractedData.terms = extractedData.terms.filter((t: any) => t.term !== 'Term 4' && t.term !== 'Term 4 (Enrichment)');
         }
+      }
+
+      // Enforce elective single-term constraint: merge any generated Term 2/3 into Term 1 if isElective is true
+      if (isElective && extractedData.terms && extractedData.terms.length > 1) {
+        let term1 = extractedData.terms.find((t: any) => t.term === 'Term 1');
+        if (!term1) {
+          term1 = { term: 'Term 1', weeks: [] };
+          extractedData.terms.push(term1);
+        }
+        const term1LastWeek = term1.weeks.length > 0 
+          ? Math.max(...term1.weeks.map((w: any) => w.week)) 
+          : 0;
+
+        extractedData.terms.forEach((t: any) => {
+          if (t.term !== 'Term 1') {
+            t.weeks?.forEach((w: any) => {
+              const targetWeekNum = term1LastWeek + w.week;
+              if (!term1.weeks.some((ew: any) => ew.week === targetWeekNum)) {
+                term1.weeks.push({
+                  ...w,
+                  week: targetWeekNum
+                });
+              }
+            });
+          }
+        });
+        extractedData.terms = [term1];
       }
 
       // Save to localStorage
