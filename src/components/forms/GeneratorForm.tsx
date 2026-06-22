@@ -24,9 +24,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   // State for Block A: API Configuration
   const [apiKey, setApiKey] = useState('');
   const [showApiKey, setShowApiKey] = useState(false);
+  const [selectedModel, setSelectedModel] = useState('gemini-1.5-flash');
 
   // State for Block B: Weekly Lesson Details & Intentions
-  // Part 1: Administrative Information Matrix (Set to empty, with placeholders)
+  // Part 1: Administrative Information Matrix
   const [nameOfLesson, setNameOfLesson] = useState('');
   const [learningArea, setLearningArea] = useState('');
   const [designedByTeacher, setDesignedByTeacher] = useState('');
@@ -35,12 +36,12 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const [mediumOfInstruction, setMediumOfInstruction] = useState('English (Default)');
 
   // Part 2: Curriculum Ingestion & Intentions (Central Area)
-  // BOW Extraction inputs (optional / fully functional)
+  // BOW Extraction inputs
   const [bowFile, setBowFile] = useState<File | null>(null);
   const [bowTerm, setBowTerm] = useState('Term 1');
   const [bowWeek, setBowWeek] = useState('1');
   
-  // Actual Intentions fields (Cleared default text, replaced with placeholders)
+  // Actual Intentions fields
   const [learningCompetency, setLearningCompetency] = useState('');
   const [contentStandards, setContentStandards] = useState('');
   const [performanceStandards, setPerformanceStandards] = useState('');
@@ -80,7 +81,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
   const [additionalFiles, setAdditionalFiles] = useState<File[]>([]);
 
-  // Local Storage Subjects list (alternative to BOW file upload)
+  // Local Storage Subjects list
   const [subjects, setSubjects] = useState<Curriculum[]>([]);
   const [selectedDbSubject, setSelectedDbSubject] = useState<Curriculum | null>(null);
   const [dbTerm, setDbTerm] = useState('');
@@ -91,10 +92,13 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const [extracting, setExtracting] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
 
-  // Load API Key and Local Storage objects on mount
+  // Load API Key, Model, and Local Storage objects on mount
   useEffect(() => {
     const savedKey = localStorage.getItem('gemini_api_key');
     if (savedKey) setApiKey(savedKey);
+
+    const savedModel = localStorage.getItem('gemini_model');
+    if (savedModel) setSelectedModel(savedModel);
 
     // Load extracted curriculums from localStorage
     const savedCurriculums = localStorage.getItem('extracted_curriculums');
@@ -111,6 +115,12 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const handleApiKeyChange = (val: string) => {
     setApiKey(val);
     localStorage.setItem('gemini_api_key', val);
+  };
+
+  // Save Model to Local Storage on change
+  const handleModelChange = (val: string) => {
+    setSelectedModel(val);
+    localStorage.setItem('gemini_model', val);
   };
 
   const handleSubjectChange = (name: string) => {
@@ -190,7 +200,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
       const genAI = new GoogleGenerativeAI(apiKey);
       const model = genAI.getGenerativeModel({
-        model: 'gemini-1.5-flash',
+        model: selectedModel,
         generationConfig: { responseMimeType: 'application/json' },
       });
 
@@ -234,7 +244,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       setStatusMsg({ type: 'success', text: 'Successfully parsed and populated BOW entries into form!' });
     } catch (error: any) {
       console.error('BOW Extraction error:', error);
-      setStatusMsg({ type: 'error', text: `Extraction failed: ${error.message}` });
+      setStatusMsg({ type: 'error', text: `Extraction failed: ${error.message}. Try changing the Gemini model in Block A.` });
     } finally {
       setExtracting(false);
     }
@@ -304,7 +314,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       // 4. Build prompt optimized for DepEd DO 3 s.2026 and ILAW Matrix
       const genAI = new GoogleGenerativeAI(apiKey);
       const model = genAI.getGenerativeModel({
-        model: 'gemini-1.5-flash',
+        model: selectedModel,
         generationConfig: {
           responseMimeType: 'application/json',
         },
@@ -431,7 +441,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       setStatusMsg({ type: 'success', text: 'Lesson plan generated successfully! Copy-paste ready.' });
     } catch (error: any) {
       console.error('Generation failed:', error);
-      setStatusMsg({ type: 'error', text: `Generation failed: ${error.message}` });
+      setStatusMsg({ type: 'error', text: `Generation failed: ${error.message}. Try changing the Gemini model in Block A.` });
     } finally {
       setLoading(false);
     }
@@ -475,32 +485,51 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             </div>
           </div>
 
-          <div className="flex gap-2 items-center">
-            <div className="relative flex-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="relative">
+              <label className="block text-[9px] font-bold text-blue-800 uppercase mb-1">Gemini API Key</label>
               <input
                 type={showApiKey ? 'text' : 'password'}
                 value={apiKey}
                 onChange={(e) => handleApiKeyChange(e.target.value)}
-                placeholder="Paste your Gemini API Key here (AI Studio API key)..."
-                className="w-full text-xs font-mono p-2.5 bg-white border border-blue-200 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 placeholder-gray-400"
+                placeholder="Paste your Gemini API Key..."
+                className="w-full text-xs font-mono p-2 bg-white border border-blue-200 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-800 placeholder-gray-400"
                 required
               />
               {apiKey && (
                 <button
                   type="button"
                   onClick={() => setShowApiKey(!showApiKey)}
-                  className="absolute right-2.5 top-2.5 text-gray-500 hover:text-gray-700 text-xs font-semibold"
+                  className="absolute right-2 top-6 text-gray-500 hover:text-gray-700 text-[10px] font-semibold"
                 >
                   {showApiKey ? 'Hide' : 'Show'}
                 </button>
               )}
             </div>
-            
+
+            <div>
+              <label className="block text-[9px] font-bold text-blue-800 uppercase mb-1">Select Gemini Model</label>
+              <select
+                value={selectedModel}
+                onChange={(e) => handleModelChange(e.target.value)}
+                className="w-full text-xs p-2 bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-800 font-semibold"
+              >
+                <option value="gemini-1.5-flash">Gemini 1.5 Flash (Standard)</option>
+                <option value="gemini-1.5-flash-latest">Gemini 1.5 Flash (Latest Version)</option>
+                <option value="gemini-2.5-flash">Gemini 2.5 Flash (Latest Release)</option>
+                <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+              </select>
+            </div>
+          </div>
+          
+          <div className="pt-1">
             <a
               href="https://aistudio.google.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[10px] text-blue-600 hover:underline hover:text-blue-800 leading-tight shrink-0 font-medium max-w-[140px]"
+              className="text-[10px] text-blue-600 hover:underline hover:text-blue-800 leading-tight font-medium"
             >
               Need a key? Get a free API key from <span className="font-bold">Google AI Studio</span>
             </a>
