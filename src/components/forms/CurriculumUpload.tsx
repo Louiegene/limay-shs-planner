@@ -79,6 +79,7 @@ export default function CurriculumUploader({ onUploadComplete }: { onUploadCompl
            - Do not skip or omit any competencies; distribute the full material sequentially.
         3. For each Term, list the competencies by Week (Week 1, Week 2, etc.).
         4. Ensure NO weeks or competencies are skipped. Process the document from start to finish.
+        5. **STRICT LIMITATION**: Do NOT under any circumstances output a "Term 4" or have more than 3 elements in the "terms" array. The entire guide must be compressed, combined, and mapped to fit inside exactly 3 Terms (Term 1, Term 2, and Term 3).
         
         Return the data strictly as a JSON object with this exact structure:
         {
@@ -98,6 +99,7 @@ export default function CurriculumUploader({ onUploadComplete }: { onUploadCompl
         
         Important:
         - Only return valid JSON. No markdown code blocks, no preambles.
+        - **NO TERM 4**: The "terms" array MUST contain exactly 3 objects (for Term 1, Term 2, and Term 3 only). Any extra or late curriculum guides must be merged into Term 3.
       `;
 
       let contents: any[] = [];
