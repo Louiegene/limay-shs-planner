@@ -147,6 +147,34 @@ export default function CurriculumUploader({ onUploadComplete }: { onUploadCompl
       const cleanJson = responseText.replace(/```json|```/g, '').trim();
       const extractedData = JSON.parse(cleanJson);
 
+      // Enforce 3-term constraint: merge any generated Term 4 into Term 3
+      if (extractedData.terms && extractedData.terms.length > 0) {
+        const term4Index = extractedData.terms.findIndex((t: any) => t.term === 'Term 4' || t.term === 'Term 4 (Enrichment)');
+        if (term4Index !== -1) {
+          const term4Data = extractedData.terms[term4Index];
+          let term3 = extractedData.terms.find((t: any) => t.term === 'Term 3');
+          if (!term3) {
+            term3 = { term: 'Term 3', weeks: [] };
+            extractedData.terms.push(term3);
+          }
+          const term3LastWeek = term3.weeks.length > 0 
+            ? Math.max(...term3.weeks.map((w: any) => w.week)) 
+            : 0;
+
+          term4Data.weeks?.forEach((w: any) => {
+            const targetWeekNum = term3LastWeek + w.week;
+            if (!term3.weeks.some((ew: any) => ew.week === targetWeekNum)) {
+              term3.weeks.push({
+                week: targetWeekNum,
+                competencies: w.competencies
+              });
+            }
+          });
+
+          extractedData.terms = extractedData.terms.filter((t: any) => t.term !== 'Term 4' && t.term !== 'Term 4 (Enrichment)');
+        }
+      }
+
       // Save to localStorage
       const savedCurriculumsStr = localStorage.getItem('extracted_curriculums') || '[]';
       const savedCurriculums = JSON.parse(savedCurriculumsStr);

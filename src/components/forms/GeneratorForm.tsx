@@ -149,13 +149,52 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       detectBestModel(activeKey);
     }
 
-    // Load extracted curriculums from localStorage
+    // Load extracted curriculums from localStorage and migrate legacy Term 4 data if found
     const savedCurriculums = localStorage.getItem('extracted_curriculums');
     if (savedCurriculums) {
       try {
-        setSubjects(JSON.parse(savedCurriculums));
+        const parsed = JSON.parse(savedCurriculums);
+        let modified = false;
+        const migrated = parsed.map((curriculum: any) => {
+          if (curriculum.extracted_data && curriculum.extracted_data.terms) {
+            const terms = curriculum.extracted_data.terms;
+            const term4Index = terms.findIndex((t: any) => t.term === 'Term 4' || t.term === 'Term 4 (Enrichment)');
+            if (term4Index !== -1) {
+              const term4Data = terms[term4Index];
+              let term3 = terms.find((t: any) => t.term === 'Term 3');
+              if (!term3) {
+                term3 = { term: 'Term 3', weeks: [] };
+                terms.push(term3);
+              }
+              const term3LastWeek = term3.weeks.length > 0 
+                ? Math.max(...term3.weeks.map((w: any) => w.week)) 
+                : 0;
+
+              term4Data.weeks?.forEach((w: any) => {
+                const targetWeekNum = term3LastWeek + w.week;
+                if (!term3.weeks.some((ew: any) => ew.week === targetWeekNum)) {
+                  term3.weeks.push({
+                    week: targetWeekNum,
+                    competencies: w.competencies
+                  });
+                }
+              });
+
+              curriculum.extracted_data.terms = terms.filter((t: any) => t.term !== 'Term 4' && t.term !== 'Term 4 (Enrichment)');
+              modified = true;
+            }
+          }
+          return curriculum;
+        });
+
+        if (modified) {
+          localStorage.setItem('extracted_curriculums', JSON.stringify(migrated));
+          setSubjects(migrated);
+        } else {
+          setSubjects(parsed);
+        }
       } catch (err) {
-        console.error('Error parsing saved curriculums:', err);
+        console.error('Error parsing and migrating saved curriculums:', err);
       }
     }
   }, []);
