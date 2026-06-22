@@ -1,8 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
-import { Signatory, SelectedSignatory } from '@/types';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 interface Curriculum {
@@ -86,16 +84,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
   const [additionalFiles, setAdditionalFiles] = useState<File[]>([]);
 
-  // Signatory State (derived from DB settings)
-  const [signatoryPool, setSignatoryPool] = useState<Signatory[]>([]);
-  const [selectedSignatories, setSelectedSignatories] = useState<SelectedSignatory[]>([
-    { role: 'Prepared', name: '', title: '' },
-    { role: 'Checked', name: '', title: '' },
-    { role: 'Reviewed', name: '', title: '' },
-    { role: 'Noted', name: '', title: '' },
-  ]);
-
-  // DB Subjects list (alternative to BOW file upload)
+  // Local Storage Subjects list (alternative to BOW file upload)
   const [subjects, setSubjects] = useState<Curriculum[]>([]);
   const [selectedDbSubject, setSelectedDbSubject] = useState<Curriculum | null>(null);
   const [dbTerm, setDbTerm] = useState('');
@@ -104,67 +93,28 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   // UI state variables
   const [loading, setLoading] = useState(false);
   const [extracting, setExtracting] = useState(false);
-  const [fetching, setFetching] = useState(true);
   const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
 
-  // Load API Key and DB objects on mount
+  // Load API Key and Local Storage objects on mount
   useEffect(() => {
     const savedKey = localStorage.getItem('gemini_api_key');
     if (savedKey) setApiKey(savedKey);
 
-    async function fetchData() {
+    // Load extracted curriculums from localStorage
+    const savedCurriculums = localStorage.getItem('extracted_curriculums');
+    if (savedCurriculums) {
       try {
-        const [subjectsRes, signatoriesRes] = await Promise.all([
-          supabase.from('curriculums').select('*'),
-          supabase.from('signatories').select('*').order('name')
-        ]);
-
-        if (subjectsRes.data) setSubjects(subjectsRes.data);
-        if (signatoriesRes.data) {
-          setSignatoryPool(signatoriesRes.data);
-          
-          // Pre-populate signatory choices if signatories exist
-          const pool = signatoriesRes.data;
-          setSelectedSignatories(prev => prev.map(s => {
-            let found = null;
-            if (s.role === 'Prepared') {
-              // Default prepared by teacher if teacher name matches, or first teacher
-              found = pool.find(sig => sig.title.toLowerCase().includes('teacher') && !sig.title.toLowerCase().includes('head') && !sig.title.toLowerCase().includes('master'));
-            } else if (s.role === 'Checked') {
-              found = pool.find(sig => sig.title.toLowerCase().includes('master') || sig.title.toLowerCase().includes('coordinator'));
-            } else if (s.role === 'Reviewed') {
-              found = pool.find(sig => sig.title.toLowerCase().includes('head'));
-            } else if (s.role === 'Noted') {
-              found = pool.find(sig => sig.title.toLowerCase().includes('principal'));
-            }
-            if (!found && pool.length > 0) {
-              // fallback to pool items index-based if not matched
-              const idxMap: Record<string, number> = { Prepared: 0, Checked: 1, Reviewed: 2, Noted: 3 };
-              found = pool[idxMap[s.role] % pool.length];
-            }
-            return found ? { role: s.role, name: found.name, title: found.title } : s;
-          }));
-        }
+        setSubjects(JSON.parse(savedCurriculums));
       } catch (err) {
-        console.error('Error fetching initial database data:', err);
-      } finally {
-        setFetching(false);
+        console.error('Error parsing saved curriculums:', err);
       }
     }
-    fetchData();
   }, []);
 
   // Save API Key to Local Storage on change
   const handleApiKeyChange = (val: string) => {
     setApiKey(val);
     localStorage.setItem('gemini_api_key', val);
-  };
-
-  const handleSignatoryChange = (role: string, name: string) => {
-    const signatory = signatoryPool.find(s => s.name === name);
-    setSelectedSignatories(prev => prev.map(s => 
-      s.role === role ? { ...s, name: name, title: signatory?.title || '' } : s
-    ));
   };
 
   const handleSubjectChange = (name: string) => {
@@ -201,10 +151,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
     });
   };
 
-  // Load Competencies from Database Curriculum
+  // Load Competencies from Saved Curriculum
   const handleLoadFromDb = () => {
     if (!selectedDbSubject || !dbTerm || !dbWeek) {
-      setStatusMsg({ type: 'error', text: 'Please select a DB Subject, Term, and Week first.' });
+      setStatusMsg({ type: 'error', text: 'Please select a Subject, Term, and Week first.' });
       return;
     }
 
@@ -213,9 +163,9 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
     if (weekData && weekData.competencies && weekData.competencies.length > 0) {
       setLearningCompetency(weekData.competencies.join('\n'));
-      setStatusMsg({ type: 'success', text: `Loaded competencies from database for ${selectedDbSubject.subject_name}!` });
+      setStatusMsg({ type: 'success', text: `Loaded competencies from curriculum for ${selectedDbSubject.subject_name}!` });
     } else {
-      setStatusMsg({ type: 'error', text: 'No competencies found for the selected database term and week.' });
+      setStatusMsg({ type: 'error', text: 'No competencies found for the selected term and week.' });
     }
   };
 
@@ -356,7 +306,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         }
       }
 
-      // 4. Build prompt
+      // 4. Build prompt (without signatories blocks)
       const genAI = new GoogleGenerativeAI(apiKey);
       const model = genAI.getGenerativeModel({
         model: 'gemini-1.5-flash',
@@ -367,7 +317,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
       let promptText = `
         You are an expert Senior High School teacher at Limay SHS, strictly following the 2026 Lesson Plan format (DO 3 s.2026).
-        Generate a detailed Session-Based Lesson Plan.
+        Generate a detailed Session-Based Lesson Plan based on the ILAW template.
         
         The lesson plan must contain EXACTLY ${noOfSessions} sessions, labeled "session_1" to "session_${noOfSessions}".
         
@@ -402,7 +352,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       }
 
       promptText += `
-        Return ONLY a JSON object matching this exact structure:
+        Return ONLY a JSON object matching this exact structure (NO SIGNATORIES IN FOOTER):
         {
           "header": {
             "teachers": "${designedByTeacher}",
@@ -446,13 +396,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             "inclusion_present": true
           },
           "footer": {
-            "declaration_of_ai_use": "AI (Gemini) was used in the formulation of this lesson plan based on DepEd DO 3 s.2026.",
-            "signatories": {
-              "prepared_by": { "name": "${selectedSignatories.find(s => s.role === 'Prepared')?.name || designedByTeacher}", "title": "${selectedSignatories.find(s => s.role === 'Prepared')?.title || 'Teacher'}" },
-              "checked_by": { "name": "${selectedSignatories.find(s => s.role === 'Checked')?.name || ''}", "title": "${selectedSignatories.find(s => s.role === 'Checked')?.title || 'Master Teacher'}" },
-              "reviewed_by": { "name": "${selectedSignatories.find(s => s.role === 'Reviewed')?.name || ''}", "title": "${selectedSignatories.find(s => s.role === 'Reviewed')?.title || 'Head Teacher'}" },
-              "noted_by": { "name": "${selectedSignatories.find(s => s.role === 'Noted')?.name || ''}", "title": "${selectedSignatories.find(s => s.role === 'Noted')?.title || 'School Principal'}" }
-            }
+            "declaration_of_ai_use": "AI (Gemini) was used in the formulation of this lesson plan based on DepEd DO 3 s.2026."
           }
         }
 
@@ -467,27 +411,8 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       const lessonPlan = JSON.parse(cleanJson);
 
       // Trigger callback to display it
-      onGenerate({ ...lessonPlan, signatories: selectedSignatories });
-      setStatusMsg({ type: 'success', text: 'Lesson plan generated successfully!' });
-
-      // Save to Supabase (non-blocking)
-      try {
-        await supabase
-          .from('lesson_plans')
-          .insert([
-            {
-              subject: learningArea,
-              term: bowTerm || dbTerm || 'Term 1',
-              week: Number(bowWeek) || Number(dbWeek) || 1,
-              content: lessonPlan,
-              signatories: selectedSignatories,
-              status: 'draft'
-            }
-          ]);
-      } catch (dbErr) {
-        console.warn('Could not save to Supabase:', dbErr);
-      }
-
+      onGenerate(lessonPlan);
+      setStatusMsg({ type: 'success', text: 'Lesson plan generated successfully! Copy-paste ready.' });
     } catch (error: any) {
       console.error('Generation failed:', error);
       setStatusMsg({ type: 'error', text: `Generation failed: ${error.message}` });
@@ -745,10 +670,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 </div>
               </div>
 
-              {/* Alternative: Load from pre-saved database subject */}
+              {/* Alternative: Load from locally stored subject */}
               {subjects.length > 0 && (
                 <div className="pt-3 border-t border-slate-200/60 mt-2 space-y-2">
-                  <p className="text-[10px] text-slate-600 font-semibold italic">Or pull pre-saved Curriculum Guide from Settings:</p>
+                  <p className="text-[10px] text-slate-600 font-semibold italic">Or pull saved Curriculum Guide:</p>
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
                     <div className="sm:col-span-2">
                       <select
@@ -756,7 +681,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                         value={selectedDbSubject?.subject_name || ''}
                         onChange={(e) => handleSubjectChange(e.target.value)}
                       >
-                        <option value="">-- Choose Pre-uploaded Subject --</option>
+                        <option value="">-- Choose Saved Subject --</option>
                         {subjects.map(s => (
                           <option key={s.subject_name} value={s.subject_name}>{s.subject_name}</option>
                         ))}
@@ -802,7 +727,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                           onClick={handleLoadFromDb}
                           className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1 px-3 rounded text-xs transition-colors"
                         >
-                          Load Database Competencies
+                          Load Saved Competencies
                         </button>
                       </div>
                     )}
@@ -1175,35 +1100,6 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   </div>
                 )}
               </div>
-            </div>
-          </div>
-
-          {/* Signatories Setup Section (Preserving layout capability) */}
-          <div className="pt-4 border-t border-gray-100 space-y-3">
-            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100 pb-1">
-              Part 4: Document Signatories
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              {selectedSignatories.map((sig) => (
-                <div key={sig.role} className="space-y-1">
-                  <label className="block text-[10px] font-bold text-gray-600 uppercase">
-                    {sig.role} By
-                  </label>
-                  <select
-                    className="w-full p-2 bg-gray-50 border border-gray-300 rounded text-xs text-gray-800"
-                    value={sig.name}
-                    onChange={(e) => handleSignatoryChange(sig.role, e.target.value)}
-                    required
-                  >
-                    <option value="">Select Signatory</option>
-                    {signatoryPool.map(s => (
-                      <option key={s.id} value={s.name}>
-                        {s.name} ({s.title})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ))}
             </div>
           </div>
         </div>

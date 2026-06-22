@@ -41,14 +41,14 @@ export default function GeneratorPage() {
         {/* Form and Preview Split Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Form Section */}
-          <div className="lg:col-span-5 xl:col-span-5 sticky top-6">
+          <div className="lg:col-span-7 xl:col-span-8 sticky top-6">
             <div className="bg-white p-1 rounded-xl shadow-sm border border-gray-100">
               <GeneratorForm onGenerate={(data) => setLessonPlan(data)} />
             </div>
           </div>
 
           {/* Preview Section */}
-          <div className="lg:col-span-7 xl:col-span-7 min-h-[900px] lg:sticky lg:top-6">
+          <div className="lg:col-span-5 xl:col-span-4 min-h-[900px] lg:sticky lg:top-6">
             <LessonPreview data={lessonPlan} />
           </div>
         </div>
