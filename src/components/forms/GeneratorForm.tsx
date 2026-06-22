@@ -24,7 +24,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   // State for Block A: API Configuration
   const [apiKey, setApiKey] = useState('');
   const [showApiKey, setShowApiKey] = useState(false);
-  const [selectedModel, setSelectedModel] = useState('gemini-flash-latest');
+  const [selectedModel, setSelectedModel] = useState('gemini-3-flash');
 
   // State for Block B: Weekly Lesson Details & Intentions
   // Part 1: Administrative Information Matrix
@@ -92,18 +92,62 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const [extracting, setExtracting] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
 
+  const [isDetecting, setIsDetecting] = useState(false);
+
+  const detectBestModel = async (key: string) => {
+    if (!key || key === 'placeholder-key') return;
+    setIsDetecting(true);
+    try {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+      if (response.ok) {
+        const data = await response.json();
+        if (data && data.models) {
+          const availableNames = data.models.map((m: any) => m.name);
+          const PREFERRED_MODELS = [
+            'models/gemini-3-flash-preview',
+            'models/gemini-3-flash',
+            'models/gemini-2.5-flash-lite',
+            'models/gemini-2.0-flash',
+            'models/gemini-flash-latest'
+          ];
+          for (const pref of PREFERRED_MODELS) {
+            if (availableNames.includes(pref)) {
+              const cleaned = pref.replace('models/', '');
+              setSelectedModel(cleaned);
+              localStorage.setItem('gemini_model', cleaned);
+              setIsDetecting(false);
+              return;
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Error auto-detecting model:', err);
+    }
+    // Fallback default
+    setSelectedModel('gemini-flash-latest');
+    setIsDetecting(false);
+  };
+
   // Load API Key, Model, and Local Storage objects on mount
   useEffect(() => {
     const savedKey = localStorage.getItem('gemini_api_key');
     const defaultKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    let activeKey = '';
     if (savedKey) {
+      activeKey = savedKey;
       setApiKey(savedKey);
     } else if (defaultKey && defaultKey !== 'placeholder-key') {
+      activeKey = defaultKey;
       setApiKey(defaultKey);
     }
 
     const savedModel = localStorage.getItem('gemini_model');
-    if (savedModel) setSelectedModel(savedModel);
+    if (savedModel) {
+      setSelectedModel(savedModel);
+    } else if (activeKey) {
+      detectBestModel(activeKey);
+    }
 
     // Load extracted curriculums from localStorage
     const savedCurriculums = localStorage.getItem('extracted_curriculums');
@@ -120,6 +164,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const handleApiKeyChange = (val: string) => {
     setApiKey(val);
     localStorage.setItem('gemini_api_key', val);
+    detectBestModel(val);
   };
 
   // Save Model to Local Storage on change
@@ -203,12 +248,6 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         fileArg = { text };
       }
 
-      const genAI = new GoogleGenerativeAI(apiKey);
-      const model = genAI.getGenerativeModel({
-        model: selectedModel,
-        generationConfig: { responseMimeType: 'application/json' },
-      });
-
       const promptText = `
         You are an expert DepEd curriculum analyzer.
         Analyze the attached Budget of Work (BOW) or Curriculum Guide.
@@ -237,7 +276,37 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       }
       contents.push({ text: promptText });
 
-      const result = await model.generateContent(contents);
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const modelsToTry = Array.from(new Set([
+        selectedModel,
+        'gemini-3-flash-preview',
+        'gemini-2.5-flash-lite',
+        'gemini-2.0-flash',
+        'gemini-flash-latest'
+      ]));
+
+      let result = null;
+      let lastError = null;
+      for (const mName of modelsToTry) {
+        const apiModelName = mName === 'gemini-3-flash' ? 'gemini-3-flash-preview' : mName;
+        try {
+          const model = genAI.getGenerativeModel({
+            model: apiModelName,
+            generationConfig: { responseMimeType: 'application/json' },
+          });
+          result = await model.generateContent(contents);
+          break;
+        } catch (err: any) {
+          console.warn(`Extraction failed with model ${mName}, trying next...`, err);
+          lastError = err;
+          const errorMsg = err.message || '';
+          if (!errorMsg.includes('404') && !errorMsg.includes('not found') && !errorMsg.includes('not supported')) {
+            throw err;
+          }
+        }
+      }
+      if (!result) throw lastError || new Error('All models failed');
+
       const responseText = result.response.text();
       const cleanJson = responseText.replace(/```json|```/g, '').trim();
       const extracted = JSON.parse(cleanJson);
@@ -317,13 +386,6 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       }
 
       // 4. Build prompt optimized for DepEd DO 3 s.2026 and ILAW Matrix
-      const genAI = new GoogleGenerativeAI(apiKey);
-      const model = genAI.getGenerativeModel({
-        model: selectedModel,
-        generationConfig: {
-          responseMimeType: 'application/json',
-        },
-      });
 
       let promptText = `
         You are an expert Senior High School teacher at Limay SHS, strictly following the DepEd Lesson Plan policy (DO 3 s.2026) and the structured **ILAW (Intentions, Learning Resources, Activities, Way of Assessment) Matrix** template.
@@ -436,7 +498,40 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       `;
 
       const contents = [...inlineParts, { text: promptText }];
-      const result = await model.generateContent(contents);
+      
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const modelsToTry = Array.from(new Set([
+        selectedModel,
+        'gemini-3-flash-preview',
+        'gemini-2.5-flash-lite',
+        'gemini-2.0-flash',
+        'gemini-flash-latest'
+      ]));
+
+      let result = null;
+      let lastError = null;
+      for (const mName of modelsToTry) {
+        const apiModelName = mName === 'gemini-3-flash' ? 'gemini-3-flash-preview' : mName;
+        try {
+          const model = genAI.getGenerativeModel({
+            model: apiModelName,
+            generationConfig: {
+              responseMimeType: 'application/json',
+            },
+          });
+          result = await model.generateContent(contents);
+          break;
+        } catch (err: any) {
+          console.warn(`Generation failed with model ${mName}, trying next...`, err);
+          lastError = err;
+          const errorMsg = err.message || '';
+          if (!errorMsg.includes('404') && !errorMsg.includes('not found') && !errorMsg.includes('not supported')) {
+            throw err;
+          }
+        }
+      }
+      if (!result) throw lastError || new Error('All models failed');
+
       const responseText = result.response.text();
       const cleanJson = responseText.replace(/```json|```/g, '').trim();
       const lessonPlan = JSON.parse(cleanJson);
@@ -513,19 +608,19 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             </div>
 
             <div>
-              <label className="block text-[9px] font-bold text-blue-800 uppercase mb-1">Select Gemini Model</label>
-              <select
-                value={selectedModel}
-                onChange={(e) => handleModelChange(e.target.value)}
-                className="w-full text-xs p-2 bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-800 font-semibold"
-              >
-                <option value="gemini-flash-latest">Gemini Flash (Latest Stable)</option>
-                <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
-                <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
-                <option value="gemini-3.5-flash">Gemini 3.5 Flash (Preview)</option>
-                <option value="gemini-pro-latest">Gemini Pro (Latest Stable)</option>
-                <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
-              </select>
+              <label className="block text-[9px] font-bold text-blue-800 uppercase mb-1">Gemini Model (Auto-Detected)</label>
+              <div className="w-full text-xs p-2 bg-blue-50 border border-blue-200 rounded-lg text-blue-900 font-semibold flex items-center justify-between min-h-[34px]">
+                <span>
+                  {isDetecting ? '🔍 Scanning models...' : 
+                   selectedModel === 'gemini-3-flash' || selectedModel === 'gemini-3-flash-preview' ? '✨ Gemini 3 Flash (Recommended)' :
+                   selectedModel === 'gemini-2.5-flash-lite' ? '⚡ Gemini 2.5 Flash Lite (Fast)' :
+                   selectedModel === 'gemini-2.0-flash' ? '⚙️ Gemini 2.0 Flash (Stable)' :
+                   '📄 Gemini Flash (Latest)'}
+                </span>
+                <span className="text-[10px] bg-blue-200 text-blue-800 px-1.5 py-0.5 rounded font-mono">
+                  {selectedModel}
+                </span>
+              </div>
             </div>
           </div>
           

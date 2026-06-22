@@ -60,11 +60,7 @@ export default function CurriculumUploader({ onUploadComplete }: { onUploadCompl
         fileArg = { text };
       }
 
-      const genAI = new GoogleGenerativeAI(apiKey);
-      const model = genAI.getGenerativeModel({
-        model: 'gemini-flash-latest',
-        generationConfig: { responseMimeType: 'application/json' },
-      });
+      // Model will be resolved during generation waterfall
 
       const promptText = `
         You are an expert DepEd curriculum analyst for Senior High School. 
@@ -106,7 +102,38 @@ export default function CurriculumUploader({ onUploadComplete }: { onUploadCompl
       }
       contents.push({ text: promptText });
 
-      const result = await model.generateContent(contents);
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const savedModel = localStorage.getItem('gemini_model') || 'gemini-flash-latest';
+      const modelsToTry = Array.from(new Set([
+        savedModel,
+        'gemini-3-flash-preview',
+        'gemini-2.5-flash-lite',
+        'gemini-2.0-flash',
+        'gemini-flash-latest'
+      ]));
+
+      let result = null;
+      let lastError = null;
+      for (const mName of modelsToTry) {
+        const apiModelName = mName === 'gemini-3-flash' ? 'gemini-3-flash-preview' : mName;
+        try {
+          const model = genAI.getGenerativeModel({
+            model: apiModelName,
+            generationConfig: { responseMimeType: 'application/json' },
+          });
+          result = await model.generateContent(contents);
+          break;
+        } catch (err: any) {
+          console.warn(`Curriculum extraction failed with model ${mName}, trying next...`, err);
+          lastError = err;
+          const errorMsg = err.message || '';
+          if (!errorMsg.includes('404') && !errorMsg.includes('not found') && !errorMsg.includes('not supported')) {
+            throw err;
+          }
+        }
+      }
+      if (!result) throw lastError || new Error('All models failed');
+
       const responseText = result.response.text();
       const cleanJson = responseText.replace(/```json|```/g, '').trim();
       const extractedData = JSON.parse(cleanJson);
