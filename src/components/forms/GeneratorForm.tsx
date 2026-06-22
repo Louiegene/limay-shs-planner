@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Signatory, SelectedSignatory } from '@/types';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 interface Curriculum {
   subject_name: string;
@@ -22,13 +23,70 @@ interface GeneratorFormProps {
 }
 
 export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
-  const [subjects, setSubjects] = useState<Curriculum[]>([]);
-  const [selectedSubject, setSelectedSubject] = useState<Curriculum | null>(null);
-  const [selectedTerm, setSelectedTerm] = useState('');
-  const [selectedWeek, setSelectedWeek] = useState<number | ''>('');
-  const [loading, setLoading] = useState(false);
-  const [fetching, setFetching] = useState(true);
+  // State for Block A: API Configuration
+  const [apiKey, setApiKey] = useState('');
+  const [showApiKey, setShowApiKey] = useState(false);
 
+  // State for Block B: Weekly Lesson Details & Intentions
+  // Part 1: Administrative Information Matrix
+  const [nameOfLesson, setNameOfLesson] = useState('Fundamental Concepts of Java');
+  const [learningArea, setLearningArea] = useState('Computer Programming NC III Java');
+  const [designedByTeacher, setDesignedByTeacher] = useState('Louiegene T. Donato');
+  const [gradeLevel, setGradeLevel] = useState('11/12');
+  const [noOfSessions, setNoOfSessions] = useState<number>(4);
+  const [mediumOfInstruction, setMediumOfInstruction] = useState('English (Default)');
+
+  // Part 2: Curriculum Ingestion & Intentions (Central Area)
+  // BOW Extraction inputs (optional / fully functional)
+  const [bowFile, setBowFile] = useState<File | null>(null);
+  const [bowTerm, setBowTerm] = useState('Term 1');
+  const [bowWeek, setBowWeek] = useState('1');
+  
+  // Actual Intentions fields
+  const [learningCompetency, setLearningCompetency] = useState('discuss the fundamental concepts of java');
+  const [contentStandards, setContentStandards] = useState(
+    'structure, syntax, data types, variables, and comments. They also develop skills in creating algorithms, flowcharts, and pseudocode to plan and visualize their code before implementation.'
+  );
+  const [performanceStandards, setPerformanceStandards] = useState(
+    'The learners performs procedures in setting up the Integrated Development Environment (IDE) and creating algorithms, flowcharts, and pseudocode to plan and visualize their code.'
+  );
+  const [generalObjectives, setGeneralObjectives] = useState('');
+  const [learnerContext, setLearnerContext] = useState('Mixed readiness levels; visual & hands-on');
+  const [additionalInstructions, setAdditionalInstructions] = useState('');
+
+  // Part 3: Learning Resources Matrix (Checkboxes)
+  const [resources, setResources] = useState({
+    laptop: true,
+    projector: true,
+    slide: true,
+    visualAids: false,
+    manipulatives: false,
+    worksheets: true,
+    chalkboard: false,
+    craftMaterials: false,
+    audio: true,
+    realia: false,
+    other: false,
+    otherText: '',
+  });
+
+  const [references, setReferences] = useState({
+    exemplar: false,
+    activitySheets: false,
+    matatag: false,
+    teachersGuide: false,
+    learnersMaterial: false,
+    textbooks: false,
+    lrPortal: true,
+    educationalVideo: false,
+    interactiveApps: false,
+    other: false,
+    otherText: '',
+  });
+
+  const [additionalFiles, setAdditionalFiles] = useState<File[]>([]);
+
+  // Signatory State (derived from DB settings)
   const [signatoryPool, setSignatoryPool] = useState<Signatory[]>([]);
   const [selectedSignatories, setSelectedSignatories] = useState<SelectedSignatory[]>([
     { role: 'Prepared', name: '', title: '' },
@@ -37,25 +95,69 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
     { role: 'Noted', name: '', title: '' },
   ]);
 
-  useEffect(() => {
-    async function fetchData() {
-      const [subjectsRes, signatoriesRes] = await Promise.all([
-        supabase.from('curriculums').select('*'),
-        supabase.from('signatories').select('*').order('name')
-      ]);
+  // DB Subjects list (alternative to BOW file upload)
+  const [subjects, setSubjects] = useState<Curriculum[]>([]);
+  const [selectedDbSubject, setSelectedDbSubject] = useState<Curriculum | null>(null);
+  const [dbTerm, setDbTerm] = useState('');
+  const [dbWeek, setDbWeek] = useState<number | ''>('');
 
-      if (subjectsRes.data) setSubjects(subjectsRes.data);
-      if (signatoriesRes.data) setSignatoryPool(signatoriesRes.data);
-      setFetching(false);
+  // UI state variables
+  const [loading, setLoading] = useState(false);
+  const [extracting, setExtracting] = useState(false);
+  const [fetching, setFetching] = useState(true);
+  const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
+
+  // Load API Key and DB objects on mount
+  useEffect(() => {
+    const savedKey = localStorage.getItem('gemini_api_key');
+    if (savedKey) setApiKey(savedKey);
+
+    async function fetchData() {
+      try {
+        const [subjectsRes, signatoriesRes] = await Promise.all([
+          supabase.from('curriculums').select('*'),
+          supabase.from('signatories').select('*').order('name')
+        ]);
+
+        if (subjectsRes.data) setSubjects(subjectsRes.data);
+        if (signatoriesRes.data) {
+          setSignatoryPool(signatoriesRes.data);
+          
+          // Pre-populate signatory choices if signatories exist
+          const pool = signatoriesRes.data;
+          setSelectedSignatories(prev => prev.map(s => {
+            let found = null;
+            if (s.role === 'Prepared') {
+              // Default prepared by teacher if teacher name matches, or first teacher
+              found = pool.find(sig => sig.title.toLowerCase().includes('teacher') && !sig.title.toLowerCase().includes('head') && !sig.title.toLowerCase().includes('master'));
+            } else if (s.role === 'Checked') {
+              found = pool.find(sig => sig.title.toLowerCase().includes('master') || sig.title.toLowerCase().includes('coordinator'));
+            } else if (s.role === 'Reviewed') {
+              found = pool.find(sig => sig.title.toLowerCase().includes('head'));
+            } else if (s.role === 'Noted') {
+              found = pool.find(sig => sig.title.toLowerCase().includes('principal'));
+            }
+            if (!found && pool.length > 0) {
+              // fallback to pool items index-based if not matched
+              const idxMap: Record<string, number> = { Prepared: 0, Checked: 1, Reviewed: 2, Noted: 3 };
+              found = pool[idxMap[s.role] % pool.length];
+            }
+            return found ? { role: s.role, name: found.name, title: found.title } : s;
+          }));
+        }
+      } catch (err) {
+        console.error('Error fetching initial database data:', err);
+      } finally {
+        setFetching(false);
+      }
     }
     fetchData();
   }, []);
 
-  const handleSubjectChange = (name: string) => {
-    const subject = subjects.find(s => s.subject_name === name) || null;
-    setSelectedSubject(subject);
-    setSelectedTerm('');
-    setSelectedWeek('');
+  // Save API Key to Local Storage on change
+  const handleApiKeyChange = (val: string) => {
+    setApiKey(val);
+    localStorage.setItem('gemini_api_key', val);
   };
 
   const handleSignatoryChange = (role: string, name: string) => {
@@ -65,135 +167,1069 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
     ));
   };
 
+  const handleSubjectChange = (name: string) => {
+    const subject = subjects.find(s => s.subject_name === name) || null;
+    setSelectedDbSubject(subject);
+    setDbTerm('');
+    setDbWeek('');
+  };
+
+  // Helper: Read files
+  const fileToGenerativePart = async (file: File) => {
+    return new Promise<{ inlineData: { data: string; mimeType: string } }>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64Data = (reader.result as string).split(',')[1];
+        resolve({
+          inlineData: {
+            data: base64Data,
+            mimeType: file.type
+          }
+        });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const fileToText = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsText(file);
+    });
+  };
+
+  // Load Competencies from Database Curriculum
+  const handleLoadFromDb = () => {
+    if (!selectedDbSubject || !dbTerm || !dbWeek) {
+      setStatusMsg({ type: 'error', text: 'Please select a DB Subject, Term, and Week first.' });
+      return;
+    }
+
+    const termData = selectedDbSubject.extracted_data.terms.find(t => t.term === dbTerm);
+    const weekData = termData?.weeks.find(w => w.week === Number(dbWeek));
+
+    if (weekData && weekData.competencies && weekData.competencies.length > 0) {
+      setLearningCompetency(weekData.competencies.join('\n'));
+      setStatusMsg({ type: 'success', text: `Loaded competencies from database for ${selectedDbSubject.subject_name}!` });
+    } else {
+      setStatusMsg({ type: 'error', text: 'No competencies found for the selected database term and week.' });
+    }
+  };
+
+  // Extract from uploaded BOW File using Gemini client-side
+  const handleExtractBOW = async () => {
+    if (!apiKey) {
+      setStatusMsg({ type: 'error', text: 'Gemini API Key is required. Please set it in Block A.' });
+      return;
+    }
+    if (!bowFile) {
+      setStatusMsg({ type: 'error', text: 'Please choose a Budget of Work file (.pdf, .csv, .txt, etc.).' });
+      return;
+    }
+
+    setExtracting(true);
+    setStatusMsg({ type: 'info', text: 'Parsing Budget of Work with Gemini AI...' });
+
+    try {
+      let fileArg: any = null;
+      if (bowFile.type === 'application/pdf' || bowFile.type.startsWith('image/')) {
+        fileArg = await fileToGenerativePart(bowFile);
+      } else {
+        const text = await fileToText(bowFile);
+        fileArg = { text };
+      }
+
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const model = genAI.getGenerativeModel({
+        model: 'gemini-1.5-flash',
+        generationConfig: { responseMimeType: 'application/json' },
+      });
+
+      const promptText = `
+        You are an expert DepEd curriculum analyzer.
+        Analyze the attached Budget of Work (BOW) or Curriculum Guide for the subject "${learningArea}".
+        
+        Extract the following fields for:
+        - Term/Quarter: ${bowTerm}
+        - Week: ${bowWeek}
+        
+        Return a JSON object with this exact structure:
+        {
+          "learningCompetency": "A clear description of the learning competency or lesson target for this week",
+          "contentStandards": "The standard of content knowledge aligned with this lesson",
+          "performanceStandards": "The performance standards aligned with this lesson"
+        }
+        
+        Notes:
+        - If the document uses Quarters, map Term 1 to Quarter 1, Term 2 to Quarter 2, etc.
+        - Ensure standard, high-quality pedagogy texts. If the document has brief snippets, expand them slightly to be detailed content and performance standards.
+        - Return ONLY raw JSON. No markdown code blocks, no text outside the JSON.
+      `;
+
+      let contents: any[] = [];
+      if (fileArg.inlineData) {
+        contents.push(fileArg);
+      } else {
+        contents.push({ text: `Uploaded File Content (${bowFile.name}):\n${fileArg.text}` });
+      }
+      contents.push({ text: promptText });
+
+      const result = await model.generateContent(contents);
+      const responseText = result.response.text();
+      const cleanJson = responseText.replace(/```json|```/g, '').trim();
+      const extracted = JSON.parse(cleanJson);
+
+      if (extracted.learningCompetency) setLearningCompetency(extracted.learningCompetency);
+      if (extracted.contentStandards) setContentStandards(extracted.contentStandards);
+      if (extracted.performanceStandards) setPerformanceStandards(extracted.performanceStandards);
+
+      setStatusMsg({ type: 'success', text: 'Successfully parsed and populated BOW entries into form!' });
+    } catch (error: any) {
+      console.error('BOW Extraction error:', error);
+      setStatusMsg({ type: 'error', text: `Extraction failed: ${error.message}` });
+    } finally {
+      setExtracting(false);
+    }
+  };
+
+  // Submit form for AI Lesson Plan Drafting
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedSubject || !selectedTerm || !selectedWeek) return;
-
-    if (selectedSignatories.some(s => !s.name)) {
-      alert('Please select all signatories');
+    if (!apiKey) {
+      setStatusMsg({ type: 'error', text: 'Gemini API Key is required. Please check Block A.' });
+      return;
+    }
+    if (!learningArea || !designedByTeacher || !gradeLevel) {
+      setStatusMsg({ type: 'error', text: 'Please fill in all required administrative fields.' });
+      return;
+    }
+    if (!learningCompetency || !contentStandards || !performanceStandards) {
+      setStatusMsg({ type: 'error', text: 'Learning Competency, Content Standards, and Performance Standards are required.' });
       return;
     }
 
     setLoading(true);
+    setStatusMsg({ type: 'info', text: 'Drafting structured ILAW Matrix...' });
+
     try {
-      const response = await fetch('/api/generate-lesson', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          subject: selectedSubject.subject_name,
-          term: selectedTerm,
-          week: selectedWeek,
-          signatories: selectedSignatories,
-        }),
+      // 1. Gather Resource checkmarks
+      const resourceList: string[] = [];
+      if (resources.laptop) resourceList.push('Laptop/Computer');
+      if (resources.projector) resourceList.push('Projector/Smart TV');
+      if (resources.slide) resourceList.push('Slide Presentation');
+      if (resources.visualAids) resourceList.push('Visual Aids');
+      if (resources.manipulatives) resourceList.push('Manipulatives/Models');
+      if (resources.worksheets) resourceList.push('Printed Worksheets');
+      if (resources.chalkboard) resourceList.push('Chalkboard/Whiteboard');
+      if (resources.craftMaterials) resourceList.push('Art/Craft Materials');
+      if (resources.audio) resourceList.push('Audio/Speakers');
+      if (resources.realia) resourceList.push('Realia (Real objects)');
+      if (resources.other && resources.otherText) resourceList.push(`Other: ${resources.otherText}`);
+
+      // 2. Gather References checkmarks
+      const referenceList: string[] = [];
+      if (references.exemplar) referenceList.push('Lesson Exemplar (LE)');
+      if (references.activitySheets) referenceList.push('Learning Activity Sheets (LAS)');
+      if (references.matatag) referenceList.push('MATATAG Curriculum Guide');
+      if (references.teachersGuide) referenceList.push("Teacher's Guide (TG)");
+      if (references.learnersMaterial) referenceList.push("Learner's Material (LM)");
+      if (references.textbooks) referenceList.push('Approved Textbooks');
+      if (references.lrPortal) referenceList.push('DepEd LR Portal / LRMDS');
+      if (references.educationalVideo) referenceList.push('Educational Video (DepEd TV, etc.)');
+      if (references.interactiveApps) referenceList.push('Interactive Web Apps');
+      if (references.other && references.otherText) referenceList.push(`Other: ${references.otherText}`);
+
+      // 3. Process additional files
+      const fileContents: any[] = [];
+      const inlineParts: any[] = [];
+      
+      for (const file of additionalFiles) {
+        if (file.type === 'application/pdf' || file.type.startsWith('image/')) {
+          const part = await fileToGenerativePart(file);
+          inlineParts.push(part);
+        } else {
+          const text = await fileToText(file);
+          fileContents.push({ name: file.name, text });
+        }
+      }
+
+      // 4. Build prompt
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const model = genAI.getGenerativeModel({
+        model: 'gemini-1.5-flash',
+        generationConfig: {
+          responseMimeType: 'application/json',
+        },
       });
 
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Failed to generate lesson');
-      
-      onGenerate({ ...data.lessonPlan, signatories: selectedSignatories });
+      let promptText = `
+        You are an expert Senior High School teacher at Limay SHS, strictly following the 2026 Lesson Plan format (DO 3 s.2026).
+        Generate a detailed Session-Based Lesson Plan.
+        
+        The lesson plan must contain EXACTLY ${noOfSessions} sessions, labeled "session_1" to "session_${noOfSessions}".
+        
+        --- ADMINISTRATIVE DETAILS ---
+        Lesson Title: ${nameOfLesson || 'Auto-generated'}
+        Subject / Learning Area: ${learningArea}
+        Designed by Teacher: ${designedByTeacher}
+        Grade Level & Section: ${gradeLevel}
+        Number of Sessions: ${noOfSessions}
+        Medium of Instruction: ${mediumOfInstruction}
+
+        --- CURRICULUM INTENTIONS ---
+        Learning Competency: ${learningCompetency}
+        Content Standards: ${contentStandards}
+        Performance Standards: ${performanceStandards}
+        General Objectives: ${generalObjectives || 'Auto-generate based on learning competency'}
+        Learner Context: ${learnerContext}
+        Additional Prompt Details: ${additionalInstructions || 'None'}
+
+        --- LEARNING RESOURCES AVAILABLE ---
+        ${resourceList.join(', ')}
+
+        --- REFERENCES MATRIX ---
+        ${referenceList.join(', ')}
+      `;
+
+      if (fileContents.length > 0) {
+        promptText += `\n\n--- ADDITIONAL REFERENCE DOCUMENTS UPLOADED ---\n`;
+        fileContents.forEach(f => {
+          promptText += `File "${f.name}":\n${f.text}\n\n`;
+        });
+      }
+
+      promptText += `
+        Return ONLY a JSON object matching this exact structure:
+        {
+          "header": {
+            "teachers": "${designedByTeacher}",
+            "learning_area": "${learningArea}",
+            "grade_level": "Grade ${gradeLevel}",
+            "section_and_time": "${nameOfLesson || 'Section 11/12'}"
+          },
+          "curriculum_alignment": {
+            "learning_competencies": [${JSON.stringify(learningCompetency)}],
+            "instructional_matrix": {
+              ${Array.from({ length: noOfSessions }, (_, idx) => {
+                const s = `session_${idx + 1}`;
+                return `"${s}": { "smaller_knowledge_tasks": "tasks for session ${idx + 1}", "evidence_of_learning": "evidence for session ${idx + 1}", "applicable_standards": "standards for session ${idx + 1}" }`;
+              }).join(',\n')}
+            }
+          },
+          "learning_resources": {
+            ${Array.from({ length: noOfSessions }, (_, idx) => {
+              const s = `session_${idx + 1}`;
+              return `"${s}": ["Resource A for session ${idx + 1}", "Resource B"]`;
+            }).join(',\n')},
+            "emergency_alternatives": "Alternative activities in case of power interruption or other emergencies"
+          },
+          ${Array.from({ length: noOfSessions }, (_, idx) => {
+            const s = `instructional_flow_session_${idx + 1}`;
+            return `"${s}": {
+              "pre_lesson": { "teacher_action": "action for pre-lesson", "learner_readiness": "readiness checks" },
+              "learning_experience": { "activity": "activities for session ${idx + 1}", "objectives_clarity": "objectives clarity steps", "guided_practice": "practice details", "mastery_check": "assessments", "collaboration_inclusion": "inclusive features" }
+            }`;
+          }).join(',\n')},
+          "integration_and_assessment": {
+            "opportunities_for_integration": "Interdisciplinary integrations",
+            "formative_assessment_tasks": "Specific formative tasks",
+            "extended_learning_opportunities": "Extension activities",
+            "parent_guide_questions": "Guide questions for parents to reinforce learning"
+          },
+          "self_check_compliance": {
+            "objectives_aligned": true,
+            "learning_design_embedded": true,
+            "assessment_strategies_met": true,
+            "inclusion_present": true
+          },
+          "footer": {
+            "declaration_of_ai_use": "AI (Gemini) was used in the formulation of this lesson plan based on DepEd DO 3 s.2026.",
+            "signatories": {
+              "prepared_by": { "name": "${selectedSignatories.find(s => s.role === 'Prepared')?.name || designedByTeacher}", "title": "${selectedSignatories.find(s => s.role === 'Prepared')?.title || 'Teacher'}" },
+              "checked_by": { "name": "${selectedSignatories.find(s => s.role === 'Checked')?.name || ''}", "title": "${selectedSignatories.find(s => s.role === 'Checked')?.title || 'Master Teacher'}" },
+              "reviewed_by": { "name": "${selectedSignatories.find(s => s.role === 'Reviewed')?.name || ''}", "title": "${selectedSignatories.find(s => s.role === 'Reviewed')?.title || 'Head Teacher'}" },
+              "noted_by": { "name": "${selectedSignatories.find(s => s.role === 'Noted')?.name || ''}", "title": "${selectedSignatories.find(s => s.role === 'Noted')?.title || 'School Principal'}" }
+            }
+          }
+        }
+
+        Make sure all instruction contents are highly detailed, specific, and tailored for high school learning.
+        Return ONLY valid JSON. No markdown code-blocks.
+      `;
+
+      const contents = [...inlineParts, { text: promptText }];
+      const result = await model.generateContent(contents);
+      const responseText = result.response.text();
+      const cleanJson = responseText.replace(/```json|```/g, '').trim();
+      const lessonPlan = JSON.parse(cleanJson);
+
+      // Trigger callback to display it
+      onGenerate({ ...lessonPlan, signatories: selectedSignatories });
+      setStatusMsg({ type: 'success', text: 'Lesson plan generated successfully!' });
+
+      // Save to Supabase (non-blocking)
+      try {
+        await supabase
+          .from('lesson_plans')
+          .insert([
+            {
+              subject: learningArea,
+              term: bowTerm || dbTerm || 'Term 1',
+              week: Number(bowWeek) || Number(dbWeek) || 1,
+              content: lessonPlan,
+              signatories: selectedSignatories,
+              status: 'draft'
+            }
+          ]);
+      } catch (dbErr) {
+        console.warn('Could not save to Supabase:', dbErr);
+      }
+
     } catch (error: any) {
-      alert(error.message);
+      console.error('Generation failed:', error);
+      setStatusMsg({ type: 'error', text: `Generation failed: ${error.message}` });
     } finally {
       setLoading(false);
     }
   };
 
-  if (fetching) return <div className="p-4 text-center text-gray-500">Loading subjects...</div>;
-
   return (
-    <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-6">
-      <h2 className="text-xl font-bold text-gray-800">Lesson Parameters</h2>
-      
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
-          <select 
-            className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500"
-            value={selectedSubject?.subject_name || ''}
-            onChange={(e) => handleSubjectChange(e.target.value)}
-            required
-          >
-            <option value="">Select a subject</option>
-            {subjects.map(s => (
-              <option key={s.subject_name} value={s.subject_name}>{s.subject_name}</option>
-            ))}
-          </select>
+    <div className="space-y-6">
+      {/* status/alert notifications */}
+      {statusMsg && (
+        <div className={`p-4 rounded-lg flex items-center justify-between text-sm shadow-sm transition-all border ${
+          statusMsg.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' :
+          statusMsg.type === 'error' ? 'bg-red-50 border-red-200 text-red-800' :
+          'bg-blue-50 border-blue-200 text-blue-800'
+        }`}>
+          <div className="flex items-center gap-2">
+            <span>
+              {statusMsg.type === 'success' && '✓'}
+              {statusMsg.type === 'error' && '⚠️'}
+              {statusMsg.type === 'info' && '⚙'}
+            </span>
+            <p>{statusMsg.text}</p>
+          </div>
+          <button onClick={() => setStatusMsg(null)} className="hover:opacity-70 text-gray-500 font-bold ml-2">×</button>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-8">
+        {/* [BLOCK A] API Configuration */}
+        <div className="bg-[#EBF8FF] border border-[#BEE3F8] rounded-xl p-5 shadow-sm space-y-3">
+          <div className="flex items-start gap-3">
+            <div className="p-2 bg-blue-100 rounded-lg text-blue-700 mt-0.5">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25z" />
+              </svg>
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-bold text-blue-900 text-sm">Gemini API Configuration</h3>
+              <p className="text-xs text-blue-800 leading-relaxed">
+                To use this generator, please provide your own Google Gemini API Key. Your key is stored securely in your browser's local storage and is never sent to our servers.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex gap-2 items-center">
+            <div className="relative flex-1">
+              <input
+                type={showApiKey ? 'text' : 'password'}
+                value={apiKey}
+                onChange={(e) => handleApiKeyChange(e.target.value)}
+                placeholder="Paste your Gemini API Key here (AI Studio API key)..."
+                className="w-full text-xs font-mono p-2.5 bg-white border border-blue-200 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 placeholder-gray-400"
+                required
+              />
+              {apiKey && (
+                <button
+                  type="button"
+                  onClick={() => setShowApiKey(!showApiKey)}
+                  className="absolute right-2.5 top-2.5 text-gray-500 hover:text-gray-700 text-xs font-semibold"
+                >
+                  {showApiKey ? 'Hide' : 'Show'}
+                </button>
+              )}
+            </div>
+            
+            <a
+              href="https://aistudio.google.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[10px] text-blue-600 hover:underline hover:text-blue-800 leading-tight shrink-0 font-medium max-w-[140px]"
+            >
+              Need a key? Get a free API key from <span className="font-bold">Google AI Studio</span>
+            </a>
+          </div>
         </div>
 
-        {selectedSubject && (
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Term</label>
-              <select 
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500"
-                value={selectedTerm}
-                onChange={(e) => setSelectedTerm(e.target.value)}
-                required
-              >
-                <option value="">Select Term</option>
-                {selectedSubject.extracted_data.terms?.map(t => (
-                  <option key={t.term} value={t.term}>{t.term}</option>
-                ))}
-              </select>
-              {!selectedSubject.extracted_data.terms && (
-                <p className="text-[10px] text-red-500 mt-1">
-                  ⚠️ This subject uses an old format. Please re-upload it in Settings.
-                </p>
+        {/* [BLOCK B] Weekly Lesson Details & Intentions */}
+        <div className="bg-white border-l-4 border-l-[#22543D] border border-gray-200 rounded-xl shadow-sm p-6 space-y-6">
+          <div className="border-b border-gray-100 pb-3 flex items-center justify-between">
+            <h2 className="text-md font-bold text-gray-800 uppercase tracking-wide flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-emerald-600"></span>
+              Weekly Lesson Details & Intentions
+            </h2>
+            <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded font-semibold border border-emerald-100 uppercase">
+              DepEd ILAW Design
+            </span>
+          </div>
+
+          {/* Part 1: Administrative Information Matrix */}
+          <div className="space-y-4">
+            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100 pb-1">
+              Part 1: Administrative Information Matrix
+            </h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                  Name of Lesson <span className="text-gray-400 font-normal">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={nameOfLesson}
+                  onChange={(e) => setNameOfLesson(e.target.value)}
+                  placeholder="e.g. Fundamental Concepts of Java"
+                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                  Learning Area / Subject <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={learningArea}
+                  onChange={(e) => setLearningArea(e.target.value)}
+                  placeholder="e.g. Computer Programming NC III Java"
+                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                  Designed by Teacher <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={designedByTeacher}
+                  onChange={(e) => setDesignedByTeacher(e.target.value)}
+                  placeholder="e.g. Louiegene T. Donato"
+                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                  Grade Level and Section <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={gradeLevel}
+                  onChange={(e) => setGradeLevel(e.target.value)}
+                  placeholder="e.g. 11/12"
+                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                  No. of Sessions <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={noOfSessions}
+                  onChange={(e) => setNoOfSessions(Number(e.target.value))}
+                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  required
+                >
+                  <option value="2">2 Sessions</option>
+                  <option value="3">3 Sessions</option>
+                  <option value="4">4 Sessions (1 Week)</option>
+                  <option value="5">5 Sessions</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                  Medium of Instruction <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={mediumOfInstruction}
+                  onChange={(e) => setMediumOfInstruction(e.target.value)}
+                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  required
+                >
+                  <option value="English (Default)">English (Default)</option>
+                  <option value="Filipino">Filipino</option>
+                  <option value="Bilingual (Taglish)">Bilingual (Taglish)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Part 2: Curriculum Ingestion & Intentions */}
+          <div className="space-y-4 pt-4 border-t border-gray-100">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-1">
+              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                Part 2: Curriculum Ingestion & Intentions
+              </h3>
+            </div>
+
+            {/* Sub-block: Extract from Budget of Work (BOW) */}
+            <div className="p-4 border border-slate-200 rounded-lg bg-slate-50 space-y-3">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-1 border-b border-slate-200 pb-2">
+                <div>
+                  <h4 className="text-xs font-bold text-slate-800">Extract from Budget of Work (BOW)</h4>
+                  <p className="text-[10px] text-slate-500">Allows automated parsing of curriculum schedules directly using Gemini.</p>
+                </div>
+                <span className="text-[9px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-mono font-bold self-start">
+                  AI POPULATOR
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 items-end">
+                <div>
+                  <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Budget of Work File</label>
+                  <input
+                    type="file"
+                    accept=".pdf,.csv,.txt,.png,.jpg,.jpeg"
+                    onChange={(e) => setBowFile(e.target.files?.[0] || null)}
+                    className="w-full text-[10px] text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Select Term</label>
+                  <select
+                    value={bowTerm}
+                    onChange={(e) => setBowTerm(e.target.value)}
+                    className="w-full text-xs p-1.5 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-emerald-500 text-gray-800"
+                  >
+                    <option value="Term 1">Term 1 / Quarter 1</option>
+                    <option value="Term 2">Term 2 / Quarter 2</option>
+                    <option value="Term 3">Term 3 / Quarter 3</option>
+                    <option value="Term 4">Term 4 / Quarter 4</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Select Week</label>
+                  <select
+                    value={bowWeek}
+                    onChange={(e) => setBowWeek(e.target.value)}
+                    className="w-full text-xs p-1.5 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-emerald-500 text-gray-800"
+                  >
+                    {Array.from({ length: 10 }, (_, i) => (
+                      <option key={i + 1} value={i + 1}>Week {i + 1}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={handleExtractBOW}
+                    disabled={extracting || !bowFile}
+                    className="w-full bg-slate-700 hover:bg-slate-800 text-white font-bold py-1.5 px-3 rounded text-xs transition-all disabled:bg-slate-300 disabled:cursor-not-allowed"
+                  >
+                    {extracting ? 'Parsing...' : 'Load Entries'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Alternative: Load from pre-saved database subject */}
+              {subjects.length > 0 && (
+                <div className="pt-3 border-t border-slate-200/60 mt-2 space-y-2">
+                  <p className="text-[10px] text-slate-600 font-semibold italic">Or pull pre-saved Curriculum Guide from Settings:</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                    <div className="sm:col-span-2">
+                      <select
+                        className="w-full text-xs p-1.5 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-emerald-500 text-gray-800"
+                        value={selectedDbSubject?.subject_name || ''}
+                        onChange={(e) => handleSubjectChange(e.target.value)}
+                      >
+                        <option value="">-- Choose Pre-uploaded Subject --</option>
+                        {subjects.map(s => (
+                          <option key={s.subject_name} value={s.subject_name}>{s.subject_name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {selectedDbSubject && (
+                      <>
+                        <div>
+                          <select
+                            className="w-full text-xs p-1.5 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-emerald-500 text-gray-800"
+                            value={dbTerm}
+                            onChange={(e) => setDbTerm(e.target.value)}
+                          >
+                            <option value="">Select Term</option>
+                            {selectedDbSubject.extracted_data.terms?.map(t => (
+                              <option key={t.term} value={t.term}>{t.term}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <select
+                            className="w-full text-xs p-1.5 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-emerald-500 text-gray-800"
+                            value={dbWeek}
+                            onChange={(e) => setDbWeek(e.target.value ? Number(e.target.value) : '')}
+                          >
+                            <option value="">Select Week</option>
+                            {selectedDbSubject.extracted_data.terms
+                              ?.find(t => t.term === dbTerm)
+                              ?.weeks?.map(w => (
+                                <option key={w.week} value={w.week}>Week {w.week}</option>
+                              ))
+                            }
+                          </select>
+                        </div>
+                      </>
+                    )}
+
+                    {selectedDbSubject && dbTerm && dbWeek && (
+                      <div className="sm:col-span-4 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={handleLoadFromDb}
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1 px-3 rounded text-xs transition-colors"
+                        >
+                          Load Database Competencies
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
               )}
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Week</label>
-              <select 
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500"
-                value={selectedWeek}
-                onChange={(e) => setSelectedWeek(Number(e.target.value))}
-                required
-              >
-                <option value="">Select Week</option>
-                {selectedSubject.extracted_data.terms
-                  ?.find(t => t.term === selectedTerm)
-                  ?.weeks?.map(w => (
-                    <option key={w.week} value={w.week}>Week {w.week}</option>
-                  ))
-                }
-              </select>
+            {/* Core Intentions Textareas */}
+            <div className="space-y-4">
+              <div>
+                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                  Learning Competency <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  value={learningCompetency}
+                  onChange={(e) => setLearningCompetency(e.target.value)}
+                  placeholder="discuss the fundamental concepts of java"
+                  rows={3}
+                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                  Content Standards <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  value={contentStandards}
+                  onChange={(e) => setContentStandards(e.target.value)}
+                  placeholder="syntax, variables, comments, etc..."
+                  rows={3}
+                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                  Performance Standards <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  value={performanceStandards}
+                  onChange={(e) => setPerformanceStandards(e.target.value)}
+                  placeholder="The learners performs procedures..."
+                  rows={3}
+                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                    General Learning Objectives <span className="text-gray-400 font-normal">(Optional)</span>
+                  </label>
+                  <textarea
+                    value={generalObjectives}
+                    onChange={(e) => setGeneralObjectives(e.target.value)}
+                    placeholder="Leave blank to auto-generate, or type specific objectives here..."
+                    rows={3}
+                    className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                    Learner Context <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    value={learnerContext}
+                    onChange={(e) => setLearnerContext(e.target.value)}
+                    className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                    required
+                  >
+                    <option value="Mixed readiness levels; visual & hands-on">Mixed readiness levels; visual & hands-on</option>
+                    <option value="Advanced learners; independent coding">Advanced learners; independent coding</option>
+                    <option value="Low readiness; structured step-by-step">Low readiness; structured step-by-step</option>
+                    <option value="Diverse language profiles; multilingual prompts">Diverse language profiles; multilingual prompts</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                  Additional Instructions / Prompts <span className="text-gray-400 font-normal">(Optional)</span>
+                </label>
+                <textarea
+                  value={additionalInstructions}
+                  onChange={(e) => setAdditionalInstructions(e.target.value)}
+                  placeholder="Add any specific requests, themes, or focus areas you want the AI to consider when drafting the lesson plan."
+                  rows={2}
+                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                />
+              </div>
             </div>
           </div>
-        )}
 
-        <div className="pt-4 border-t border-gray-100">
-          <h3 className="text-sm font-semibold text-gray-900 mb-3">Signatories</h3>
-          <div className="space-y-3">
-            {selectedSignatories.map((sig) => (
-              <div key={sig.role}>
-                <label className="block text-[11px] font-medium text-gray-500 uppercase mb-1">
-                  {sig.role}
-                </label>
-                <select
-                  className="w-full p-2 border border-gray-300 rounded-md text-sm focus:ring-blue-500"
-                  value={sig.name}
-                  onChange={(e) => handleSignatoryChange(sig.role, e.target.value)}
-                  required
-                >
-                  <option value="">Select Signatory</option>
-                  {signatoryPool.map(s => (
-                    <option key={s.id} value={s.name}>
-                      {s.name} - {s.title}
-                    </option>
-                  ))}
-                </select>
+          {/* Part 3: Learning Resources Matrix (Grid Multi-Checkboxes) */}
+          <div className="space-y-4 pt-4 border-t border-gray-100">
+            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100 pb-1">
+              Part 3: Learning Resources Matrix
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Array 1: Resources Available */}
+              <div className="space-y-2">
+                <h4 className="text-xs font-bold text-gray-700 bg-gray-50 px-2 py-1 rounded">1. Resources Available</h4>
+                <div className="space-y-1.5 pl-1 max-h-[220px] overflow-y-auto text-[11px] text-gray-700">
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={resources.laptop}
+                      onChange={(e) => setResources({ ...resources, laptop: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Laptop/Computer</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={resources.projector}
+                      onChange={(e) => setResources({ ...resources, projector: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Projector/Smart TV</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={resources.slide}
+                      onChange={(e) => setResources({ ...resources, slide: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Slide Presentation</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={resources.visualAids}
+                      onChange={(e) => setResources({ ...resources, visualAids: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Visual Aids</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={resources.manipulatives}
+                      onChange={(e) => setResources({ ...resources, manipulatives: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Manipulatives/Models</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={resources.worksheets}
+                      onChange={(e) => setResources({ ...resources, worksheets: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Printed Worksheets</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={resources.chalkboard}
+                      onChange={(e) => setResources({ ...resources, chalkboard: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Chalkboard/Whiteboard</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={resources.craftMaterials}
+                      onChange={(e) => setResources({ ...resources, craftMaterials: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Art/Craft Materials</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={resources.audio}
+                      onChange={(e) => setResources({ ...resources, audio: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Audio/Speakers</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={resources.realia}
+                      onChange={(e) => setResources({ ...resources, realia: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Realia (Real objects)</span>
+                  </label>
+                  <div className="pt-1 flex flex-col gap-1">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={resources.other}
+                        onChange={(e) => setResources({ ...resources, other: e.target.checked })}
+                        className="rounded text-emerald-600 focus:ring-emerald-500"
+                      />
+                      <span>Other (Specify):</span>
+                    </label>
+                    {resources.other && (
+                      <input
+                        type="text"
+                        value={resources.otherText}
+                        onChange={(e) => setResources({ ...resources, otherText: e.target.value })}
+                        placeholder="Specify other resource..."
+                        className="w-full text-[10px] p-1 border border-gray-300 rounded"
+                      />
+                    )}
+                  </div>
+                </div>
               </div>
-            ))}
+
+              {/* Array 2: References Matrix */}
+              <div className="space-y-2">
+                <h4 className="text-xs font-bold text-gray-700 bg-gray-50 px-2 py-1 rounded">2. References Matrix</h4>
+                <div className="space-y-1.5 pl-1 max-h-[220px] overflow-y-auto text-[11px] text-gray-700">
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={references.exemplar}
+                      onChange={(e) => setReferences({ ...references, exemplar: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Lesson Exemplar (LE)</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={references.activitySheets}
+                      onChange={(e) => setReferences({ ...references, activitySheets: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Learning Activity Sheets (LAS)</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={references.matatag}
+                      onChange={(e) => setReferences({ ...references, matatag: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>MATATAG Curriculum Guide</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={references.teachersGuide}
+                      onChange={(e) => setReferences({ ...references, teachersGuide: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Teacher's Guide (TG)</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={references.learnersMaterial}
+                      onChange={(e) => setReferences({ ...references, learnersMaterial: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Learner's Material (LM)</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={references.textbooks}
+                      onChange={(e) => setReferences({ ...references, textbooks: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Approved Textbooks</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={references.lrPortal}
+                      onChange={(e) => setReferences({ ...references, lrPortal: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>DepEd LR Portal / LRMDS</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={references.educationalVideo}
+                      onChange={(e) => setReferences({ ...references, educationalVideo: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Educational Video</span>
+                  </label>
+                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={references.interactiveApps}
+                      onChange={(e) => setReferences({ ...references, interactiveApps: e.target.checked })}
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Interactive Web Apps</span>
+                  </label>
+                  <div className="pt-1 flex flex-col gap-1">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={references.other}
+                        onChange={(e) => setReferences({ ...references, other: e.target.checked })}
+                        className="rounded text-emerald-600 focus:ring-emerald-500"
+                      />
+                      <span>Other (Specify):</span>
+                    </label>
+                    {references.other && (
+                      <input
+                        type="text"
+                        value={references.otherText}
+                        onChange={(e) => setReferences({ ...references, otherText: e.target.value })}
+                        placeholder="Specify other reference..."
+                        className="w-full text-[10px] p-1 border border-gray-300 rounded"
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Array 3: Additional Reference Files */}
+              <div className="space-y-2">
+                <h4 className="text-xs font-bold text-gray-700 bg-gray-50 px-2 py-1 rounded">3. Additional Reference Files</h4>
+                <div className="border-2 border-dashed border-gray-200 rounded-lg p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-emerald-300 transition-colors bg-gray-50">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8 text-gray-400 mb-1">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+                  </svg>
+                  <span className="text-[10px] text-gray-600 font-medium">Drag & Drop or Choose Files</span>
+                  <p className="text-[8px] text-gray-400 mt-0.5">PDF, DOC, CSV to customize AI generated flow</p>
+                  <input
+                    type="file"
+                    multiple
+                    accept=".pdf,.csv,.txt,.png,.jpg"
+                    onChange={(e) => {
+                      if (e.target.files) {
+                        setAdditionalFiles(Array.from(e.target.files));
+                      }
+                    }}
+                    className="mt-2 w-full text-[9px] file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-50 file:text-emerald-700"
+                  />
+                </div>
+                {additionalFiles.length > 0 && (
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-bold text-gray-600">Selected Files:</p>
+                    <ul className="text-[9px] text-gray-500 space-y-0.5 bg-gray-50 p-2 rounded">
+                      {additionalFiles.map((file, idx) => (
+                        <li key={idx} className="flex justify-between items-center">
+                          <span className="truncate max-w-[150px]">{file.name}</span>
+                          <button
+                            type="button"
+                            onClick={() => setAdditionalFiles(prev => prev.filter((_, i) => i !== idx))}
+                            className="text-red-500 hover:text-red-700 ml-1"
+                          >
+                            Remove
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Signatories Setup Section (Preserving layout capability) */}
+          <div className="pt-4 border-t border-gray-100 space-y-3">
+            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100 pb-1">
+              Part 4: Document Signatories
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+              {selectedSignatories.map((sig) => (
+                <div key={sig.role} className="space-y-1">
+                  <label className="block text-[10px] font-bold text-gray-600 uppercase">
+                    {sig.role} By
+                  </label>
+                  <select
+                    className="w-full p-2 bg-gray-50 border border-gray-300 rounded text-xs text-gray-800"
+                    value={sig.name}
+                    onChange={(e) => handleSignatoryChange(sig.role, e.target.value)}
+                    required
+                  >
+                    <option value="">Select Signatory</option>
+                    {signatoryPool.map(s => (
+                      <option key={s.id} value={s.name}>
+                        {s.name} ({s.title})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
+        {/* Primary Execution Blueprint (CTA Button) */}
         <button
           type="submit"
-          disabled={loading || !selectedWeek}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-all disabled:bg-blue-300"
+          disabled={loading || !apiKey}
+          className="w-full bg-[#1E7E34] hover:bg-[#155A24] text-white font-bold py-4 px-6 rounded-xl transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2 hover:shadow-lg disabled:bg-emerald-300 disabled:cursor-not-allowed text-base tracking-wide"
         >
-          {loading ? 'Generating with AI...' : 'Generate Lesson Plan'}
+          {loading ? (
+            <>
+              <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Drafting ILAW Matrix (AI)...
+            </>
+          ) : (
+            <>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904 9 21l8.982-8.983m-9 9 9-9m-9 9H2.25m11.813-16.196L15 2.25m0 0 1.5 1.5m-1.5-1.5H21.75M21 9l-9 9m9-9-9 9m9-9H14.25" />
+              </svg>
+              Draft ILAW Matrix (AI)
+            </>
+          )}
         </button>
       </form>
     </div>
