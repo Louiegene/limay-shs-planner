@@ -268,14 +268,42 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
     }
   };
 
-  // Extract from uploaded BOW File using Gemini client-side
+  // Extract from uploaded BOW File using Gemini client-side or parse JSON locally
   const handleExtractBOW = async () => {
-    if (!apiKey) {
-      setStatusMsg({ type: 'error', text: 'Gemini API Key is required. Please set it in Block A.' });
+    if (!bowFile) {
+      setStatusMsg({ type: 'error', text: 'Please choose a Budget of Work file (.pdf, .csv, .txt, .json, etc.).' });
       return;
     }
-    if (!bowFile) {
-      setStatusMsg({ type: 'error', text: 'Please choose a Budget of Work file (.pdf, .csv, .txt, etc.).' });
+
+    // Check if it is a JSON file to load client-side directly
+    if (bowFile.name.endsWith('.json')) {
+      setExtracting(true);
+      setStatusMsg({ type: 'info', text: 'Loading week data from curriculum JSON file...' });
+      try {
+        const text = await fileToText(bowFile);
+        const data = JSON.parse(text);
+        const termData = data.terms?.find((t: any) => t.term === bowTerm);
+        const weekData = termData?.weeks?.find((w: any) => w.week === Number(bowWeek));
+        
+        if (weekData && weekData.competencies && weekData.competencies.length > 0) {
+          setLearningCompetency(weekData.competencies.join('\n'));
+          setContentStandards(`Standards aligned with the learning competency: ${weekData.competencies[0]}`);
+          setPerformanceStandards(`Performance expectations for: ${weekData.competencies.join(', ')}`);
+          setStatusMsg({ type: 'success', text: `Successfully loaded data client-side from JSON file with 0 token burn!` });
+        } else {
+          throw new Error(`No competencies found for ${bowTerm} Week ${bowWeek} inside the JSON file.`);
+        }
+        return;
+      } catch (err: any) {
+        setStatusMsg({ type: 'error', text: `Failed to load JSON: ${err.message}` });
+        return;
+      } finally {
+        setExtracting(false);
+      }
+    }
+
+    if (!apiKey) {
+      setStatusMsg({ type: 'error', text: 'Gemini API Key is required. Please set it in Block A.' });
       return;
     }
 
@@ -820,10 +848,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 items-end">
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Budget of Work File</label>
+                  <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Budget of Work File (.pdf/json/txt/csv)</label>
                   <input
                     type="file"
-                    accept=".pdf,.csv,.txt,.png,.jpg,.jpeg"
+                    accept=".pdf,.csv,.txt,.png,.jpg,.jpeg,.json"
                     onChange={(e) => setBowFile(e.target.files?.[0] || null)}
                     className="w-full text-[10px] text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300"
                   />
@@ -849,7 +877,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                     onChange={(e) => setBowWeek(e.target.value)}
                     className="w-full text-xs p-1.5 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-emerald-500 text-gray-800"
                   >
-                    {Array.from({ length: 10 }, (_, i) => (
+                    {Array.from({ length: 12 }, (_, i) => (
                       <option key={i + 1} value={i + 1}>Week {i + 1}</option>
                     ))}
                   </select>

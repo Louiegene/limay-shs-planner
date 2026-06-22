@@ -72,7 +72,56 @@ export default function CurriculumUploader({
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file || !subject) return;
+    if (!file) return;
+
+    // Check if it is a pre-extracted JSON file to import client-side directly
+    if (file.name.endsWith('.json')) {
+      setLoading(true);
+      setMessage({ type: 'info', text: 'Reading and parsing JSON file client-side...' });
+      try {
+        const text = await fileToText(file);
+        const extractedData = JSON.parse(text);
+        if (!extractedData.subject || !extractedData.terms) {
+          throw new Error('Invalid curriculum JSON format. Must contain "subject" and "terms" fields.');
+        }
+
+        // Save to localStorage
+        const savedCurriculumsStr = localStorage.getItem('extracted_curriculums') || '[]';
+        const savedCurriculums = JSON.parse(savedCurriculumsStr);
+
+        const newCurriculum = {
+          id: crypto.randomUUID(),
+          subject_name: extractedData.subject,
+          extracted_data: extractedData,
+          created_at: new Date().toISOString(),
+        };
+
+        const updatedCurriculums = savedCurriculums.filter(
+          (c: any) => c.subject_name.toLowerCase() !== extractedData.subject.toLowerCase()
+        );
+        updatedCurriculums.push(newCurriculum);
+
+        localStorage.setItem('extracted_curriculums', JSON.stringify(updatedCurriculums));
+        setExtractedResult(extractedData);
+
+        setMessage({ type: 'success', text: `Successfully imported curriculum JSON for ${extractedData.subject}! (0 tokens consumed)` });
+        setFile(null);
+        setSubject('');
+
+        if (onUploadComplete) onUploadComplete();
+        return;
+      } catch (err: any) {
+        setMessage({ type: 'error', text: `Failed to import JSON: ${err.message}` });
+        return;
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    if (!subject) {
+      setMessage({ type: 'error', text: 'Subject Name is required for parsing files via Gemini.' });
+      return;
+    }
 
     let apiKey = apiKeyProp || localStorage.getItem('gemini_api_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
     if (apiKey === 'placeholder-key') apiKey = '';
@@ -399,31 +448,43 @@ export default function CurriculumUploader({
     printWindow.document.close();
   };
 
+  const handleExportJSON = () => {
+    if (!extractedResult) return;
+    const blob = new Blob([JSON.stringify(extractedResult, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${extractedResult.subject.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_curriculum.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
       <h2 className="text-xl font-bold text-gray-800">Extract Curriculum Guide</h2>
       <p className="text-sm text-gray-500">
-        Upload a PDF of your DepEd Curriculum Guide. Gemini will parse it locally using your API Key and save it in your browser storage for planner dropdown access.
+        Upload a PDF/Image of your DepEd Curriculum Guide (processed via Gemini), or import a previously extracted <b>JSON file</b> directly (0 token burn!).
       </p>
 
       <form onSubmit={handleUpload} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Subject Name</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Subject Name (Optional for JSON)</label>
           <input
             type="text"
             placeholder="e.g., Computer Programming (Java)"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 text-gray-800 font-medium text-sm"
-            required
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Curriculum File (PDF/TXT/Images)</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Curriculum File (PDF/TXT/Images/JSON)</label>
           <input
             type="file"
-            accept=".pdf,.txt,.csv,.png,.jpg,.jpeg"
+            accept=".pdf,.txt,.csv,.png,.jpg,.jpeg,.json"
             onChange={(e) => setFile(e.target.files?.[0] || null)}
             className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
             required
@@ -541,10 +602,10 @@ export default function CurriculumUploader({
 
         <button
           type="submit"
-          disabled={loading || !file || !subject}
+          disabled={loading || !file}
           className="w-full bg-[#1E7E34] hover:bg-[#155A24] text-white font-semibold py-2 px-4 rounded-md transition-colors disabled:bg-emerald-200 disabled:cursor-not-allowed text-sm"
         >
-          {loading ? 'Extracting Data...' : 'Extract Curriculum Guide'}
+          {loading ? 'Processing File...' : file?.name?.endsWith('.json') ? 'Import Curriculum JSON' : 'Extract Curriculum Guide'}
         </button>
       </form>
 
@@ -559,15 +620,27 @@ export default function CurriculumUploader({
       )}
 
       {extractedResult && (
-        <div className="pt-2">
+        <div className="grid grid-cols-2 gap-2 pt-2">
           <button
             onClick={handleDownloadPDF}
-            className="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2 px-4 rounded-md transition-colors text-xs flex items-center justify-center gap-1.5"
+            className="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2 px-3 rounded-md transition-colors text-xs flex items-center justify-center gap-1"
+            title="Download PDF version"
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
             </svg>
-            Download Extracted Guide as PDF
+            Download PDF
+          </button>
+          
+          <button
+            onClick={handleExportJSON}
+            className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2 px-3 rounded-md transition-colors text-xs flex items-center justify-center gap-1"
+            title="Export extracted guide to JSON file"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9.75v6.75m0 0-3-3m3 3 3-3m-8.25 6a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+            Export JSON
           </button>
         </div>
       )}
