@@ -128,16 +128,21 @@ export default function CurriculumUploader({
 
         Requirements:
         1. Group the competencies by Term: "Term 1", "Term 2", and "Term 3".
-        2. If the uploaded curriculum guide uses "Quarters" (Quarter 1, Quarter 2, Quarter 3, and Quarter 4) instead of "Terms":
-           - You MUST redistribute and align all 4 Quarters into exactly 3 Terms (Term 1, Term 2, and Term 3) in chronological order.
-           - Map Quarter 1 and the first half of Quarter 2 to "Term 1".
-           - Map the second half of Quarter 2 and Quarter 3 to "Term 2".
-           - Map Quarter 4 and any final curriculum competencies to "Term 3".
-           - Ensure that week numbers inside each Term are sequential and start from Week 1 (e.g., Term 1: Week 1 to 12; Term 2: Week 1 to 12; Term 3: Week 1 to 11) representing the DepEd academic calendar.
-           - Do not skip or omit any competencies; distribute the full material sequentially.
-        3. For each Term, calculate and assign chronological week numbers and the actual date ranges (e.g. "June 8-12") based on the start date, end date, and exam dates provided above.
-        4. Insert special exam weeks or exam entries as separate weeks with dates matching the exam dates provided (e.g., if Summative Exam 1 is on July 6, insert a week item with dates "July 6" labeled "Summative Exam 1").
-        5. **STRICT LIMITATION**: Do NOT under any circumstances output a "Term 4" or have more than 3 elements in the "terms" array. The entire guide must be compressed, combined, and mapped to fit inside exactly 3 Terms (Term 1, Term 2, and Term 3).
+        2. Redistribute all curriculum competencies across exactly 3 Terms (Term 1, Term 2, and Term 3). Do not skip or omit any competencies; distribute the full material sequentially.
+        3. **Term 1 Calendar Layout**:
+           - **Week 1 (Opening Block)**: This week must strictly be labeled as the "Opening Block". The activities/competencies for this week MUST strictly be "Orientation" and "Pre-Test" (e.g., "Orientation, Pre-Test"). It must have "is_opening_block": true.
+           - **Week 2**: Start of the "Instructional Block" (lessons start). Map the first set of curriculum guide learning competencies starting here.
+        4. **Term 2 and Term 3 Calendar Layout**:
+           - **Week 1**: Start of the "Instructional Block" (lessons start immediately on Week 1 of Term 2 and Term 3). Do NOT include an Opening Block or orientation for Term 2 and Term 3.
+        5. **Exam Dates / Entries (Term 1, Term 2, and Term 3)**:
+           - For EACH Term, you must insert exactly 2 Summative Exam entries and 1 Term Exam entry as separate week entries inside the "weeks" array:
+             - **Term 1**: Summative Exam 1 on ${t1Summative1}, Summative Exam 2 on ${t1Summative2}, and Term 1 Exam on ${t1Exam}.
+             - **Term 2**: Summative Exam 1 on ${t2Summative1}, Summative Exam 2 on ${t2Summative2}, and Term 2 Exam on ${t2Exam}.
+             - **Term 3**: Summative Exam 1 on ${t3Summative1}, Summative Exam 2 on ${t3Summative2}, and Term 3 Exam on ${t3Exam}.
+           - For each exam entry, set "is_exam": true, "exam_type": "Summative Exam 1" or "Summative Exam 2" or "Term Exam", and "competencies": ["Teacher-made testing"] or similar. The week property must still be sequential.
+        6. **Date Assignments**:
+           - For each week entry, compute and assign the chronological calendar dates (e.g., "June 8-12", "June 15-19") using a standard Monday-Friday 5-day cycle based on the term start date. Skip or split weeks around the exact exam dates where necessary to ensure they align correctly with the calendar.
+        7. **STRICT LIMITATION**: Do NOT output "Term 4" or have more than 3 elements in the "terms" array. The entire guide must be compressed and mapped to fit inside exactly 3 Terms (Term 1, Term 2, and Term 3).
         
         Return the data strictly as a JSON object with this exact structure:
         {
@@ -149,7 +154,13 @@ export default function CurriculumUploader({
                 {
                   "week": 1,
                   "dates": "June 8-12",
-                  "competencies": ["competency 1", "competency 2"]
+                  "is_opening_block": true,
+                  "competencies": ["Orientation, Pre-Test"]
+                },
+                {
+                  "week": 2,
+                  "dates": "June 15-19",
+                  "competencies": ["Explain Java fundamentals and platform independence"]
                 },
                 {
                   "week": 5,
@@ -292,9 +303,16 @@ export default function CurriculumUploader({
               </tr>
             </thead>
             <tbody>
-              ${term.weeks?.map((w: any) => `
+               ${term.weeks?.map((w: any) => `
                 <tr>
-                  <td style="font-weight: bold; text-align: center;">Week ${w.week}</td>
+                  <td style="font-weight: bold; text-align: center;">
+                    ${w.is_opening_block 
+                      ? 'Opening Block' 
+                      : w.is_exam 
+                        ? (w.exam_type || 'Exam') 
+                        : `Week ${w.week}`}
+                    ${w.dates ? `<br/><span style="font-size: 10px; font-weight: normal; color: #555;">${w.dates}</span>` : ''}
+                  </td>
                   <td>
                     <ul>
                       ${w.competencies?.map((comp: string) => `<li>${comp}</li>`).join('')}

@@ -130,9 +130,12 @@ export default function SettingsPage() {
               ${term.weeks?.map((w: any) => `
                 <tr>
                   <td style="font-weight: bold; text-align: center;">
-                    Week ${w.week}
+                    ${w.is_opening_block 
+                      ? 'Opening Block' 
+                      : w.is_exam 
+                        ? (w.exam_type || 'Exam') 
+                        : `Week ${w.week}`}
                     ${w.dates ? `<br/><span style="font-size: 10px; font-weight: normal; color: #555;">${w.dates}</span>` : ''}
-                    ${w.is_exam ? `<br/><span style="font-size: 9px; color: #b7791f; font-weight: bold;">[${w.exam_type || 'EXAM'}]</span>` : ''}
                   </td>
                   <td>
                     <ul>

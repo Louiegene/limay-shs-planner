@@ -11,6 +11,10 @@ interface Curriculum {
       weeks: {
         week: number;
         competencies: string[];
+        is_opening_block?: boolean;
+        dates?: string;
+        is_exam?: boolean;
+        exam_type?: string;
       }[];
     }[];
   };
@@ -288,12 +292,21 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       }
 
       const promptText = `
-        You are an expert DepEd curriculum analyzer.
+        You are an expert DepEd curriculum analyst.
         Analyze the attached Budget of Work (BOW) or Curriculum Guide.
         
         We are extracting content for:
         - Target Term: ${bowTerm} (Strictly one of Term 1, Term 2, or Term 3)
         - Target Week: ${bowWeek}
+        
+        Academic Calendar Rules:
+        1. **Term 1 Week 1 (Opening Block)**: Strictly return:
+           - learningCompetency: "Orientation, Course Overview, and Pre-Test"
+           - contentStandards: "Orientation on subject syllabus, classroom policies, grading system, and assessment of prior knowledge."
+           - performanceStandards: "Demonstrate understanding of course structure and complete the diagnostic pre-test."
+        2. **Term 1 Week 2**: This is the start of the lessons (Instructional Block). Map the first set of academic competencies from the curriculum guide here.
+        3. **Term 2 and Term 3 Week 1**: This is the start of the lessons (Instructional Block). Map the academic competencies for the beginning of these terms immediately on Week 1.
+        4. **Exam Weeks/Entries**: If the target week falls on an exam date/week (e.g. Summative Exam 1/2 or Term Exam), return standard exam descriptors (e.g. "Teacher-made testing", "Assessment of competencies learned").
         
         Mapping Rules (If the uploaded document contains 4 Quarters/Terms instead of 3 Terms):
         - If the user asks for "Term 1", look at Quarter 1 and the first half of Quarter 2.
@@ -897,7 +910,11 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                               ?.find(t => t.term === dbTerm)
                               ?.weeks?.map(w => (
                                 <option key={w.week} value={w.week}>
-                                  Week {w.week}{(w as any).dates ? ` (${(w as any).dates})` : ''}{(w as any).is_exam ? ' [EXAM]' : ''}
+                                  {w.is_opening_block 
+                                    ? `Opening Block (${w.dates || ''})` 
+                                    : w.is_exam 
+                                      ? `${w.exam_type || 'Exam'}${w.dates ? ` (${w.dates})` : ''}`
+                                      : `Week ${w.week}${w.dates ? ` (${w.dates})` : ''}`}
                                 </option>
                               ))
                             }
