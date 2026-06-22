@@ -896,7 +896,9 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                             {selectedDbSubject.extracted_data.terms
                               ?.find(t => t.term === dbTerm)
                               ?.weeks?.map(w => (
-                                <option key={w.week} value={w.week}>Week {w.week}</option>
+                                <option key={w.week} value={w.week}>
+                                  Week {w.week}{(w as any).dates ? ` (${(w as any).dates})` : ''}{(w as any).is_exam ? ' [EXAM]' : ''}
+                                </option>
                               ))
                             }
                           </select>

@@ -20,6 +20,30 @@ export default function CurriculumUploader({
   const [extractedResult, setExtractedResult] = useState<any | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
 
+  // Term 1 dates
+  const [t1Start, setT1Start] = useState('June 8');
+  const [t1End, setT1End] = useState('Sept 1');
+  const [t1Summative1, setT1Summative1] = useState('July 6');
+  const [t1Summative2, setT1Summative2] = useState('July 28');
+  const [t1Exam, setT1Exam] = useState('Aug 28-Sept 1');
+
+  // Term 2 dates
+  const [t2Start, setT2Start] = useState('Sept 16');
+  const [t2End, setT2End] = useState('Dec 4');
+  const [t2Summative1, setT2Summative1] = useState('Oct 7');
+  const [t2Summative2, setT2Summative2] = useState('Oct 29');
+  const [t2Exam, setT2Exam] = useState('Dec 3-4');
+
+  // Term 3 dates
+  const [t3Start, setT3Start] = useState('Jan 4');
+  const [t3End, setT3End] = useState('Mar 23');
+  const [t3Summative1, setT3Summative1] = useState('Jan 25');
+  const [t3Summative2, setT3Summative2] = useState('Feb 16');
+  const [t3Exam, setT3Exam] = useState('Mar 22-23');
+
+  // Collapsible section state
+  const [showCalendarConfig, setShowCalendarConfig] = useState(false);
+
   const fileToGenerativePart = async (file: File) => {
     return new Promise<{ inlineData: { data: string; mimeType: string } }>((resolve, reject) => {
       const reader = new FileReader();
@@ -76,19 +100,43 @@ export default function CurriculumUploader({
         You are an expert DepEd curriculum analyst for Senior High School. 
         Attached is the Curriculum Guide for the subject: ${subject}.
         
-        Your task is to extract ALL Learning Competencies for the ENTIRE duration of the subject (typically 3 terms or 4 quarters).
+        Your task is to extract ALL Learning Competencies for the ENTIRE duration of the subject (strictly 3 terms) and align them with the provided academic calendar dates.
         
+        --- DEPED ACADEMIC CALENDAR & DATES ---
+        Use these dates to label the weeks and exams chronologically:
+        
+        **Term 1**:
+        - Start Date: ${t1Start}
+        - End Date: ${t1End}
+        - Summative Exam 1 Date: ${t1Summative1}
+        - Summative Exam 2 Date: ${t1Summative2}
+        - Term Exam Dates: ${t1Exam}
+        
+        **Term 2**:
+        - Start Date: ${t2Start}
+        - End Date: ${t2End}
+        - Summative Exam 1 Date: ${t2Summative1}
+        - Summative Exam 2 Date: ${t2Summative2}
+        - Term Exam Dates: ${t2Exam}
+        
+        **Term 3**:
+        - Start Date: ${t3Start}
+        - End Date: ${t3End}
+        - Summative Exam 1 Date: ${t3Summative1}
+        - Summative Exam 2 Date: ${t3Summative2}
+        - Term Exam Dates: ${t3Exam}
+
         Requirements:
         1. Group the competencies by Term: "Term 1", "Term 2", and "Term 3".
-        2. If the uploaded curriculum guide uses "Quarters" (Quarter 1, 2, 3, and 4) instead of "Terms":
+        2. If the uploaded curriculum guide uses "Quarters" (Quarter 1, Quarter 2, Quarter 3, and Quarter 4) instead of "Terms":
            - You MUST redistribute and align all 4 Quarters into exactly 3 Terms (Term 1, Term 2, and Term 3) in chronological order.
            - Map Quarter 1 and the first half of Quarter 2 to "Term 1".
            - Map the second half of Quarter 2 and Quarter 3 to "Term 2".
            - Map Quarter 4 and any final curriculum competencies to "Term 3".
-           - Ensure that week numbers inside each Term are sequential and start from Week 1 (e.g., Term 1: Week 1 to 12; Term 2: Week 1 to 12; Term 3: Week 1 to 10) representing the DepEd academic calendar.
+           - Ensure that week numbers inside each Term are sequential and start from Week 1 (e.g., Term 1: Week 1 to 12; Term 2: Week 1 to 12; Term 3: Week 1 to 11) representing the DepEd academic calendar.
            - Do not skip or omit any competencies; distribute the full material sequentially.
-        3. For each Term, list the competencies by Week (Week 1, Week 2, etc.).
-        4. Ensure NO weeks or competencies are skipped. Process the document from start to finish.
+        3. For each Term, calculate and assign chronological week numbers and the actual date ranges (e.g. "June 8-12") based on the start date, end date, and exam dates provided above.
+        4. Insert special exam weeks or exam entries as separate weeks with dates matching the exam dates provided (e.g., if Summative Exam 1 is on July 6, insert a week item with dates "July 6" labeled "Summative Exam 1").
         5. **STRICT LIMITATION**: Do NOT under any circumstances output a "Term 4" or have more than 3 elements in the "terms" array. The entire guide must be compressed, combined, and mapped to fit inside exactly 3 Terms (Term 1, Term 2, and Term 3).
         
         Return the data strictly as a JSON object with this exact structure:
@@ -100,7 +148,15 @@ export default function CurriculumUploader({
               "weeks": [
                 {
                   "week": 1,
+                  "dates": "June 8-12",
                   "competencies": ["competency 1", "competency 2"]
+                },
+                {
+                  "week": 5,
+                  "dates": "July 6",
+                  "is_exam": true,
+                  "exam_type": "Summative Exam 1",
+                  "competencies": ["Summative Exam 1 - Teacher-made testing"]
                 }
               ]
             }
@@ -354,6 +410,115 @@ export default function CurriculumUploader({
             className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
             required
           />
+        </div>
+
+        {/* DepEd Calendar Block Configuration */}
+        <div className="border border-gray-200 rounded-lg p-3 bg-gray-50/50 space-y-2">
+          <button
+            type="button"
+            onClick={() => setShowCalendarConfig(!showCalendarConfig)}
+            className="flex items-center justify-between w-full text-xs font-bold text-gray-700 hover:text-emerald-700 transition-colors"
+          >
+            <span className="flex items-center gap-1.5">
+              📅 DepEd Calendar Block & Exam Dates
+            </span>
+            <span>{showCalendarConfig ? '▲ Hide' : '▼ Expand (View/Edit)'}</span>
+          </button>
+          
+          {showCalendarConfig && (
+            <div className="pt-2 space-y-4 text-xs border-t border-gray-200 mt-2">
+              <p className="text-[10px] text-gray-500 italic">
+                Set term date bounds and exam dates. The AI will align competencies and format weeks chronologically using this schedule.
+              </p>
+              
+              {/* Term 1 */}
+              <div className="space-y-2 border-b border-gray-200/80 pb-3">
+                <h4 className="font-bold text-emerald-800 text-[11px] uppercase">Term 1 Timeline</h4>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Start Date</label>
+                    <input type="text" value={t1Start} onChange={(e) => setT1Start(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">End Date</label>
+                    <input type="text" value={t1End} onChange={(e) => setT1End(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Summative 1</label>
+                    <input type="text" value={t1Summative1} onChange={(e) => setT1Summative1(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Summative 2</label>
+                    <input type="text" value={t1Summative2} onChange={(e) => setT1Summative2(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Term 1 Exam</label>
+                    <input type="text" value={t1Exam} onChange={(e) => setT1Exam(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Term 2 */}
+              <div className="space-y-2 border-b border-gray-200/80 pb-3">
+                <h4 className="font-bold text-emerald-800 text-[11px] uppercase">Term 2 Timeline</h4>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Start Date</label>
+                    <input type="text" value={t2Start} onChange={(e) => setT2Start(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">End Date</label>
+                    <input type="text" value={t2End} onChange={(e) => setT2End(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Summative 1</label>
+                    <input type="text" value={t2Summative1} onChange={(e) => setT2Summative1(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Summative 2</label>
+                    <input type="text" value={t2Summative2} onChange={(e) => setT2Summative2(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Term 2 Exam</label>
+                    <input type="text" value={t2Exam} onChange={(e) => setT2Exam(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Term 3 */}
+              <div className="space-y-2">
+                <h4 className="font-bold text-emerald-800 text-[11px] uppercase">Term 3 Timeline</h4>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Start Date</label>
+                    <input type="text" value={t3Start} onChange={(e) => setT3Start(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">End Date</label>
+                    <input type="text" value={t3End} onChange={(e) => setT3End(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Summative 1</label>
+                    <input type="text" value={t3Summative1} onChange={(e) => setT3Summative1(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Summative 2</label>
+                    <input type="text" value={t3Summative2} onChange={(e) => setT3Summative2(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Term 3 Exam</label>
+                    <input type="text" value={t3Exam} onChange={(e) => setT3Exam(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         <button
