@@ -70,7 +70,13 @@ export default function CurriculumUploader({ onUploadComplete }: { onUploadCompl
         
         Requirements:
         1. Group the competencies by Term: "Term 1", "Term 2", and "Term 3".
-        2. If the document uses "Quarters" instead of "Terms", map them accordingly (e.g., Quarter 1 to Term 1, Quarter 2 to Term 2, etc.), ensuring all weeks are accounted for.
+        2. If the uploaded curriculum guide uses "Quarters" (Quarter 1, 2, 3, and 4) instead of "Terms":
+           - You MUST redistribute and align all 4 Quarters into exactly 3 Terms (Term 1, Term 2, and Term 3) in chronological order.
+           - Map Quarter 1 and the first half of Quarter 2 to "Term 1".
+           - Map the second half of Quarter 2 and Quarter 3 to "Term 2".
+           - Map Quarter 4 and any final curriculum competencies to "Term 3".
+           - Ensure that week numbers inside each Term are sequential and start from Week 1 (e.g., Term 1: Week 1 to 12; Term 2: Week 1 to 12; Term 3: Week 1 to 10) representing the DepEd academic calendar.
+           - Do not skip or omit any competencies; distribute the full material sequentially.
         3. For each Term, list the competencies by Week (Week 1, Week 2, etc.).
         4. Ensure NO weeks or competencies are skipped. Process the document from start to finish.
         
