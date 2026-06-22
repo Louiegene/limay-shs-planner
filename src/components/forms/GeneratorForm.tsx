@@ -345,10 +345,6 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         } catch (err: any) {
           console.warn(`Extraction failed with model ${mName}, trying next...`, err);
           lastError = err;
-          const errorMsg = err.message || '';
-          if (!errorMsg.includes('404') && !errorMsg.includes('not found') && !errorMsg.includes('not supported')) {
-            throw err;
-          }
         }
       }
       if (!result) throw lastError || new Error('All models failed');
@@ -571,10 +567,6 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         } catch (err: any) {
           console.warn(`Generation failed with model ${mName}, trying next...`, err);
           lastError = err;
-          const errorMsg = err.message || '';
-          if (!errorMsg.includes('404') && !errorMsg.includes('not found') && !errorMsg.includes('not supported')) {
-            throw err;
-          }
         }
       }
       if (!result) throw lastError || new Error('All models failed');

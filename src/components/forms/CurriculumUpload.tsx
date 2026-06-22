@@ -3,7 +3,17 @@
 import { useState } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-export default function CurriculumUploader({ onUploadComplete }: { onUploadComplete?: () => void }) {
+interface CurriculumUploaderProps {
+  onUploadComplete?: () => void;
+  apiKeyProp?: string;
+  modelProp?: string;
+}
+
+export default function CurriculumUploader({ 
+  onUploadComplete,
+  apiKeyProp,
+  modelProp 
+}: CurriculumUploaderProps) {
   const [file, setFile] = useState<File | null>(null);
   const [subject, setSubject] = useState('');
   const [loading, setLoading] = useState(false);
@@ -40,7 +50,7 @@ export default function CurriculumUploader({ onUploadComplete }: { onUploadCompl
     e.preventDefault();
     if (!file || !subject) return;
 
-    let apiKey = localStorage.getItem('gemini_api_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    let apiKey = apiKeyProp || localStorage.getItem('gemini_api_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
     if (apiKey === 'placeholder-key') apiKey = '';
     if (!apiKey) {
       setMessage({ type: 'error', text: 'Gemini API Key is missing! Please configure it on the Lesson Planner page first.' });
@@ -111,7 +121,7 @@ export default function CurriculumUploader({ onUploadComplete }: { onUploadCompl
       contents.push({ text: promptText });
 
       const genAI = new GoogleGenerativeAI(apiKey);
-      const savedModel = localStorage.getItem('gemini_model') || 'gemini-flash-latest';
+      const savedModel = modelProp || localStorage.getItem('gemini_model') || 'gemini-flash-latest';
       const modelsToTry = Array.from(new Set([
         savedModel,
         'gemini-2.5-flash-lite',
@@ -135,10 +145,6 @@ export default function CurriculumUploader({ onUploadComplete }: { onUploadCompl
         } catch (err: any) {
           console.warn(`Curriculum extraction failed with model ${mName}, trying next...`, err);
           lastError = err;
-          const errorMsg = err.message || '';
-          if (!errorMsg.includes('404') && !errorMsg.includes('not found') && !errorMsg.includes('not supported')) {
-            throw err;
-          }
         }
       }
       if (!result) throw lastError || new Error('All models failed');
