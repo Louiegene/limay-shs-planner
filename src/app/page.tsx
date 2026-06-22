@@ -45,8 +45,9 @@ export default function Home() {
           </Link>
         </div>
 
-        <footer className="pt-12 text-sm text-gray-400">
-          Powered by Google Gemini AI. Fully client-side storage.
+        <footer className="pt-12 text-xs text-gray-400 space-y-1">
+          <div>Powered by Google Gemini AI. Fully client-side storage.</div>
+          <div className="font-semibold text-gray-500">Developed by Louiegene T. Donato, ICT Coordinator</div>
         </footer>
       </div>
     </main>

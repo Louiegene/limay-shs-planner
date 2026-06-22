@@ -381,6 +381,12 @@ export default function SettingsPage() {
             )}
           </div>
         </div>
+
+        {/* Footer Info */}
+        <footer className="text-center text-xs text-gray-400 space-y-1 pt-8 border-t border-slate-200/80">
+          <div>Powered by Google Gemini AI. Fully client-side storage.</div>
+          <div className="font-semibold text-gray-500">Developed by Louiegene T. Donato, ICT Coordinator</div>
+        </footer>
       </div>
     </main>
   );
