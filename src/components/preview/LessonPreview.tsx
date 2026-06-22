@@ -135,7 +135,7 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
         </div>
       </div>
       
-      <div className="p-8 overflow-y-auto space-y-8 max-w-none bg-white">
+      <div className="p-8 flex-1 overflow-y-auto space-y-8 max-w-none bg-white">
         {/* I. Header Information */}
         <section>
           <table className="w-full border-collapse border border-black">
