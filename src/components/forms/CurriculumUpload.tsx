@@ -40,7 +40,8 @@ export default function CurriculumUploader({ onUploadComplete }: { onUploadCompl
     e.preventDefault();
     if (!file || !subject) return;
 
-    const apiKey = localStorage.getItem('gemini_api_key');
+    let apiKey = localStorage.getItem('gemini_api_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    if (apiKey === 'placeholder-key') apiKey = '';
     if (!apiKey) {
       setMessage({ type: 'error', text: 'Gemini API Key is missing! Please configure it on the Lesson Planner page first.' });
       return;

@@ -95,7 +95,12 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   // Load API Key, Model, and Local Storage objects on mount
   useEffect(() => {
     const savedKey = localStorage.getItem('gemini_api_key');
-    if (savedKey) setApiKey(savedKey);
+    const defaultKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    if (savedKey) {
+      setApiKey(savedKey);
+    } else if (defaultKey && defaultKey !== 'placeholder-key') {
+      setApiKey(defaultKey);
+    }
 
     const savedModel = localStorage.getItem('gemini_model');
     if (savedModel) setSelectedModel(savedModel);
