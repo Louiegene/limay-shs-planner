@@ -1,31 +1,11 @@
-import { SelectedSignatory, DepEdLessonPlan } from '@/types';
+import { DepEdLessonPlan } from '@/types';
 
 interface PDFTemplateProps {
   data: DepEdLessonPlan | null;
-  signatories?: SelectedSignatory[];
 }
 
-export function PDFTemplate({ data, signatories }: PDFTemplateProps) {
+export function PDFTemplate({ data }: PDFTemplateProps) {
   if (!data) return null;
-
-  // Merge signatories from prop if they exist to override data.footer.signatories
-  const baseSignatories = data?.footer?.signatories || {
-    prepared_by: { name: '', title: '' },
-    checked_by: { name: '', title: '' },
-    reviewed_by: { name: '', title: '' },
-    noted_by: { name: '', title: '' }
-  };
-
-  const finalSignatories = { ...baseSignatories };
-  if (signatories && Array.isArray(signatories)) {
-    signatories.forEach(sig => {
-      const role = sig.role.toLowerCase();
-      if (role.includes('prepared')) finalSignatories.prepared_by = { name: sig.name, title: sig.title };
-      if (role.includes('checked')) finalSignatories.checked_by = { name: sig.name, title: sig.title };
-      if (role.includes('reviewed')) finalSignatories.reviewed_by = { name: sig.name, title: sig.title };
-      if (role.includes('noted')) finalSignatories.noted_by = { name: sig.name, title: sig.title };
-    });
-  }
 
   // Dynamically determine the session keys present in the generated instructional matrix
   const matrix = data.curriculum_alignment?.instructional_matrix || {};
@@ -227,28 +207,9 @@ export function PDFTemplate({ data, signatories }: PDFTemplateProps) {
           </div>
         </section>
 
-        {/* Signatories Section */}
-        <footer className="mt-12 pt-6 border-t border-black break-inside-avoid">
-          <p className="italic text-[8pt] text-gray-500 mb-8">{data.footer?.declaration_of_ai_use || ''}</p>
-          
-          <div className="grid grid-cols-4 gap-6 text-center">
-            <div className="space-y-1">
-              <p className="font-bold border-b border-black pb-1 uppercase">{finalSignatories.prepared_by?.name || ' '}</p>
-              <p className="text-[8pt] font-semibold uppercase text-gray-600">Prepared By: {finalSignatories.prepared_by?.title || ''}</p>
-            </div>
-            <div className="space-y-1">
-              <p className="font-bold border-b border-black pb-1 uppercase">{finalSignatories.checked_by?.name || ' '}</p>
-              <p className="text-[8pt] font-semibold uppercase text-gray-600">Checked By: {finalSignatories.checked_by?.title || ''}</p>
-            </div>
-            <div className="space-y-1">
-              <p className="font-bold border-b border-black pb-1 uppercase">{finalSignatories.reviewed_by?.name || ' '}</p>
-              <p className="text-[8pt] font-semibold uppercase text-gray-600">Reviewed By: {finalSignatories.reviewed_by?.title || ''}</p>
-            </div>
-            <div className="space-y-1">
-              <p className="font-bold border-b border-black pb-1 uppercase">{finalSignatories.noted_by?.name || ' '}</p>
-              <p className="text-[8pt] font-semibold uppercase text-gray-600">Noted By: {finalSignatories.noted_by?.title || ''}</p>
-            </div>
-          </div>
+        {/* Signatures Footer removed */}
+        <footer className="mt-8 pt-4 border-t border-black break-inside-avoid">
+          <p className="italic text-[8pt] text-gray-500">{data.footer?.declaration_of_ai_use || ''}</p>
         </footer>
       </div>
     </div>

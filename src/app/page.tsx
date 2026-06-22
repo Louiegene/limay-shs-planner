@@ -38,15 +38,15 @@ export default function Home() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-800">Signatory Settings</h2>
+            <h2 className="text-2xl font-bold text-gray-800">Curriculum Guide Settings</h2>
             <p className="text-gray-500">
-              Manage the dynamic signatories and school information for your generated documents.
+              Manage and export your curriculum maps, saving guides to browser storage for planner access.
             </p>
           </Link>
         </div>
 
         <footer className="pt-12 text-sm text-gray-400">
-          Connected to Gemini AI and Supabase Database.
+          Powered by Google Gemini AI. Fully client-side storage.
         </footer>
       </div>
     </main>

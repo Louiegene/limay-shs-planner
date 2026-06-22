@@ -1,58 +1,33 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { renderToString } from 'react-dom/server';
-import { SelectedSignatory, DepEdLessonPlan } from '@/types';
+import { DepEdLessonPlan } from '@/types';
 import { PDFTemplate } from '../document/PDFTemplate';
 
 interface LessonPreviewProps {
-  data: DepEdLessonPlan | (DepEdLessonPlan & { signatories?: SelectedSignatory[] }) | null;
-  signatories?: SelectedSignatory[];
+  data: DepEdLessonPlan | null;
 }
 
-export default function LessonPreview({ 
-  data, 
-  signatories 
-}: LessonPreviewProps) {
+export default function LessonPreview({ data }: LessonPreviewProps) {
+  const [copied, setCopied] = useState(false);
+
   if (!data) {
     return (
       <div className="bg-white border-2 border-dashed border-gray-200 rounded-xl p-12 flex flex-col items-center justify-center text-center space-y-4 h-full min-h-[500px]">
         <div className="bg-emerald-50 p-4 rounded-full shadow-sm text-emerald-600">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-10 h-10">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9z" />
           </svg>
         </div>
         <div>
           <h3 className="text-lg font-bold text-gray-700">No Lesson Plan Generated Yet</h3>
           <p className="text-sm text-gray-500 max-w-sm mx-auto mt-1">
-            Provide your Gemini API key, fill in the administrative details and intentions, then click <strong>Draft ILAW Matrix (AI)</strong> to view the structured DepEd design.
+            Provide your Gemini API key, fill in the administrative details and intentions, then click <strong>Draft ILAW Matrix (AI)</strong> to view the copy-paste ready DepEd design.
           </p>
         </div>
       </div>
     );
-  }
-
-  // Safely initialize signatories
-  const baseSignatories = data?.footer?.signatories || {
-    prepared_by: { name: '', title: '' },
-    checked_by: { name: '', title: '' },
-    reviewed_by: { name: '', title: '' },
-    noted_by: { name: '', title: '' }
-  };
-
-  const finalSignatories = { ...baseSignatories };
-  
-  // Use signatories from prop or from the data object itself if merged
-  const combinedSignatories = signatories || (data as any).signatories;
-
-  if (combinedSignatories && Array.isArray(combinedSignatories)) {
-    combinedSignatories.forEach(sig => {
-      const role = sig.role?.toLowerCase() || '';
-      if (role.includes('prepared')) finalSignatories.prepared_by = { name: sig.name, title: sig.title };
-      if (role.includes('checked')) finalSignatories.checked_by = { name: sig.name, title: sig.title };
-      if (role.includes('reviewed')) finalSignatories.reviewed_by = { name: sig.name, title: sig.title };
-      if (role.includes('noted')) finalSignatories.noted_by = { name: sig.name, title: sig.title };
-    });
   }
 
   // Dynamically determine the session keys present in the generated instructional matrix
@@ -72,7 +47,7 @@ export default function LessonPreview({
       return;
     }
 
-    const htmlContent = renderToString(<PDFTemplate data={data} signatories={combinedSignatories} />);
+    const htmlContent = renderToString(<PDFTemplate data={data} />);
 
     // Capture stylesheet links
     let stylesHtml = '';
@@ -118,6 +93,12 @@ export default function LessonPreview({
     printWindow.document.close();
   };
 
+  const handleCopyJSON = () => {
+    navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
     <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col h-full text-xs">
       <div className="bg-[#1E7E34] px-6 py-4 flex justify-between items-center shrink-0 shadow-sm">
@@ -129,15 +110,29 @@ export default function LessonPreview({
           </span>
           <h2 className="text-sm font-bold text-white uppercase tracking-wider">DepEd Lesson Plan (DO 3 s.2026)</h2>
         </div>
-        <button 
-          onClick={handleExportPDF}
-          className="bg-white text-emerald-800 px-4 py-1.5 rounded-lg font-bold text-xs hover:bg-emerald-50 active:scale-95 transition-all shadow-sm flex items-center gap-1.5"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 1.252a1.125 1.125 0 0 1-1.12 1.328H7.231a1.125 1.125 0 0 1-1.12-1.328L6.34 18m11.32 0a1.15 1.15 0 0 0-.115-.1H6.455c-.039.03-.078.065-.115.1M21 7.5a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 7.5v9a2.25 2.25 0 0 0 2.25 2.25h1.384m12.732 0H18.75a2.25 2.25 0 0 0 2.25-2.25v-9zM6.75 6.75h10.5V3.75c0-.621-.504-1.125-1.125-1.125H7.875c-.621 0-1.125.504-1.125 1.125v3z" />
-          </svg>
-          Export PDF
-        </button>
+        
+        <div className="flex gap-2">
+          <button
+            onClick={handleCopyJSON}
+            className="bg-emerald-800 text-white px-3 py-1.5 rounded-lg font-semibold text-xs hover:bg-emerald-950 active:scale-95 transition-all shadow-sm flex items-center gap-1"
+            title="Copy Lesson Plan JSON to Clipboard"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0A2.25 2.25 0 0 1 13.5 5.25h-3a2.25 2.25 0 0 1-2.166-1.362m7.332 0c.055.194.084.4.084.612v1.5a2.25 2.25 0 0 1-2.25 2.25h-3a2.25 2.25 0 0 1-2.25-2.25V4.5c0-.212.03-.418.084-.612m7.332 0c.346.102.637.318.806.622.196.35.312.749.312 1.173v11.25a2.25 2.25 0 0 1-2.25 2.25h-9a2.25 2.25 0 0 1-2.25-2.25V5.083c0-.424.116-.823.312-1.173.169-.304.46-.52.806-.622" />
+            </svg>
+            {copied ? 'Copied!' : 'Copy JSON'}
+          </button>
+
+          <button 
+            onClick={handleExportPDF}
+            className="bg-white text-emerald-800 px-3 py-1.5 rounded-lg font-bold text-xs hover:bg-emerald-50 active:scale-95 transition-all shadow-sm flex items-center gap-1"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 1.252a1.125 1.125 0 0 1-1.12 1.328H7.231a1.125 1.125 0 0 1-1.12-1.328L6.34 18m11.32 0a1.15 1.15 0 0 0-.115-.1H6.455c-.039.03-.078.065-.115.1M21 7.5a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 7.5v9a2.25 2.25 0 0 0 2.25 2.25h1.384m12.732 0H18.75a2.25 2.25 0 0 0 2.25-2.25v-9zM6.75 6.75h10.5V3.75c0-.621-.504-1.125-1.125-1.125H7.875c-.621 0-1.125.504-1.125 1.125v3z" />
+            </svg>
+            Export PDF
+          </button>
+        </div>
       </div>
       
       <div className="p-8 overflow-y-auto space-y-8 max-w-none bg-white">
@@ -322,25 +317,6 @@ export default function LessonPreview({
         {/* Footer & Disclosure */}
         <footer className="mt-8 pt-4 border-t border-black space-y-4">
           <p className="italic text-gray-600 text-[10px]">{data.footer?.declaration_of_ai_use || ''}</p>
-          
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center mt-8">
-            <div>
-              <p className="font-bold underline uppercase text-gray-800 text-[10px]">{finalSignatories.prepared_by?.name || '____________________'}</p>
-              <p className="text-[9px] uppercase font-semibold text-gray-500">Prepared By: {finalSignatories.prepared_by?.title || ''}</p>
-            </div>
-            <div>
-              <p className="font-bold underline uppercase text-gray-800 text-[10px]">{finalSignatories.checked_by?.name || '____________________'}</p>
-              <p className="text-[9px] uppercase font-semibold text-gray-500">Checked By: {finalSignatories.checked_by?.title || ''}</p>
-            </div>
-            <div>
-              <p className="font-bold underline uppercase text-gray-800 text-[10px]">{finalSignatories.reviewed_by?.name || '____________________'}</p>
-              <p className="text-[9px] uppercase font-semibold text-gray-500">Reviewed By: {finalSignatories.reviewed_by?.title || ''}</p>
-            </div>
-            <div>
-              <p className="font-bold underline uppercase text-gray-800 text-[10px]">{finalSignatories.noted_by?.name || '____________________'}</p>
-              <p className="text-[9px] uppercase font-semibold text-gray-500">Noted By: {finalSignatories.noted_by?.title || ''}</p>
-            </div>
-          </div>
         </footer>
       </div>
     </div>

@@ -26,11 +26,11 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const [showApiKey, setShowApiKey] = useState(false);
 
   // State for Block B: Weekly Lesson Details & Intentions
-  // Part 1: Administrative Information Matrix
-  const [nameOfLesson, setNameOfLesson] = useState('Fundamental Concepts of Java');
-  const [learningArea, setLearningArea] = useState('Computer Programming NC III Java');
-  const [designedByTeacher, setDesignedByTeacher] = useState('Louiegene T. Donato');
-  const [gradeLevel, setGradeLevel] = useState('11/12');
+  // Part 1: Administrative Information Matrix (Set to empty, with placeholders)
+  const [nameOfLesson, setNameOfLesson] = useState('');
+  const [learningArea, setLearningArea] = useState('');
+  const [designedByTeacher, setDesignedByTeacher] = useState('');
+  const [gradeLevel, setGradeLevel] = useState('');
   const [noOfSessions, setNoOfSessions] = useState<number>(4);
   const [mediumOfInstruction, setMediumOfInstruction] = useState('English (Default)');
 
@@ -40,14 +40,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const [bowTerm, setBowTerm] = useState('Term 1');
   const [bowWeek, setBowWeek] = useState('1');
   
-  // Actual Intentions fields
-  const [learningCompetency, setLearningCompetency] = useState('discuss the fundamental concepts of java');
-  const [contentStandards, setContentStandards] = useState(
-    'structure, syntax, data types, variables, and comments. They also develop skills in creating algorithms, flowcharts, and pseudocode to plan and visualize their code before implementation.'
-  );
-  const [performanceStandards, setPerformanceStandards] = useState(
-    'The learners performs procedures in setting up the Integrated Development Environment (IDE) and creating algorithms, flowcharts, and pseudocode to plan and visualize their code.'
-  );
+  // Actual Intentions fields (Cleared default text, replaced with placeholders)
+  const [learningCompetency, setLearningCompetency] = useState('');
+  const [contentStandards, setContentStandards] = useState('');
+  const [performanceStandards, setPerformanceStandards] = useState('');
   const [generalObjectives, setGeneralObjectives] = useState('');
   const [learnerContext, setLearnerContext] = useState('Mixed readiness levels; visual & hands-on');
   const [additionalInstructions, setAdditionalInstructions] = useState('');
@@ -200,10 +196,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
       const promptText = `
         You are an expert DepEd curriculum analyzer.
-        Analyze the attached Budget of Work (BOW) or Curriculum Guide for the subject "${learningArea}".
+        Analyze the attached Budget of Work (BOW) or Curriculum Guide.
         
         Extract the following fields for:
-        - Term/Quarter: ${bowTerm}
+        - Term: ${bowTerm} (Must be strictly one of Term 1, Term 2, or Term 3)
         - Week: ${bowWeek}
         
         Return a JSON object with this exact structure:
@@ -214,7 +210,6 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         }
         
         Notes:
-        - If the document uses Quarters, map Term 1 to Quarter 1, Term 2 to Quarter 2, etc.
         - Ensure standard, high-quality pedagogy texts. If the document has brief snippets, expand them slightly to be detailed content and performance standards.
         - Return ONLY raw JSON. No markdown code blocks, no text outside the JSON.
       `;
@@ -306,7 +301,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         }
       }
 
-      // 4. Build prompt (without signatories blocks)
+      // 4. Build prompt optimized for DepEd DO 3 s.2026 and ILAW Matrix
       const genAI = new GoogleGenerativeAI(apiKey);
       const model = genAI.getGenerativeModel({
         model: 'gemini-1.5-flash',
@@ -316,11 +311,17 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       });
 
       let promptText = `
-        You are an expert Senior High School teacher at Limay SHS, strictly following the 2026 Lesson Plan format (DO 3 s.2026).
-        Generate a detailed Session-Based Lesson Plan based on the ILAW template.
+        You are an expert Senior High School teacher at Limay SHS, strictly following the DepEd Lesson Plan policy (DO 3 s.2026) and the structured **ILAW (Intentions, Learning Resources, Activities, Way of Assessment) Matrix** template.
+        Your task is to generate a comprehensive, context-specific, session-by-session learning design.
         
-        The lesson plan must contain EXACTLY ${noOfSessions} sessions, labeled "session_1" to "session_${noOfSessions}".
+        The lesson plan must contain EXACTLY ${noOfSessions} sessions, labeled "session_1" to "session_${noOfSessions}". Do not skip or omit any session details.
         
+        --- PEDAGOGICAL POLICY & ILAW ALIGNMENT ---
+        - **Intentions (I)**: Clearly state the alignment of competencies, content standards, performance standards, and smaller knowledge tasks.
+        - **Learning Resources (L)**: List realistic resources matching the teacher's profile and classroom limits.
+        - **Activities (A)**: Map the instructional flow session-by-session with active, collaborative, inclusive learning experiences. Ensure there is clear progression in difficulty across sessions.
+        - **Way of Assessment (W)**: Specify formative assessment tasks to verify evidence of learning, interdisciplinary integrations, and parent guidance.
+
         --- ADMINISTRATIVE DETAILS ---
         Lesson Title: ${nameOfLesson || 'Auto-generated'}
         Subject / Learning Area: ${learningArea}
@@ -352,7 +353,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       }
 
       promptText += `
-        Return ONLY a JSON object matching this exact structure (NO SIGNATORIES IN FOOTER):
+        Return ONLY a JSON object matching this exact structure:
         {
           "header": {
             "teachers": "${designedByTeacher}",
@@ -365,29 +366,42 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             "instructional_matrix": {
               ${Array.from({ length: noOfSessions }, (_, idx) => {
                 const s = `session_${idx + 1}`;
-                return `"${s}": { "smaller_knowledge_tasks": "tasks for session ${idx + 1}", "evidence_of_learning": "evidence for session ${idx + 1}", "applicable_standards": "standards for session ${idx + 1}" }`;
+                return `"${s}": { 
+                  "smaller_knowledge_tasks": "Highly specific, concrete knowledge sub-tasks or enabling sub-competencies for session ${idx + 1}", 
+                  "evidence_of_learning": "Specific evidence/activities the learner will submit or show to demonstrate mastery in session ${idx + 1}", 
+                  "applicable_standards": "Pedagogical content standard indicator being targeted in session ${idx + 1}" 
+                }`;
               }).join(',\n')}
             }
           },
           "learning_resources": {
             ${Array.from({ length: noOfSessions }, (_, idx) => {
               const s = `session_${idx + 1}`;
-              return `"${s}": ["Resource A for session ${idx + 1}", "Resource B"]`;
+              return `"${s}": ["Specific reference book chapter, video link, or resource list item A for session ${idx + 1}", "Resource B"]`;
             }).join(',\n')},
-            "emergency_alternatives": "Alternative activities in case of power interruption or other emergencies"
+            "emergency_alternatives": "Specific alternative task or offline backup activity for students in case of browser/power issues"
           },
           ${Array.from({ length: noOfSessions }, (_, idx) => {
             const s = `instructional_flow_session_${idx + 1}`;
             return `"${s}": {
-              "pre_lesson": { "teacher_action": "action for pre-lesson", "learner_readiness": "readiness checks" },
-              "learning_experience": { "activity": "activities for session ${idx + 1}", "objectives_clarity": "objectives clarity steps", "guided_practice": "practice details", "mastery_check": "assessments", "collaboration_inclusion": "inclusive features" }
+              "pre_lesson": { 
+                "teacher_action": "How the teacher opens the session, reviews previous competencies, and introduces objectives", 
+                "learner_readiness": "Diagnostic/quick checks to verify student readiness before jumping into the code or lesson" 
+              },
+              "learning_experience": { 
+                "activity": "Detailed, step-by-step description of the main learning activities for session ${idx + 1}", 
+                "objectives_clarity": "How students are made aware of the goals", 
+                "guided_practice": "How the teacher guides and supports coding/computational steps", 
+                "mastery_check": "Checking for understanding during class", 
+                "collaboration_inclusion": "Differentiated tasks or cooperative learning steps ensuring inclusion" 
+              }
             }`;
           }).join(',\n')},
           "integration_and_assessment": {
-            "opportunities_for_integration": "Interdisciplinary integrations",
-            "formative_assessment_tasks": "Specific formative tasks",
-            "extended_learning_opportunities": "Extension activities",
-            "parent_guide_questions": "Guide questions for parents to reinforce learning"
+            "opportunities_for_integration": "Specific interdisciplinary or cross-curriculum links (e.g. math logic, career values)",
+            "formative_assessment_tasks": "Concrete assessment items or quick check questions corresponding to the competencies",
+            "extended_learning_opportunities": "Homework, projects, or enrichment tasks",
+            "parent_guide_questions": "3 simple questions parents/guardians can ask the learner to reinforce concepts"
           },
           "self_check_compliance": {
             "objectives_aligned": true,
@@ -400,8 +414,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
           }
         }
 
-        Make sure all instruction contents are highly detailed, specific, and tailored for high school learning.
-        Return ONLY valid JSON. No markdown code-blocks.
+        Important details:
+        1. Be contextually precise. Incorporate local Senior High School realities in the Philippines.
+        2. Make sure the lesson plan is highly detailed, pedagogically sound, and directly usable by the teacher.
+        3. Return ONLY valid JSON. No markdown wrapper blocks.
       `;
 
       const contents = [...inlineParts, { text: promptText }];
@@ -638,10 +654,9 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                     onChange={(e) => setBowTerm(e.target.value)}
                     className="w-full text-xs p-1.5 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-emerald-500 text-gray-800"
                   >
-                    <option value="Term 1">Term 1 / Quarter 1</option>
-                    <option value="Term 2">Term 2 / Quarter 2</option>
-                    <option value="Term 3">Term 3 / Quarter 3</option>
-                    <option value="Term 4">Term 4 / Quarter 4</option>
+                    <option value="Term 1">Term 1</option>
+                    <option value="Term 2">Term 2</option>
+                    <option value="Term 3">Term 3</option>
                   </select>
                 </div>
 
@@ -745,7 +760,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 <textarea
                   value={learningCompetency}
                   onChange={(e) => setLearningCompetency(e.target.value)}
-                  placeholder="discuss the fundamental concepts of java"
+                  placeholder="e.g., discuss the fundamental concepts of java"
                   rows={3}
                   className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
                   required
@@ -759,7 +774,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 <textarea
                   value={contentStandards}
                   onChange={(e) => setContentStandards(e.target.value)}
-                  placeholder="syntax, variables, comments, etc..."
+                  placeholder="e.g., structure, syntax, data types, variables, and comments. They also develop skills in creating algorithms, flowcharts, and pseudocode to plan and visualize their code before implementation."
                   rows={3}
                   className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
                   required
@@ -773,7 +788,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 <textarea
                   value={performanceStandards}
                   onChange={(e) => setPerformanceStandards(e.target.value)}
-                  placeholder="The learners performs procedures..."
+                  placeholder="e.g., The learners performs procedures in setting up the Integrated Development Environment (IDE) and creating algorithms, flowcharts, and pseudocode to plan and visualize their code."
                   rows={3}
                   className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
                   required
