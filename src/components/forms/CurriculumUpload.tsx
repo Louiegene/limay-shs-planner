@@ -106,10 +106,11 @@ export default function CurriculumUploader({ onUploadComplete }: { onUploadCompl
       const savedModel = localStorage.getItem('gemini_model') || 'gemini-flash-latest';
       const modelsToTry = Array.from(new Set([
         savedModel,
-        'gemini-3-flash-preview',
         'gemini-2.5-flash-lite',
+        'gemini-2.0-flash-lite',
         'gemini-2.0-flash',
-        'gemini-flash-latest'
+        'gemini-flash-latest',
+        'gemini-3-flash-preview'
       ]));
 
       let result = null;

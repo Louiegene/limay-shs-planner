@@ -24,7 +24,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   // State for Block A: API Configuration
   const [apiKey, setApiKey] = useState('');
   const [showApiKey, setShowApiKey] = useState(false);
-  const [selectedModel, setSelectedModel] = useState('gemini-3-flash');
+  const [selectedModel, setSelectedModel] = useState('gemini-2.5-flash-lite');
 
   // State for Block B: Weekly Lesson Details & Intentions
   // Part 1: Administrative Information Matrix
@@ -104,11 +104,11 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         if (data && data.models) {
           const availableNames = data.models.map((m: any) => m.name);
           const PREFERRED_MODELS = [
-            'models/gemini-3-flash-preview',
-            'models/gemini-3-flash',
             'models/gemini-2.5-flash-lite',
+            'models/gemini-2.0-flash-lite',
             'models/gemini-2.0-flash',
-            'models/gemini-flash-latest'
+            'models/gemini-flash-latest',
+            'models/gemini-3-flash-preview'
           ];
           for (const pref of PREFERRED_MODELS) {
             if (availableNames.includes(pref)) {
@@ -279,10 +279,11 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       const genAI = new GoogleGenerativeAI(apiKey);
       const modelsToTry = Array.from(new Set([
         selectedModel,
-        'gemini-3-flash-preview',
         'gemini-2.5-flash-lite',
+        'gemini-2.0-flash-lite',
         'gemini-2.0-flash',
-        'gemini-flash-latest'
+        'gemini-flash-latest',
+        'gemini-3-flash-preview'
       ]));
 
       let result = null;
@@ -502,10 +503,11 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       const genAI = new GoogleGenerativeAI(apiKey);
       const modelsToTry = Array.from(new Set([
         selectedModel,
-        'gemini-3-flash-preview',
         'gemini-2.5-flash-lite',
+        'gemini-2.0-flash-lite',
         'gemini-2.0-flash',
-        'gemini-flash-latest'
+        'gemini-flash-latest',
+        'gemini-3-flash-preview'
       ]));
 
       let result = null;
@@ -612,9 +614,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               <div className="w-full text-xs p-2 bg-blue-50 border border-blue-200 rounded-lg text-blue-900 font-semibold flex items-center justify-between min-h-[34px]">
                 <span>
                   {isDetecting ? '🔍 Scanning models...' : 
-                   selectedModel === 'gemini-3-flash' || selectedModel === 'gemini-3-flash-preview' ? '✨ Gemini 3 Flash (Recommended)' :
-                   selectedModel === 'gemini-2.5-flash-lite' ? '⚡ Gemini 2.5 Flash Lite (Fast)' :
-                   selectedModel === 'gemini-2.0-flash' ? '⚙️ Gemini 2.0 Flash (Stable)' :
+                   selectedModel === 'gemini-2.5-flash-lite' ? '⚡ Gemini 2.5 Flash Lite (Fastest Free)' :
+                   selectedModel === 'gemini-2.0-flash-lite' ? '⚡ Gemini 2.0 Flash Lite (Fast Free)' :
+                   selectedModel === 'gemini-2.0-flash' ? '⚙️ Gemini 2.0 Flash (Stable Free)' :
+                   selectedModel === 'gemini-3-flash' || selectedModel === 'gemini-3-flash-preview' ? '✨ Gemini 3 Flash (Preview)' :
                    '📄 Gemini Flash (Latest)'}
                 </span>
                 <span className="text-[10px] bg-blue-200 text-blue-800 px-1.5 py-0.5 rounded font-mono">
