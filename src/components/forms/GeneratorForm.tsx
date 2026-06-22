@@ -15,6 +15,8 @@ interface Curriculum {
         dates?: string;
         is_exam?: boolean;
         exam_type?: string;
+        content_standard?: string;
+        performance_standard?: string;
       }[];
     }[];
   };
@@ -288,7 +290,9 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
     if (weekData && weekData.competencies && weekData.competencies.length > 0) {
       setLearningCompetency(weekData.competencies.join('\n'));
-      setStatusMsg({ type: 'success', text: `Loaded competencies from curriculum for ${selectedDbSubject.subject_name}!` });
+      setContentStandards(weekData.content_standard || '');
+      setPerformanceStandards(weekData.performance_standard || '');
+      setStatusMsg({ type: 'success', text: `Loaded competencies and standards from curriculum for ${selectedDbSubject.subject_name}!` });
     } else {
       setStatusMsg({ type: 'error', text: 'No competencies found for the selected term and week.' });
     }
@@ -984,7 +988,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                           onClick={handleLoadFromDb}
                           className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1 px-3 rounded text-xs transition-colors"
                         >
-                          Load Saved Competencies
+                          Load Competencies & Standards
                         </button>
                       </div>
                     )}

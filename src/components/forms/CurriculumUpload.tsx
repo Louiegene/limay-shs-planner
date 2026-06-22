@@ -214,6 +214,8 @@ export default function CurriculumUploader({
         6. **Date Assignments**:
            - For each week entry, compute and assign the chronological calendar dates (e.g., "June 8-12", "June 15-19") using a standard Monday-Friday 5-day cycle based on the term start date. Skip or split weeks around the exact exam dates where necessary to ensure they align correctly with the calendar.
         7. **STRICT LIMITATION**: ${isElective ? 'Do NOT output "Term 2", "Term 3", or "Term 4". The entire guide must fit inside exactly ONE Term (Term 1).' : 'Do NOT output "Term 4" or have more than 3 elements in the "terms" array. The entire guide must be compressed and mapped to fit inside exactly 3 Terms (Term 1, Term 2, and Term 3).'}
+        8. **Standards Extraction**:
+           - For each week entry, extract and describe the aligned content standard (as a string under "content_standard") and performance standard (as a string under "performance_standard"). If the guide defines standards broadly, adapt and align them to the week's specific learning competencies so they are detailed and useful.
         
         Return the data strictly as a JSON object with this exact structure:
         {
@@ -226,11 +228,15 @@ export default function CurriculumUploader({
                   "week": 1,
                   "dates": "June 8-12",
                   "is_opening_block": true,
+                  "content_standard": "Orientation guidelines, classroom policies, and diagnostic pre-test rules.",
+                  "performance_standard": "Active participation in orientation and completion of pre-test.",
                   "competencies": ["Orientation, Pre-Test"]
                 },
                 {
                   "week": 2,
                   "dates": "June 15-19",
+                  "content_standard": "Programming language concepts, compilers, platform independence.",
+                  "performance_standard": "Configure and test a standard development environment.",
                   "competencies": ["Explain Java fundamentals and platform independence"]
                 },
                 {
@@ -238,6 +244,8 @@ export default function CurriculumUploader({
                   "dates": "July 6",
                   "is_exam": true,
                   "exam_type": "Summative Exam 1",
+                  "content_standard": "Summative assessment on weeks 1-4 topics.",
+                  "performance_standard": "Write correct test outputs and demonstrate theoretical understanding.",
                   "competencies": ["Summative Exam 1 - Teacher-made testing"]
                 }
               ]
