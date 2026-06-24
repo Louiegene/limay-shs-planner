@@ -86,8 +86,9 @@ export async function POST(req: NextRequest) {
             "integration_grid": {
               "entrepreneurship": "Linkage to business application, asset monetization, or local market solutions, or 'N/A' if not applicable.",
               "work_immersion": "Contextualization to industrial settings, on-the-job protocols, or 'N/A' if not applicable.",
-              "mathematics": "Applied quantitative tracking, logic gates, formula calculations, or 'N/A' if not applicable.",
-              "science": "Technical theory, hardware physics, diagnostic methodology, or 'N/A' if not applicable."
+              "mathematics": "Numeracy integrations: Applied quantitative tracking, logic gates, formula calculations, or 'N/A' if not applicable.",
+              "science": "Technical theory, hardware physics, diagnostic methodology, or 'N/A' if not applicable.",
+              "english": "Literacy integrations: Technical communication, documentation protocols, writing reports, or vocabulary development, or 'N/A' if not applicable."
             },
             "extended_learning_opportunities": "Concrete suggestions for learning experiences outside the classroom or after class hours for Session 1."
           },

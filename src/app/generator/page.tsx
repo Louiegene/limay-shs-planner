@@ -7,6 +7,12 @@ import LessonPreview from '@/components/preview/LessonPreview';
 
 export default function GeneratorPage() {
   const [lessonPlan, setLessonPlan] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleGenerate = (data: any) => {
+    setLessonPlan(data);
+    setIsModalOpen(true);
+  };
 
   return (
     <main className="min-h-screen bg-slate-50 text-gray-900 pb-16">
@@ -26,9 +32,9 @@ export default function GeneratorPage() {
         </div>
       </div>
 
-      <div className="max-w-[1600px] mx-auto px-8 py-10 space-y-10">
+      <div className="max-w-4xl mx-auto px-8 py-10 space-y-10">
         {/* Global Page Header Configuration */}
-        <header className="text-center space-y-3 max-w-3xl mx-auto">
+        <header className="text-center space-y-3">
           <h1 className="text-4xl font-extrabold tracking-tight text-[#1E7E34] uppercase drop-shadow-sm sm:text-5xl">
             ILAW Lesson Planner
           </h1>
@@ -38,19 +44,24 @@ export default function GeneratorPage() {
           <div className="w-24 h-1 bg-[#1E7E34] mx-auto rounded-full mt-4"></div>
         </header>
 
-        {/* Form and Preview Split Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Form Section */}
-          <div className="lg:col-span-6 xl:col-span-7">
-            <div className="bg-white p-1 rounded-xl shadow-sm border border-gray-100">
-              <GeneratorForm onGenerate={(data) => setLessonPlan(data)} />
+        {lessonPlan && (
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center justify-between shadow-sm">
+            <div>
+              <h3 className="text-sm font-bold text-emerald-800">Lesson Plan Ready!</h3>
+              <p className="text-xs text-emerald-600 font-medium">You can view the interactive preview or export it as a portrait PDF.</p>
             </div>
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="bg-[#1E7E34] text-white hover:bg-emerald-800 transition-all font-bold text-xs px-4 py-2 rounded-lg shadow-sm"
+            >
+              View Lesson Plan
+            </button>
           </div>
+        )}
 
-          {/* Preview Section */}
-          <div className="lg:col-span-6 xl:col-span-5 lg:sticky lg:top-6 lg:h-[calc(100vh-100px)] flex flex-col">
-            <LessonPreview data={lessonPlan} />
-          </div>
+        {/* Form Section */}
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <GeneratorForm onGenerate={handleGenerate} />
         </div>
 
         {/* Footer Info */}
@@ -59,6 +70,31 @@ export default function GeneratorPage() {
           <div className="font-semibold text-gray-500">Developed by Louiegene T. Donato, ICT Coordinator</div>
         </footer>
       </div>
+
+      {/* Modal for PDF Preview */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-6xl h-[90vh] rounded-xl shadow-2xl overflow-hidden flex flex-col">
+            <div className="bg-slate-50 border-b border-gray-200 px-6 py-4 flex items-center justify-between shrink-0">
+              <div>
+                <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wide">Interactive Preview & Export</h3>
+                <p className="text-[10px] text-gray-500">Edit, copy, or print your DepEd ILAW Lesson Plan</p>
+              </div>
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="p-1.5 hover:bg-gray-200 rounded-lg text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+              <LessonPreview data={lessonPlan} />
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

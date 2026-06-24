@@ -62,6 +62,7 @@ export interface DepEdLessonPlan {
         work_immersion: string;
         mathematics: string;
         science: string;
+        english?: string;
       };
       extended_learning_opportunities: string;
     };

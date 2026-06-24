@@ -9,6 +9,23 @@ interface LessonPreviewProps {
   data: DepEdLessonPlan | null;
 }
 
+function formatMarkdown(text: string | undefined | null) {
+  if (!text) return '';
+  const parts = text.split(/\*\*([^*]+)\*\*/g);
+  return parts.map((part, index) => {
+    if (index % 2 === 1) {
+      return <strong key={index}>{part}</strong>;
+    }
+    const italicParts = part.split(/\*([^*]+)\*/g);
+    return italicParts.map((subPart, subIndex) => {
+      if (subIndex % 2 === 1) {
+        return <em key={subIndex}>{subPart}</em>;
+      }
+      return subPart;
+    });
+  });
+}
+
 export default function LessonPreview({ data }: LessonPreviewProps) {
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<'admin' | 'matrix' | 'flow' | 'evaluation' | 'rubric'>('admin');
@@ -61,8 +78,8 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
           ${stylesHtml}
           <style>
             @page {
-              size: 13in 8.5in; /* 8.5 x 13 landscape */
-              margin: 0.5in;
+              size: A4 portrait;
+              margin: 15mm 12mm 15mm 12mm;
             }
             @media print {
               body {
@@ -143,12 +160,12 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
             }
             .print-container {
               background-color: white;
-              padding: 40px;
+              padding: 15mm 12mm;
               box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
               border: 1px solid #e2e8f0;
               border-radius: 2px;
-              width: 330.2mm;
-              min-height: 215.9mm;
+              width: 210mm;
+              min-height: 297mm;
               box-sizing: border-box;
             }
           </style>
@@ -157,7 +174,7 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
           <div class="toolbar no-print">
             <div>
               <p class="toolbar-title">DepEd ILAW Lesson Plan Preview</p>
-              <p class="toolbar-sub">8.5" x 13" Folio Landscape • Review before printing</p>
+              <p class="toolbar-sub">A4 Portrait • Review before printing</p>
             </div>
             <button onclick="window.print()" class="print-btn">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 16px; height: 16px;">
@@ -278,19 +295,19 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                 <tbody>
                   <tr>
                     <td className="border border-gray-300 p-2 font-bold bg-slate-50 w-1/3">Lesson Title</td>
-                    <td className="border border-gray-300 p-2 text-gray-700">{data.header?.lesson_title || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{formatMarkdown(data.header?.lesson_title)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2 font-bold bg-slate-50">Learning Area/s</td>
-                    <td className="border border-gray-300 p-2 text-gray-700">{data.header?.learning_area || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{formatMarkdown(data.header?.learning_area)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2 font-bold bg-slate-50">Name of Teacher/s</td>
-                    <td className="border border-gray-300 p-2 text-gray-700">{data.header?.teachers || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{formatMarkdown(data.header?.teachers)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2 font-bold bg-slate-50">Grade Level and Section</td>
-                    <td className="border border-gray-300 p-2 text-gray-700">{data.header?.grade_level_section || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{formatMarkdown(data.header?.grade_level_section)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2 font-bold bg-slate-50">No. of Sessions</td>
@@ -303,14 +320,14 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                     <td className="border border-gray-300 p-2 text-gray-700">
                       {data.header?.references && data.header.references.length > 0 ? (
                         Array.isArray(data.header.references)
-                          ? data.header.references.join('; ')
-                          : data.header.references
+                          ? formatMarkdown(data.header.references.join('; '))
+                          : formatMarkdown(data.header.references)
                       ) : 'N/A'}
                     </td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2 font-bold bg-slate-50">Declaration of AI Use</td>
-                    <td className="border border-gray-300 p-2 text-gray-600 italic leading-relaxed">{data.header?.declaration_of_ai_use || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-650 italic leading-relaxed">{formatMarkdown(data.header?.declaration_of_ai_use)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -323,10 +340,10 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
               <div className="p-3 border border-emerald-200 bg-emerald-50/20 rounded space-y-3">
                 <div>
                   <h5 className="font-bold underline text-emerald-900 mb-0.5">Intentions Block:</h5>
-                  <p className="text-gray-800 text-[11px] leading-relaxed">{data.intentions?.intentions_block || ''}</p>
+                  <p className="text-gray-800 text-[11px] leading-relaxed">{formatMarkdown(data.intentions?.intentions_block)}</p>
                 </div>
-                <div className="pt-2 border-t border-emerald-100/50 text-gray-600 italic text-[10px]">
-                  <strong>Learner-Centric Context Reminder:</strong> {data.intentions?.learner_centric_context_reminder || ''}
+                <div className="pt-2 border-t border-emerald-100/50 text-gray-650 italic text-[10px]">
+                  <strong>Learner-Centric Context Reminder:</strong> {formatMarkdown(data.intentions?.learner_centric_context_reminder)}
                 </div>
               </div>
 
@@ -334,15 +351,15 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                 <tbody>
                   <tr>
                     <td className="border border-gray-300 p-2 font-bold bg-slate-50 w-1/3">Learning Competencies</td>
-                    <td className="border border-gray-300 p-2 text-gray-800 font-medium">{data.intentions?.curriculum_standards?.learning_competency || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-800 font-medium">{formatMarkdown(data.intentions?.curriculum_standards?.learning_competency)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2 font-bold bg-slate-50">Content Standard</td>
-                    <td className="border border-gray-300 p-2 text-gray-800">{data.intentions?.curriculum_standards?.content_standard || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-850">{formatMarkdown(data.intentions?.curriculum_standards?.content_standard)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2 font-bold bg-slate-50">Performance Standard</td>
-                    <td className="border border-gray-300 p-2 text-gray-800">{data.intentions?.curriculum_standards?.performance_standard || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-855">{formatMarkdown(data.intentions?.curriculum_standards?.performance_standard)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -372,8 +389,8 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                   <tr>
                     <td className="border border-gray-300 p-2 font-bold bg-slate-50 text-center">Learning Objectives</td>
                     {activeSessions.map((session) => (
-                      <td key={session} className="border border-gray-300 p-2 align-top text-gray-800 leading-relaxed">
-                        {sessionMatrix[session]?.learning_objectives || ''}
+                      <td key={session} className="border border-gray-300 p-2 align-top text-gray-805 leading-relaxed">
+                        {formatMarkdown(sessionMatrix[session]?.learning_objectives)}
                       </td>
                     ))}
                   </tr>
@@ -383,7 +400,7 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
 
             <div className="p-4 border border-emerald-100 bg-emerald-50/10 rounded-lg">
               <h4 className="font-bold text-emerald-800 text-xs uppercase mb-1">Learner Context Summary</h4>
-              <p className="text-gray-700 leading-relaxed text-[11px]">{sessionMatrix.learner_context_summary || ''}</p>
+              <div className="text-gray-700 leading-relaxed text-[11px]">{formatMarkdown(sessionMatrix.learner_context_summary)}</div>
             </div>
           </div>
         )}
@@ -410,19 +427,21 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                       {/* A. Pre-Lesson */}
                       <div className="border-l-2 border-[#1E7E34] pl-3">
                         <span className="font-bold text-gray-700 uppercase block mb-1 text-[10px]">A. Pre-Lesson (Introductory Set)</span>
-                        <p className="text-gray-800 leading-relaxed bg-white p-2 border border-gray-100 rounded">{journey.pre_lesson || ''}</p>
+                        <div className="text-gray-800 leading-relaxed bg-white p-2 border border-gray-100 rounded">{formatMarkdown(journey.pre_lesson)}</div>
                       </div>
 
                       {/* B. Flow */}
                       <div className="border-l-2 border-[#1E7E34] pl-3">
                         <span className="font-bold text-gray-700 uppercase block mb-1 text-[10px]">B. Flow (Core Activities & Principles)</span>
                         <div className="bg-white p-2 border border-gray-100 rounded space-y-2">
-                          <p className="text-gray-800 leading-relaxed">
-                            <strong>Activities:</strong> {journey.flow?.activities || ''}
-                          </p>
-                          <p className="text-[10px] text-slate-600 bg-slate-50 p-2 rounded italic border border-slate-100">
-                            <strong>Design Principles Embedded:</strong> {journey.flow?.design_principles_notes || ''}
-                          </p>
+                          <div className="text-gray-800 leading-relaxed">
+                            <strong>Activities:</strong><br/>
+                            {formatMarkdown(journey.flow?.activities)}
+                          </div>
+                          <div className="text-[10px] text-slate-600 bg-slate-50 p-2 rounded italic border border-slate-100 leading-relaxed">
+                            <strong>Design Principles Embedded:</strong><br/>
+                            {formatMarkdown(journey.flow?.design_principles_notes)}
+                          </div>
                         </div>
                       </div>
 
@@ -432,42 +451,69 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                         <div className="bg-white p-3 border border-gray-100 rounded space-y-2">
                           <ul className="list-disc pl-4 space-y-1 text-gray-800 font-medium">
                             {journey.learning_resources?.assets?.map((asset, i) => (
-                              <li key={i}>{asset}</li>
+                              <li key={i}>{formatMarkdown(asset)}</li>
                             )) || <li>N/A</li>}
                           </ul>
-                          <p className="text-[10px] text-red-800 bg-red-50 p-1.5 rounded italic">
-                            <strong>Contingency Option:</strong> {journey.learning_resources?.contingency_clause || ''}
-                          </p>
+                          <div className="text-[10px] text-red-800 bg-red-50 p-1.5 rounded italic leading-relaxed">
+                            <strong>Contingency Option:</strong> {formatMarkdown(journey.learning_resources?.contingency_clause)}
+                          </div>
                         </div>
                       </div>
 
                       {/* D. Integration Grid */}
                       <div className="border-l-2 border-[#1E7E34] pl-3">
-                        <span className="font-bold text-gray-700 uppercase block mb-1 text-[10px]">D. Integration Grid</span>
-                        <div className="bg-white border border-gray-100 rounded overflow-hidden">
-                          <table className="w-full border-collapse">
-                            <tbody>
-                              <tr className="border-b border-gray-100">
-                                <td className="p-2 font-bold bg-slate-50 text-[10px] w-1/4">Entrepreneurship</td>
-                                <td className="p-2 text-gray-800 w-1/4">{journey.integration_grid?.entrepreneurship || 'N/A'}</td>
-                                <td className="p-2 font-bold bg-slate-50 text-[10px] w-1/4 border-l border-gray-100">Work Immersion</td>
-                                <td className="p-2 text-gray-800 border-l border-gray-100 w-1/4">{journey.integration_grid?.work_immersion || 'N/A'}</td>
-                              </tr>
-                              <tr>
-                                <td className="p-2 font-bold bg-slate-50 text-[10px] border-t border-gray-100">Mathematics</td>
-                                <td className="p-2 text-gray-800 border-t border-gray-100">{journey.integration_grid?.mathematics || 'N/A'}</td>
-                                <td className="p-2 font-bold bg-slate-50 text-[10px] border-t border-l border-gray-100">Science</td>
-                                <td className="p-2 text-gray-800 border-t border-l border-gray-100">{journey.integration_grid?.science || 'N/A'}</td>
-                              </tr>
-                            </tbody>
-                          </table>
+                        <span className="font-bold text-gray-700 uppercase block mb-1 text-[10px]">D. Opportunities for Integration</span>
+                        <div className="bg-white border border-gray-100 rounded p-3 space-y-2 text-gray-800">
+                          {(() => {
+                            const integrations = [];
+                            if (journey.integration_grid?.entrepreneurship && journey.integration_grid.entrepreneurship !== 'N/A') {
+                              integrations.push(
+                                <div key="ent" className="text-xs">
+                                  <strong>Entrepreneurship:</strong> {formatMarkdown(journey.integration_grid.entrepreneurship)}
+                                </div>
+                              );
+                            }
+                            if (journey.integration_grid?.mathematics && journey.integration_grid.mathematics !== 'N/A') {
+                              integrations.push(
+                                <div key="math" className="text-xs">
+                                  <strong>Mathematics (for numeracy):</strong> {formatMarkdown(journey.integration_grid.mathematics)}
+                                </div>
+                              );
+                            }
+                            if (journey.integration_grid?.english && journey.integration_grid.english !== 'N/A') {
+                              integrations.push(
+                                <div key="eng" className="text-xs">
+                                  <strong>English (for literacy):</strong> {formatMarkdown(journey.integration_grid.english)}
+                                </div>
+                              );
+                            }
+                            if (journey.integration_grid?.science && journey.integration_grid.science !== 'N/A') {
+                              integrations.push(
+                                <div key="sci" className="text-xs">
+                                  <strong>Science:</strong> {formatMarkdown(journey.integration_grid.science)}
+                                </div>
+                              );
+                            }
+                            if (journey.integration_grid?.work_immersion && journey.integration_grid.work_immersion !== 'N/A') {
+                              integrations.push(
+                                <div key="work" className="text-xs">
+                                  <strong>Work Immersion:</strong> {formatMarkdown(journey.integration_grid.work_immersion)}
+                                </div>
+                              );
+                            }
+                            return integrations.length > 0 ? (
+                              <div className="space-y-2">{integrations}</div>
+                            ) : (
+                              <span className="text-gray-400 italic text-[11px]">N/A</span>
+                            );
+                          })()}
                         </div>
                       </div>
 
                       {/* E. Extended Learning Opportunities */}
                       <div className="border-l-2 border-[#1E7E34] pl-3">
                         <span className="font-bold text-gray-700 uppercase block mb-1 text-[10px]">E. Extended Learning Opportunities</span>
-                        <p className="text-gray-800 leading-relaxed bg-white p-2 border border-gray-100 rounded">{journey.extended_learning_opportunities || ''}</p>
+                        <div className="text-gray-800 leading-relaxed bg-white p-2 border border-gray-100 rounded">{formatMarkdown(journey.extended_learning_opportunities)}</div>
                       </div>
                     </div>
                   </div>
@@ -500,7 +546,7 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                     <td className="border border-gray-300 p-2 font-bold bg-slate-50 text-center">Formative Assessment</td>
                     {activeSessions.map((session) => (
                       <td key={session} className="border border-gray-300 p-2 align-top text-gray-800 leading-relaxed">
-                        {data.continuous_evaluation?.[session]?.formative_assessment || ''}
+                        {formatMarkdown(data.continuous_evaluation?.[session]?.formative_assessment)}
                       </td>
                     ))}
                   </tr>
@@ -508,7 +554,7 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                     <td className="border border-gray-300 p-2 font-bold bg-slate-50 text-center">Feedback Channel / System</td>
                     {activeSessions.map((session) => (
                       <td key={session} className="border border-gray-300 p-2 align-top text-gray-800 leading-relaxed">
-                        {data.continuous_evaluation?.[session]?.feedback_system || ''}
+                        {formatMarkdown(data.continuous_evaluation?.[session]?.feedback_system)}
                       </td>
                     ))}
                   </tr>
@@ -528,15 +574,15 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
                   <div className="bg-white p-3 border border-gray-200 rounded">
                     <span className="font-bold text-emerald-700 text-[10px] uppercase block mb-1">Self-Evaluation Notes</span>
-                    <p className="text-gray-700 leading-relaxed">{data.ways_forward?.reflections?.self_evaluation || ''}</p>
+                    <div className="text-gray-700 leading-relaxed">{formatMarkdown(data.ways_forward?.reflections?.self_evaluation)}</div>
                   </div>
                   <div className="bg-white p-3 border border-gray-200 rounded">
                     <span className="font-bold text-emerald-700 text-[10px] uppercase block mb-1">Emerging Learner Interests</span>
-                    <p className="text-gray-700 leading-relaxed">{data.ways_forward?.reflections?.emerging_interests || ''}</p>
+                    <div className="text-gray-700 leading-relaxed">{formatMarkdown(data.ways_forward?.reflections?.emerging_interests)}</div>
                   </div>
                   <div className="bg-white p-3 border border-gray-200 rounded">
                     <span className="font-bold text-emerald-700 text-[10px] uppercase block mb-1">Coaching Session Prompts</span>
-                    <p className="text-gray-700 leading-relaxed">{data.ways_forward?.reflections?.coaching_escalation || ''}</p>
+                    <div className="text-gray-700 leading-relaxed">{formatMarkdown(data.ways_forward?.reflections?.coaching_escalation)}</div>
                   </div>
                 </div>
               </div>
@@ -564,52 +610,52 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                   <tr>
                     <td className="border border-gray-300 p-2">Intentions are clearly stated, with appropriate learning competencies articulated.</td>
                     <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.intentions_clearly_stated?.state || '[Not Yet]'}</td>
-                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.intentions_clearly_stated?.justification || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{formatMarkdown(data.self_check_rubric?.intentions_clearly_stated?.justification)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2">Intentions are evident across all sections, there is coherence.</td>
                     <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.intentions_coherent?.state || '[Not Yet]'}</td>
-                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.intentions_coherent?.justification || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{formatMarkdown(data.self_check_rubric?.intentions_coherent?.justification)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2">Learning experience is clear - another teacher can implement this lesson without additional explanation.</td>
                     <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.learning_experience_clear?.state || '[Not Yet]'}</td>
-                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.learning_experience_clear?.justification || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{formatMarkdown(data.self_check_rubric?.learning_experience_clear?.justification)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2">Learning experience is well-designed, with intentionally embedded Learning Design Principles.</td>
                     <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.learning_experience_embedded_principles?.state || '[Not Yet]'}</td>
-                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.learning_experience_embedded_principles?.justification || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{formatMarkdown(data.self_check_rubric?.learning_experience_embedded_principles?.justification)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2">Learning experience maximizes available opportunities for integration.</td>
                     <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.learning_experience_integration?.state || '[Not Yet]'}</td>
-                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.learning_experience_integration?.justification || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{formatMarkdown(data.self_check_rubric?.learning_experience_integration?.justification)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2">Learning experience is inclusive, provides opportunities to support learners with disabilities, barriers, and unique contexts.</td>
                     <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.learning_experience_inclusive?.state || '[Not Yet]'}</td>
-                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.learning_experience_inclusive?.justification || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{formatMarkdown(data.self_check_rubric?.learning_experience_inclusive?.justification)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2">Assessment strategies are integrated throughout the session to see learners' progress or if they need support.</td>
                     <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.assessment_strategies_integrated?.state || '[Not Yet]'}</td>
-                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.assessment_strategies_integrated?.justification || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{formatMarkdown(data.self_check_rubric?.assessment_strategies_integrated?.justification)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2">Assessment strategies generate evidence if learning is successful.</td>
                     <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.assessment_strategies_successful?.state || '[Not Yet]'}</td>
-                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.assessment_strategies_successful?.justification || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{formatMarkdown(data.self_check_rubric?.assessment_strategies_successful?.justification)}</td>
                   </tr>
                   <tr>
                     <td className="border border-gray-300 p-2">The following interventions are actionable, providing ways to extend or adjust learning based on reflections.</td>
                     <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.interventions_actionable?.state || '[Not Yet]'}</td>
-                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.interventions_actionable?.justification || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{formatMarkdown(data.self_check_rubric?.interventions_actionable?.justification)}</td>
                   </tr>
                   <tr className="bg-slate-50">
                     <td className="border border-gray-300 p-2 font-bold">Notes for my instructional coaching session:</td>
                     <td className="border border-gray-300 p-2 text-center font-bold text-gray-400">-</td>
-                    <td className="border border-gray-300 p-2 text-gray-800 italic leading-snug">{data.self_check_rubric?.coaching_session_notes || ''}</td>
+                    <td className="border border-gray-300 p-2 text-gray-800 italic leading-snug">{formatMarkdown(data.self_check_rubric?.coaching_session_notes)}</td>
                   </tr>
                 </tbody>
               </table>
