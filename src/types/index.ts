@@ -43,10 +43,8 @@ export interface DepEdLessonPlan {
     };
   };
   session_matrix: {
-    [sessionKey: string]: { // session_1, session_2, etc.
-      learning_objectives: string;
-      learner_context: string;
-    };
+    learner_context_summary: string;
+    [sessionKey: string]: any; // session_1, session_2, etc. containing { learning_objectives: string }
   };
   learning_experience_journey: {
     [sessionKey: string]: {
@@ -65,6 +63,7 @@ export interface DepEdLessonPlan {
         mathematics: string;
         science: string;
       };
+      extended_learning_opportunities: string;
     };
   };
   continuous_evaluation: {
@@ -74,7 +73,6 @@ export interface DepEdLessonPlan {
     };
   };
   ways_forward: {
-    extended_learning_opportunities: string;
     reflections: {
       self_evaluation: string;
       emerging_interests: string;

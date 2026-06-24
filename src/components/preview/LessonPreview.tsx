@@ -270,7 +270,7 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
               3. Session Matrix (Objectives & Learner Context)
             </h3>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse border border-gray-300">
+              <table className="w-full border-collapse border border-gray-300 mb-4">
                 <thead>
                   <tr className="bg-slate-50 uppercase text-[10px] font-bold">
                     <th className="border border-gray-300 p-2 w-[18%]">Component Row</th>
@@ -290,16 +290,13 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                       </td>
                     ))}
                   </tr>
-                  <tr>
-                    <td className="border border-gray-300 p-2 font-bold bg-slate-50 text-center">Learner Context</td>
-                    {activeSessions.map((session) => (
-                      <td key={session} className="border border-gray-300 p-2 align-top text-gray-800 leading-relaxed">
-                        {sessionMatrix[session]?.learner_context || ''}
-                      </td>
-                    ))}
-                  </tr>
                 </tbody>
               </table>
+            </div>
+
+            <div className="p-4 border border-emerald-100 bg-emerald-50/10 rounded-lg">
+              <h4 className="font-bold text-emerald-800 text-xs uppercase mb-1">Learner Context Summary</h4>
+              <p className="text-gray-700 leading-relaxed text-[11px]">{sessionMatrix.learner_context_summary || ''}</p>
             </div>
           </div>
         )}
@@ -322,65 +319,68 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                       Session {idx + 1} Journey
                     </h4>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-4">
-                        <div>
-                          <span className="font-bold text-gray-700 uppercase block mb-1">A. Pre-Lesson (Introductory Set)</span>
-                          <p className="text-gray-800 leading-relaxed bg-white p-2 border border-gray-100 rounded">{journey.pre_lesson || ''}</p>
-                        </div>
-                        <div>
-                          <span className="font-bold text-gray-700 uppercase block mb-1">C. Learning Resources</span>
-                          <div className="bg-white p-3 border border-gray-100 rounded space-y-2">
-                            <ul className="list-disc pl-4 space-y-1 text-gray-800 font-medium">
-                              {journey.learning_resources?.assets?.map((asset, i) => (
-                                <li key={i}>{asset}</li>
-                              )) || <li>N/A</li>}
-                            </ul>
-                            <p className="text-[10px] text-red-800 bg-red-50 p-1.5 rounded italic">
-                              <strong>Contingency Option:</strong> {journey.learning_resources?.contingency_clause || ''}
-                            </p>
-                          </div>
+                    <div className="space-y-4">
+                      {/* A. Pre-Lesson */}
+                      <div className="border-l-2 border-[#1E7E34] pl-3">
+                        <span className="font-bold text-gray-700 uppercase block mb-1 text-[10px]">A. Pre-Lesson (Introductory Set)</span>
+                        <p className="text-gray-800 leading-relaxed bg-white p-2 border border-gray-100 rounded">{journey.pre_lesson || ''}</p>
+                      </div>
+
+                      {/* B. Flow */}
+                      <div className="border-l-2 border-[#1E7E34] pl-3">
+                        <span className="font-bold text-gray-700 uppercase block mb-1 text-[10px]">B. Flow (Core Activities & Principles)</span>
+                        <div className="bg-white p-2 border border-gray-100 rounded space-y-2">
+                          <p className="text-gray-800 leading-relaxed">
+                            <strong>Activities:</strong> {journey.flow?.activities || ''}
+                          </p>
+                          <p className="text-[10px] text-slate-600 bg-slate-50 p-2 rounded italic border border-slate-100">
+                            <strong>Design Principles Embedded:</strong> {journey.flow?.design_principles_notes || ''}
+                          </p>
                         </div>
                       </div>
 
-                      <div className="space-y-4">
-                        <div>
-                          <span className="font-bold text-gray-700 uppercase block mb-1">B. Flow (Core Activities & Principles)</span>
-                          <div className="space-y-2">
-                            <p className="text-gray-800 leading-relaxed bg-white p-2 border border-gray-100 rounded">
-                              <strong>Activities:</strong> {journey.flow?.activities || ''}
-                            </p>
-                            <p className="text-[10px] text-slate-600 bg-slate-50 p-2 rounded italic border border-slate-100">
-                              <strong>Design Principles Embedded:</strong> {journey.flow?.design_principles_notes || ''}
-                            </p>
-                          </div>
+                      {/* C. Learning Resources */}
+                      <div className="border-l-2 border-[#1E7E34] pl-3">
+                        <span className="font-bold text-gray-700 uppercase block mb-1 text-[10px]">C. Learning Resources</span>
+                        <div className="bg-white p-3 border border-gray-100 rounded space-y-2">
+                          <ul className="list-disc pl-4 space-y-1 text-gray-800 font-medium">
+                            {journey.learning_resources?.assets?.map((asset, i) => (
+                              <li key={i}>{asset}</li>
+                            )) || <li>N/A</li>}
+                          </ul>
+                          <p className="text-[10px] text-red-800 bg-red-50 p-1.5 rounded italic">
+                            <strong>Contingency Option:</strong> {journey.learning_resources?.contingency_clause || ''}
+                          </p>
                         </div>
+                      </div>
 
-                        <div>
-                          <span className="font-bold text-gray-700 uppercase block mb-1">D. Integration Grid</span>
-                          <div className="bg-white border border-gray-100 rounded overflow-hidden">
-                            <table className="w-full border-collapse">
-                              <tbody>
-                                <tr className="border-b border-gray-100">
-                                  <td className="p-2 font-bold bg-slate-50 text-[10px] w-1/3">Entrepreneurship</td>
-                                  <td className="p-2 text-gray-800">{journey.integration_grid?.entrepreneurship || 'N/A'}</td>
-                                </tr>
-                                <tr className="border-b border-gray-100">
-                                  <td className="p-2 font-bold bg-slate-50 text-[10px]">Work Immersion</td>
-                                  <td className="p-2 text-gray-800">{journey.integration_grid?.work_immersion || 'N/A'}</td>
-                                </tr>
-                                <tr className="border-b border-gray-100">
-                                  <td className="p-2 font-bold bg-slate-50 text-[10px]">Mathematics</td>
-                                  <td className="p-2 text-gray-800">{journey.integration_grid?.mathematics || 'N/A'}</td>
-                                </tr>
-                                <tr>
-                                  <td className="p-2 font-bold bg-slate-50 text-[10px]">Science</td>
-                                  <td className="p-2 text-gray-800">{journey.integration_grid?.science || 'N/A'}</td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
+                      {/* D. Integration Grid */}
+                      <div className="border-l-2 border-[#1E7E34] pl-3">
+                        <span className="font-bold text-gray-700 uppercase block mb-1 text-[10px]">D. Integration Grid</span>
+                        <div className="bg-white border border-gray-100 rounded overflow-hidden">
+                          <table className="w-full border-collapse">
+                            <tbody>
+                              <tr className="border-b border-gray-100">
+                                <td className="p-2 font-bold bg-slate-50 text-[10px] w-1/4">Entrepreneurship</td>
+                                <td className="p-2 text-gray-800 w-1/4">{journey.integration_grid?.entrepreneurship || 'N/A'}</td>
+                                <td className="p-2 font-bold bg-slate-50 text-[10px] w-1/4 border-l border-gray-100">Work Immersion</td>
+                                <td className="p-2 text-gray-800 border-l border-gray-100 w-1/4">{journey.integration_grid?.work_immersion || 'N/A'}</td>
+                              </tr>
+                              <tr>
+                                <td className="p-2 font-bold bg-slate-50 text-[10px] border-t border-gray-100">Mathematics</td>
+                                <td className="p-2 text-gray-800 border-t border-gray-100">{journey.integration_grid?.mathematics || 'N/A'}</td>
+                                <td className="p-2 font-bold bg-slate-50 text-[10px] border-t border-l border-gray-100">Science</td>
+                                <td className="p-2 text-gray-800 border-t border-l border-gray-100">{journey.integration_grid?.science || 'N/A'}</td>
+                              </tr>
+                            </tbody>
+                          </table>
                         </div>
+                      </div>
+
+                      {/* E. Extended Learning Opportunities */}
+                      <div className="border-l-2 border-[#1E7E34] pl-3">
+                        <span className="font-bold text-gray-700 uppercase block mb-1 text-[10px]">E. Extended Learning Opportunities</span>
+                        <p className="text-gray-800 leading-relaxed bg-white p-2 border border-gray-100 rounded">{journey.extended_learning_opportunities || ''}</p>
                       </div>
                     </div>
                   </div>
@@ -433,27 +433,23 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
               <h3 className="text-xs font-bold uppercase border-b border-emerald-100 pb-1 text-emerald-800">
                 6. Ways Forward (Post-Lesson Reflection)
               </h3>
-              <div className="bg-slate-50 p-4 rounded-lg space-y-4">
-                <div>
-                  <span className="font-bold text-gray-700 uppercase block mb-1">Extended Learning Opportunities</span>
-                  <p className="text-gray-800 leading-relaxed bg-white p-2 border border-gray-200 rounded">{data.ways_forward?.extended_learning_opportunities || ''}</p>
-                </div>
-                
-                <div>
-                  <span className="font-bold text-gray-700 uppercase block mb-1">Reflections & Self-Evaluation</span>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
-                    <div className="bg-white p-3 border border-gray-200 rounded">
-                      <span className="font-bold text-emerald-700 text-[10px] uppercase block mb-1">Self-Evaluation Notes</span>
-                      <p className="text-gray-700 leading-relaxed">{data.ways_forward?.reflections?.self_evaluation || ''}</p>
-                    </div>
-                    <div className="bg-white p-3 border border-gray-200 rounded">
-                      <span className="font-bold text-emerald-700 text-[10px] uppercase block mb-1">Emerging Learner Interests</span>
-                      <p className="text-gray-700 leading-relaxed">{data.ways_forward?.reflections?.emerging_interests || ''}</p>
-                    </div>
-                    <div className="bg-white p-3 border border-gray-200 rounded">
-                      <span className="font-bold text-emerald-700 text-[10px] uppercase block mb-1">Coaching Session Prompts</span>
-                      <p className="text-gray-700 leading-relaxed">{data.ways_forward?.reflections?.coaching_escalation || ''}</p>
-                    </div>
+              <p className="italic text-gray-600 text-[11px] mb-2 font-medium">
+                "Meaningful learning can also happen beyond the classroom - for both the learners and the teacher."
+              </p>
+              <div className="bg-slate-50 p-4 rounded-lg">
+                <span className="font-bold text-gray-700 uppercase block mb-1">Reflections & Self-Evaluation</span>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+                  <div className="bg-white p-3 border border-gray-200 rounded">
+                    <span className="font-bold text-emerald-700 text-[10px] uppercase block mb-1">Self-Evaluation Notes</span>
+                    <p className="text-gray-700 leading-relaxed">{data.ways_forward?.reflections?.self_evaluation || ''}</p>
+                  </div>
+                  <div className="bg-white p-3 border border-gray-200 rounded">
+                    <span className="font-bold text-emerald-700 text-[10px] uppercase block mb-1">Emerging Learner Interests</span>
+                    <p className="text-gray-700 leading-relaxed">{data.ways_forward?.reflections?.emerging_interests || ''}</p>
+                  </div>
+                  <div className="bg-white p-3 border border-gray-200 rounded">
+                    <span className="font-bold text-emerald-700 text-[10px] uppercase block mb-1">Coaching Session Prompts</span>
+                    <p className="text-gray-700 leading-relaxed">{data.ways_forward?.reflections?.coaching_escalation || ''}</p>
                   </div>
                 </div>
               </div>

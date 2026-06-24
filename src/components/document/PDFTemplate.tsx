@@ -113,7 +113,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
           <h2 className="font-bold text-[10pt] uppercase tracking-wide mb-2 bg-gray-100 p-1 border-l-4 border-black">
             3. Session Matrix (Objectives & Learner Context)
           </h2>
-          <table className="w-full border-collapse border border-black text-[9pt]">
+          <table className="w-full border-collapse border border-black text-[9pt] mb-3">
             <thead>
               <tr className="bg-gray-50 text-center uppercase font-bold">
                 <th className="border border-black p-2 w-[18%]">Component Row</th>
@@ -133,16 +133,13 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                   </td>
                 ))}
               </tr>
-              <tr>
-                <td className="border border-black p-2 font-bold bg-gray-50 text-center">Learner Context</td>
-                {activeSessions.map((session) => (
-                  <td key={session} className="border border-black p-2 align-top text-gray-800">
-                    {sessionMatrix[session]?.learner_context || ''}
-                  </td>
-                ))}
-              </tr>
             </tbody>
           </table>
+
+          <div className="border border-black p-3 bg-slate-50/30 text-[9.5pt] rounded-sm">
+            <h3 className="font-bold text-[9pt] underline mb-1 uppercase">Learner Context Summary</h3>
+            <p className="text-[9pt] leading-normal text-gray-800">{sessionMatrix.learner_context_summary || ''}</p>
+          </div>
         </section>
 
         {/* 4. The Learning Experience Journey */}
@@ -157,65 +154,65 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
               if (!journey) return null;
 
               return (
-                <div key={session} className="border border-black p-4 space-y-4 break-inside-avoid">
+                <div key={session} className="border border-black p-4 space-y-4 break-inside-avoid bg-white">
                   <h3 className="font-bold uppercase text-[9.5pt] border-b border-black pb-1 bg-gray-50 p-1">
                     Session {idx + 1} Journey
                   </h3>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[9pt]">
-                    {/* Left Column: Pre-Lesson and Resources */}
-                    <div className="space-y-4">
-                      <div className="border-l-2 border-emerald-700 pl-2">
-                        <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">A. Pre-Lesson (Introductory & Anticipatory)</h4>
-                        <p className="text-gray-800 leading-relaxed">{journey.pre_lesson || ''}</p>
-                      </div>
-
-                      <div className="border-l-2 border-emerald-700 pl-2 bg-slate-50/50 p-2">
-                        <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">C. Learning Resources</h4>
-                        <ul className="list-disc pl-4 space-y-0.5 mb-2 text-gray-800">
-                          {journey.learning_resources?.assets?.map((asset, i) => (
-                            <li key={i}>{asset}</li>
-                          )) || <li>N/A</li>}
-                        </ul>
-                        <p className="text-[8.5pt] text-red-900 italic leading-snug">
-                          <strong>Contingency Clause:</strong> {journey.learning_resources?.contingency_clause || ''}
-                        </p>
-                      </div>
+                  <div className="space-y-4 text-[9pt]">
+                    {/* A. Pre-Lesson */}
+                    <div className="border-l-2 border-emerald-700 pl-2">
+                      <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">A. Pre-Lesson (Introductory & Anticipatory Set)</h4>
+                      <p className="text-gray-800 leading-relaxed">{journey.pre_lesson || ''}</p>
                     </div>
 
-                    {/* Right Column: Flow and Integration */}
-                    <div className="space-y-4">
-                      <div className="border-l-2 border-emerald-700 pl-2">
-                        <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">B. Flow (Core Activities & Principles)</h4>
-                        <p className="text-gray-800 leading-relaxed mb-2"><strong>Activities:</strong> {journey.flow?.activities || ''}</p>
-                        <p className="text-[8.5pt] text-gray-600 bg-gray-100 p-1.5 rounded-sm">
-                          <strong>Pedagogical Integrations:</strong> {journey.flow?.design_principles_notes || ''}
-                        </p>
-                      </div>
+                    {/* B. Flow */}
+                    <div className="border-l-2 border-emerald-700 pl-2">
+                      <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">B. Flow (Core Activities & Pedagogical Principles)</h4>
+                      <p className="text-gray-800 leading-relaxed mb-2"><strong>Activities:</strong> {journey.flow?.activities || ''}</p>
+                      <p className="text-[8.5pt] text-gray-600 bg-gray-100 p-1.5 rounded-sm leading-relaxed">
+                        <strong>Pedagogical Integrations:</strong> {journey.flow?.design_principles_notes || ''}
+                      </p>
+                    </div>
 
-                      <div className="border-l-2 border-emerald-700 pl-2">
-                        <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">D. Integration Grid</h4>
-                        <table className="w-full border-collapse border border-gray-300 text-[8.5pt]">
-                          <tbody>
-                            <tr>
-                              <td className="border border-gray-300 p-1 font-semibold bg-gray-50 w-1/3">Entrepreneurship</td>
-                              <td className="border border-gray-300 p-1 text-gray-800">{journey.integration_grid?.entrepreneurship || 'N/A'}</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-gray-300 p-1 font-semibold bg-gray-50">Work Immersion</td>
-                              <td className="border border-gray-300 p-1 text-gray-800">{journey.integration_grid?.work_immersion || 'N/A'}</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-gray-300 p-1 font-semibold bg-gray-50">Mathematics</td>
-                              <td className="border border-gray-300 p-1 text-gray-800">{journey.integration_grid?.mathematics || 'N/A'}</td>
-                            </tr>
-                            <tr>
-                              <td className="border border-gray-300 p-1 font-semibold bg-gray-50">Science</td>
-                              <td className="border border-gray-300 p-1 text-gray-800">{journey.integration_grid?.science || 'N/A'}</td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
+                    {/* C. Learning Resources */}
+                    <div className="border-l-2 border-emerald-700 pl-2 bg-slate-50/50 p-2">
+                      <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">C. Learning Resources</h4>
+                      <ul className="list-disc pl-4 space-y-0.5 mb-2 text-gray-800">
+                        {journey.learning_resources?.assets?.map((asset, i) => (
+                          <li key={i}>{asset}</li>
+                        )) || <li>N/A</li>}
+                      </ul>
+                      <p className="text-[8.5pt] text-red-900 italic leading-snug">
+                        <strong>Contingency Clause:</strong> {journey.learning_resources?.contingency_clause || ''}
+                      </p>
+                    </div>
+
+                    {/* D. Integration Grid */}
+                    <div className="border-l-2 border-emerald-700 pl-2">
+                      <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">D. Integration Grid</h4>
+                      <table className="w-full border-collapse border border-gray-300 text-[8.5pt]">
+                        <tbody>
+                          <tr>
+                            <td className="border border-gray-300 p-1.5 font-semibold bg-gray-50 w-1/4">Entrepreneurship</td>
+                            <td className="border border-gray-300 p-1.5 text-gray-800 w-1/4">{journey.integration_grid?.entrepreneurship || 'N/A'}</td>
+                            <td className="border border-gray-300 p-1.5 font-semibold bg-gray-50 w-1/4">Work Immersion</td>
+                            <td className="border border-gray-300 p-1.5 text-gray-800 w-1/4">{journey.integration_grid?.work_immersion || 'N/A'}</td>
+                          </tr>
+                          <tr>
+                            <td className="border border-gray-300 p-1.5 font-semibold bg-gray-50">Mathematics</td>
+                            <td className="border border-gray-300 p-1.5 text-gray-800">{journey.integration_grid?.mathematics || 'N/A'}</td>
+                            <td className="border border-gray-300 p-1.5 font-semibold bg-gray-50">Science</td>
+                            <td className="border border-gray-300 p-1.5 text-gray-800">{journey.integration_grid?.science || 'N/A'}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* E. Extended Learning Opportunities */}
+                    <div className="border-l-2 border-emerald-700 pl-2 bg-emerald-50/20 p-2">
+                      <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">E. Extended Learning Opportunities</h4>
+                      <p className="text-gray-800 leading-relaxed">{journey.extended_learning_opportunities || ''}</p>
                     </div>
                   </div>
                 </div>
@@ -267,26 +264,22 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
             6. Ways Forward (Post-Lesson Reflection)
           </h2>
           <div className="space-y-3 text-[9pt]">
-            <div>
-              <strong className="underline uppercase text-gray-700">Extended Learning Opportunities:</strong>
-              <p className="mt-1 text-gray-800 leading-relaxed">{data.ways_forward?.extended_learning_opportunities || ''}</p>
-            </div>
-            
-            <div className="pt-2 border-t border-gray-200">
-              <strong className="underline uppercase text-gray-700">Reflections & Self-Evaluation:</strong>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
-                <div className="bg-white p-2 border border-gray-200">
-                  <span className="font-semibold text-emerald-800 text-[8.5pt] uppercase block mb-1">Self-Evaluation Notes</span>
-                  <p className="text-[8.5pt] text-gray-800">{data.ways_forward?.reflections?.self_evaluation || ''}</p>
-                </div>
-                <div className="bg-white p-2 border border-gray-200">
-                  <span className="font-semibold text-emerald-800 text-[8.5pt] uppercase block mb-1">Emerging Learner Interests</span>
-                  <p className="text-[8.5pt] text-gray-800">{data.ways_forward?.reflections?.emerging_interests || ''}</p>
-                </div>
-                <div className="bg-white p-2 border border-gray-200">
-                  <span className="font-semibold text-emerald-800 text-[8.5pt] uppercase block mb-1">Escalation to Instructional Coach</span>
-                  <p className="text-[8.5pt] text-gray-800">{data.ways_forward?.reflections?.coaching_escalation || ''}</p>
-                </div>
+            <p className="italic text-gray-700 mb-2 font-medium">
+              "Meaningful learning can also happen beyond the classroom - for both the learners and the teacher."
+            </p>
+            <strong className="underline uppercase text-gray-700">Reflections & Self-Evaluation:</strong>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+              <div className="bg-white p-2 border border-gray-200">
+                <span className="font-semibold text-emerald-800 text-[8.5pt] uppercase block mb-1">Self-Evaluation Notes</span>
+                <p className="text-[8.5pt] text-gray-800">{data.ways_forward?.reflections?.self_evaluation || ''}</p>
+              </div>
+              <div className="bg-white p-2 border border-gray-200">
+                <span className="font-semibold text-emerald-800 text-[8.5pt] uppercase block mb-1">Emerging Learner Interests</span>
+                <p className="text-[8.5pt] text-gray-800">{data.ways_forward?.reflections?.emerging_interests || ''}</p>
+              </div>
+              <div className="bg-white p-2 border border-gray-200">
+                <span className="font-semibold text-emerald-800 text-[8.5pt] uppercase block mb-1">Escalation to Instructional Coach</span>
+                <p className="text-[8.5pt] text-gray-800">{data.ways_forward?.reflections?.coaching_escalation || ''}</p>
               </div>
             </div>
           </div>

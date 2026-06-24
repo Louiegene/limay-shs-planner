@@ -584,11 +584,11 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             }
           },
           "session_matrix": {
+            "learner_context_summary": "Direct observations of current learner cohorts: recent performance trends, behavioral responses to learning, explicit strengths, cultural or vocational interests, and potential socio-economic or cognitive barriers to learning. Based on user context: ${learnerContext}.",
             ${Array.from({ length: noOfSessions }, (_, idx) => {
               const s = `session_${idx + 1}`;
               return `"${s}": {
-                "learning_objectives": "Specify the smaller, discrete blocks of knowledge, practical skills, or actionable tasks derived from the competency that learners will work on and exhibit by the end of Session ${idx + 1}.",
-                "learner_context": "Direct observations of current learner cohorts for Session ${idx + 1}: recent performance trends, behavior, strengths, cultural/vocational interests, and potential barriers to learning."
+                "learning_objectives": "Specify the smaller, discrete blocks of knowledge, practical skills, or actionable tasks derived from the competency that learners will work on and exhibit by the end of Session ${idx + 1}."
               }`;
             }).join(',\n')}
           },
@@ -596,7 +596,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             ${Array.from({ length: noOfSessions }, (_, idx) => {
               const s = `session_${idx + 1}`;
               return `"${s}": {
-                "pre_lesson": "Detail the introductory routine or anticipatory set for Session ${idx + 1}. Describe exactly how you will capture attention, activate prior knowledge, check prerequisite compliance, and get learners ready.",
+                "pre_lesson": "Detail a short, concise introductory routine or anticipatory set for Session ${idx + 1}. Crucial: This description MUST start with the words 'The teacher will...' and must be brief (1-2 sentences maximum).",
                 "flow": {
                   "activities": "Detailed, step-by-step description of the main learning activities for Session ${idx + 1}, illustrating the sequential instructional pathway to achieve the session's specific objectives.",
                   "design_principles_notes": "Specify how the 7 mandatory principles are integrated: 1) explicit objectives, 2) guided practice and scaffolds before independent work, 3) well-being and mastery checks, 4) past competency connections, 5) structured collaboration, 6) metacognitive reflection checkpoints, and 7) layout inclusion for diverse learner profiles."
@@ -610,7 +610,8 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   "work_immersion": "Contextualization to industrial settings, on-the-job protocols, or 'N/A' if not applicable.",
                   "mathematics": "Applied quantitative tracking, logic gates, formula calculations, or 'N/A' if not applicable.",
                   "science": "Technical theory, hardware physics, diagnostic methodology, or 'N/A' if not applicable."
-                }
+                },
+                "extended_learning_opportunities": "Concrete suggestions for learning experiences outside the classroom or after class hours (remediation toolkits, supplementary documentation, advanced sandboxes) to support struggling learners or enrich high-achievers for Session ${idx + 1}."
               }`;
             }).join(',\n')}
           },
@@ -624,7 +625,6 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             }).join(',\n')}
           },
           "ways_forward": {
-            "extended_learning_opportunities": "Concrete suggestions for learning experiences outside the classroom or after class hours (remediation toolkits, supplementary documentation, advanced sandboxes) to support struggling learners or enrich high-achievers.",
             "reflections": {
               "self_evaluation": "Self-evaluation notes detailing what needs structural adjustment for subsequent delivery.",
               "emerging_interests": "Emerging learner interests observed during execution that warrant exploration.",
