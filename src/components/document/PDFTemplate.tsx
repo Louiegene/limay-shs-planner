@@ -45,7 +45,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
     <div className="pdf-document" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       
       {/* ==================== PAGE 1 ==================== */}
-      <div className="pdf-page shadow-md border border-gray-300 mb-8 print:shadow-none print:border-none print:m-0 print:p-0" style={pageStyle}>
+      <div className="pdf-page shadow-md border border-gray-300 mb-8 print:shadow-none print:border-none" style={pageStyle}>
         <div style={{ textAlign: 'center', fontWeight: 'bold', fontSize: '12pt', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
           {data.header?.subject_header || 'LESSON PLAN'}
         </div>
@@ -142,7 +142,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 <span style={{ fontSize: '8pt', color: '#444', fontWeight: 'normal', lineHeight: 1.2 }}>Write the smaller knowledge, skills, or tasks from the competency that the learners will work on and be able to show by the end of the sessions.</span>
               </td>
               {sessionsToRender.map((session) => (
-                <td key={session} style={{ height: '60px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+                <td key={session} style={{ height: '45px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                   {formatMarkdown(sessionMatrix[session]?.learning_objectives)}
                 </td>
               ))}
@@ -153,7 +153,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 Learner Context:<br/>
                 <span style={{ fontSize: '8pt', color: '#444', fontWeight: 'normal', lineHeight: 1.2 }}>Write your observations of your learners, and how they have been performing or responding to learning experiences recently. Include strengths, interests, and possible barriers to learning.</span>
               </td>
-              <td colSpan={4} style={{ height: '50px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+              <td colSpan={4} style={{ height: '40px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                 {formatMarkdown(sessionMatrix.learner_context_summary)}
               </td>
             </tr>
@@ -162,7 +162,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
       </div>
 
       {/* ==================== PAGE 2 ==================== */}
-      <div className="pdf-page shadow-md border border-gray-300 mb-8 print:shadow-none print:border-none print:m-0 print:p-0" style={pageStyle}>
+      <div className="pdf-page shadow-md border border-gray-300 mb-8 print:shadow-none print:border-none" style={pageStyle}>
         <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '0' }}>
           <tbody>
             <tr>
@@ -187,7 +187,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
               {sessionsToRender.map((session) => {
                 const journey = data.learning_experience_journey?.[session];
                 return (
-                  <td key={session} style={{ height: '50px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+                  <td key={session} style={{ height: '40px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                     {formatMarkdown(journey?.pre_lesson)}
                   </td>
                 );
@@ -202,7 +202,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
               {sessionsToRender.map((session) => {
                 const journey = data.learning_experience_journey?.[session];
                 return (
-                  <td key={session} style={{ height: '180px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+                  <td key={session} style={{ height: '140px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                     {journey ? (
                       <>
                         <div style={{ marginBottom: '6px' }}>
@@ -228,7 +228,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
               {sessionsToRender.map((session) => {
                 const journey = data.learning_experience_journey?.[session];
                 return (
-                  <td key={session} style={{ height: '50px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+                  <td key={session} style={{ height: '40px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                     {journey ? (
                       <>
                         <ul style={{ margin: 0, paddingLeft: '12px', fontSize: '8.5pt' }}>
@@ -311,7 +311,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
       </div>
 
       {/* ==================== PAGE 3 ==================== */}
-      <div className="pdf-page shadow-md border border-gray-300 mb-0 print:shadow-none print:border-none print:m-0 print:p-0" style={{ ...pageStyle, pageBreakAfter: 'avoid' }}>
+      <div className="pdf-page shadow-md border border-gray-300 mb-0 print:shadow-none print:border-none" style={{ ...pageStyle, pageBreakAfter: 'avoid' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '0' }}>
           <tbody>
             <tr style={{ backgroundColor: '#dbdbdb', fontWeight: 'bold', textAlign: 'center' }}>
@@ -329,7 +329,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
               {sessionsToRender.map((session) => {
                 const evaluation = data.continuous_evaluation?.[session];
                 return (
-                  <td key={session} style={{ height: '130px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+                  <td key={session} style={{ height: '100px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                     {evaluation ? (
                       <>
                         <div style={{ marginBottom: '4px' }}>
@@ -361,7 +361,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
               {sessionsToRender.map((session) => {
                 const journey = data.learning_experience_journey?.[session];
                 return (
-                  <td key={session} style={{ height: '130px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+                  <td key={session} style={{ height: '100px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                     {formatMarkdown(journey?.extended_learning_opportunities)}
                   </td>
                 );
@@ -386,7 +386,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 }
 
                 return (
-                  <td key={session} style={{ height: '140px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top', fontSize: '8pt' }}>
+                  <td key={session} style={{ height: '100px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top', fontSize: '8pt' }}>
                     <p style={{ margin: 0, lineHeight: 1.3 }}>{formatMarkdown(reflectionVal)}</p>
                   </td>
                 );
