@@ -95,13 +95,16 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
   // UI state variables
   const [loading, setLoading] = useState(false);
+  const [progressPercentage, setProgressPercentage] = useState(0);
   const [loadingText, setLoadingText] = useState('Initiating lesson planner generator...');
   const [extracting, setExtracting] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
 
-  // Rotate loading texts while generation is in progress
+  // Rotate loading texts while generation is in progress and update progress percentage
   useEffect(() => {
-    let interval: any;
+    let textInterval: any;
+    let progressInterval: any;
+
     if (loading) {
       const loadingTexts = [
         'Reading curriculum guide and weekly requirements...',
@@ -116,12 +119,28 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       ];
       let index = 0;
       setLoadingText(loadingTexts[0]);
-      interval = setInterval(() => {
+      textInterval = setInterval(() => {
         index = (index + 1) % loadingTexts.length;
         setLoadingText(loadingTexts[index]);
-      }, 4000);
+      }, 3000);
+
+      // Increment progress bar to mimic stages of generation
+      setProgressPercentage(0);
+      progressInterval = setInterval(() => {
+        setProgressPercentage((prev) => {
+          if (prev >= 95) return 95; // Hold at 95 until model responds
+          const increment = prev < 40 ? 4 : prev < 75 ? 2 : 1;
+          return prev + increment;
+        });
+      }, 400);
+    } else {
+      setProgressPercentage(0);
     }
-    return () => clearInterval(interval);
+
+    return () => {
+      if (textInterval) clearInterval(textInterval);
+      if (progressInterval) clearInterval(progressInterval);
+    };
   }, [loading]);
 
   const [isDetecting, setIsDetecting] = useState(false);
@@ -668,13 +687,16 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       const cleanJson = responseText.replace(/```json|```/g, '').trim();
       const lessonPlan = JSON.parse(cleanJson);
 
-      // Trigger callback to display it
-      onGenerate(lessonPlan);
-      setStatusMsg({ type: 'success', text: 'Lesson plan generated successfully! Copy-paste ready.' });
+      setProgressPercentage(100);
+      
+      setTimeout(() => {
+        onGenerate(lessonPlan);
+        setStatusMsg({ type: 'success', text: 'Lesson plan generated successfully! Copy-paste ready.' });
+        setLoading(false);
+      }, 800);
     } catch (error: any) {
       console.error('Generation failed:', error);
       setStatusMsg({ type: 'error', text: `Generation failed: ${error.message}. Try changing the Gemini model in Block A.` });
-    } finally {
       setLoading(false);
     }
   };
@@ -1434,8 +1456,17 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               </p>
             </div>
 
-            <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-              <div className="bg-emerald-600 h-full rounded-full animate-pulse" style={{ width: '85%' }}></div>
+            <div className="w-full space-y-2">
+              <div className="flex justify-between text-xs font-bold text-emerald-800">
+                <span>Progress</span>
+                <span>{progressPercentage}%</span>
+              </div>
+              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div 
+                  className="bg-emerald-600 h-full rounded-full transition-all duration-300 ease-out" 
+                  style={{ width: `${progressPercentage}%` }}
+                ></div>
+              </div>
             </div>
             
             <p className="text-[10px] text-gray-400 italic">
