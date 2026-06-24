@@ -33,12 +33,12 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
     boxSizing: 'border-box',
     width: '13in',
     height: '8.5in',
-    padding: '0.5in',
+    padding: '0.4in',
     position: 'relative',
     pageBreakAfter: 'always',
     fontFamily: 'Arial, sans-serif',
-    fontSize: '9.5pt',
-    lineHeight: 1.4
+    fontSize: '9pt',
+    lineHeight: 1.3
   };
 
   return (
@@ -142,7 +142,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 <span style={{ fontSize: '8pt', color: '#444', fontWeight: 'normal', lineHeight: 1.2 }}>Write the smaller knowledge, skills, or tasks from the competency that the learners will work on and be able to show by the end of the sessions.</span>
               </td>
               {sessionsToRender.map((session) => (
-                <td key={session} style={{ height: '70px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+                <td key={session} style={{ height: '60px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                   {formatMarkdown(sessionMatrix[session]?.learning_objectives)}
                 </td>
               ))}
@@ -153,7 +153,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 Learner Context:<br/>
                 <span style={{ fontSize: '8pt', color: '#444', fontWeight: 'normal', lineHeight: 1.2 }}>Write your observations of your learners, and how they have been performing or responding to learning experiences recently. Include strengths, interests, and possible barriers to learning.</span>
               </td>
-              <td colSpan={4} style={{ height: '60px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+              <td colSpan={4} style={{ height: '50px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                 {formatMarkdown(sessionMatrix.learner_context_summary)}
               </td>
             </tr>
@@ -187,7 +187,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
               {sessionsToRender.map((session) => {
                 const journey = data.learning_experience_journey?.[session];
                 return (
-                  <td key={session} style={{ height: '70px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+                  <td key={session} style={{ height: '50px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                     {formatMarkdown(journey?.pre_lesson)}
                   </td>
                 );
@@ -202,7 +202,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
               {sessionsToRender.map((session) => {
                 const journey = data.learning_experience_journey?.[session];
                 return (
-                  <td key={session} style={{ height: '240px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+                  <td key={session} style={{ height: '180px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                     {journey ? (
                       <>
                         <div style={{ marginBottom: '6px' }}>
@@ -228,7 +228,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
               {sessionsToRender.map((session) => {
                 const journey = data.learning_experience_journey?.[session];
                 return (
-                  <td key={session} style={{ height: '70px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+                  <td key={session} style={{ height: '50px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                     {journey ? (
                       <>
                         <ul style={{ margin: 0, paddingLeft: '12px', fontSize: '8.5pt' }}>
@@ -329,7 +329,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
               {sessionsToRender.map((session) => {
                 const evaluation = data.continuous_evaluation?.[session];
                 return (
-                  <td key={session} style={{ height: '170px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+                  <td key={session} style={{ height: '130px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                     {evaluation ? (
                       <>
                         <div style={{ marginBottom: '4px' }}>
@@ -361,7 +361,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
               {sessionsToRender.map((session) => {
                 const journey = data.learning_experience_journey?.[session];
                 return (
-                  <td key={session} style={{ height: '170px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
+                  <td key={session} style={{ height: '130px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                     {formatMarkdown(journey?.extended_learning_opportunities)}
                   </td>
                 );
@@ -375,25 +375,19 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
               </td>
               {sessionsToRender.map((session, idx) => {
                 let reflectionVal = '';
-                let label = '';
                 if (idx === 0) {
-                  label = 'Self-Evaluation Notes';
                   reflectionVal = data.ways_forward?.reflections?.self_evaluation || '';
                 } else if (idx === 1) {
-                  label = 'Emerging Learner Interests';
                   reflectionVal = data.ways_forward?.reflections?.emerging_interests || '';
                 } else if (idx === 2) {
-                  label = 'Coaching Session Prompts';
                   reflectionVal = data.ways_forward?.reflections?.coaching_escalation || '';
                 } else if (idx === 3) {
-                  label = 'Coaching Session Notes';
                   reflectionVal = data.self_check_rubric?.coaching_session_notes || '';
                 }
 
                 return (
-                  <td key={session} style={{ height: '180px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top', fontSize: '8pt' }}>
-                    <strong>{label}:</strong><br/>
-                    <p style={{ margin: '4px 0 0 0', lineHeight: 1.3 }}>{formatMarkdown(reflectionVal)}</p>
+                  <td key={session} style={{ height: '140px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top', fontSize: '8pt' }}>
+                    <p style={{ margin: 0, lineHeight: 1.3 }}>{formatMarkdown(reflectionVal)}</p>
                   </td>
                 );
               })}

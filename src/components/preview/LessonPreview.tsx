@@ -56,7 +56,7 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
           <style>
             @page {
               size: 13in 8.5in; /* 8.5 x 13 landscape */
-              margin: 0.5in;
+              margin: 0;
             }
             @media print {
               body {
@@ -79,10 +79,11 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                 border: none !important;
                 box-shadow: none !important;
                 margin: 0 !important;
-                padding: 0 !important;
-                width: 100% !important;
-                height: auto !important;
+                padding: 0.4in !important;
+                width: 13in !important;
+                height: 8.5in !important;
                 page-break-after: always !important;
+                box-sizing: border-box !important;
               }
             }
             body {
@@ -153,7 +154,7 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
               border-radius: 2px;
               width: 13in !important;
               height: 8.5in !important;
-              padding: 0.5in !important;
+              padding: 0.4in !important;
               box-sizing: border-box !important;
               margin-bottom: 32px !important;
             }
