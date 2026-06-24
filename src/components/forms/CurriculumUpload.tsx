@@ -267,13 +267,13 @@ export default function CurriculumUploader({
       contents.push({ text: promptText });
 
       const genAI = new GoogleGenerativeAI(apiKey);
-      const savedModel = modelProp || localStorage.getItem('gemini_model') || 'gemini-flash-latest';
+      const savedModel = modelProp || localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
       const modelsToTry = Array.from(new Set([
         savedModel,
-        'gemini-2.5-flash-lite',
-        'gemini-2.0-flash-lite',
+        'gemini-2.5-flash',
+        'gemini-1.5-flash',
         'gemini-2.0-flash',
-        'gemini-flash-latest',
+        'gemini-1.5-pro',
         'gemini-3-flash-preview'
       ]));
 
