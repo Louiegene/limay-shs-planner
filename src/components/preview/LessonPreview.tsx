@@ -199,7 +199,7 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
           </span>
           <div>
             <h2 className="text-sm font-bold text-white uppercase tracking-wider">DepEd ILAW Lesson Plan Preview</h2>
-            <p className="text-[10px] text-emerald-200">WYSIWYG Print Preview • Long 8.5" x 13" Landscape Mode</p>
+            <p className="text-[10px] text-emerald-200">Long 8.5" x 13" Landscape Mode</p>
           </div>
         </div>
         
