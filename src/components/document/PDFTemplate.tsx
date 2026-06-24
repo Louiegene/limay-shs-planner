@@ -32,8 +32,9 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
     color: 'black',
     boxSizing: 'border-box',
     width: '13in',
-    height: '8.5in',
-    padding: '0.4in',
+    minHeight: '8.5in',
+    height: 'auto',
+    padding: '0.3in 0.4in',
     position: 'relative',
     pageBreakAfter: 'always',
     fontFamily: 'Arial, sans-serif',
@@ -43,6 +44,22 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
 
   return (
     <div className="pdf-document" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <style>{`
+        .pdf-page table {
+          width: 100% !important;
+          border-collapse: collapse !important;
+          margin-bottom: 0 !important;
+          table-layout: fixed !important;
+        }
+        .pdf-page td {
+          padding: 4px 6px !important;
+          border: 0.5pt solid #222222 !important;
+          vertical-align: top !important;
+          word-wrap: break-word !important;
+          overflow-wrap: break-word !important;
+          line-height: 1.25 !important;
+        }
+      `}</style>
       
       {/* ==================== PAGE 1 ==================== */}
       <div className="pdf-page shadow-md border border-gray-300 mb-8 print:shadow-none print:border-none" style={pageStyle}>

@@ -79,9 +79,10 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                 border: none !important;
                 box-shadow: none !important;
                 margin: 0 !important;
-                padding: 0.4in !important;
+                padding: 0.3in 0.4in !important;
                 width: 13in !important;
-                height: 8.5in !important;
+                min-height: 8.5in !important;
+                height: auto !important;
                 page-break-after: always !important;
                 box-sizing: border-box !important;
               }
@@ -153,8 +154,9 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
               border: 1px solid #e2e8f0;
               border-radius: 2px;
               width: 13in !important;
-              height: 8.5in !important;
-              padding: 0.4in !important;
+              min-height: 8.5in !important;
+              height: auto !important;
+              padding: 0.3in 0.4in !important;
               box-sizing: border-box !important;
               margin-bottom: 32px !important;
             }
