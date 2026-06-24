@@ -107,9 +107,9 @@ export async function POST(req: NextRequest) {
         },
         "ways_forward": {
           "reflections": {
-            "self_evaluation": "Self-evaluation notes detailing what needs structural adjustment.",
-            "emerging_interests": "Emerging learner interests observed during execution.",
-            "coaching_escalation": "Explicit prompts or items to escalate to the Instructional Coach or Master Teacher."
+            "self_evaluation": "Must be an empty string (leave blank/empty for the teacher to write manually later).",
+            "emerging_interests": "Must be an empty string (leave blank/empty for the teacher to write manually later).",
+            "coaching_escalation": "Must be an empty string (leave blank/empty for the teacher to write manually later)."
           }
         },
         "self_check_rubric": {
@@ -122,7 +122,7 @@ export async function POST(req: NextRequest) {
           "assessment_strategies_integrated": { "state": "Yes", "justification": "Self-check statement" },
           "assessment_strategies_successful": { "state": "Yes", "justification": "Self-check statement" },
           "interventions_actionable": { "state": "Yes", "justification": "Self-check statement" },
-          "coaching_session_notes": "Notes for my instructional coaching session: Shared insights, target milestones, and specific areas requesting administrative support."
+          "coaching_session_notes": "Must be an empty string (leave blank/empty for the teacher to write manually later)."
         }
       }
       

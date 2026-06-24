@@ -636,9 +636,9 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
           },
           "ways_forward": {
             "reflections": {
-              "self_evaluation": "Self-evaluation notes detailing what needs structural adjustment for subsequent delivery.",
-              "emerging_interests": "Emerging learner interests observed during execution that warrant exploration.",
-              "coaching_escalation": "Explicit prompts or items to escalate to the school's Instructional Coach or Master Teacher during regular feedback sessions."
+              "self_evaluation": "Must be an empty string (leave blank/empty for the teacher to write manually later).",
+              "emerging_interests": "Must be an empty string (leave blank/empty for the teacher to write manually later).",
+              "coaching_escalation": "Must be an empty string (leave blank/empty for the teacher to write manually later)."
             }
           },
           "self_check_rubric": {
@@ -651,7 +651,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             "assessment_strategies_integrated": { "state": "Yes", "justification": "Self-check: Assessment strategies are integrated throughout the session to see learners' progress or if they need support." },
             "assessment_strategies_successful": { "state": "Yes", "justification": "Self-check: Assessment strategies generate evidence if learning is successful." },
             "interventions_actionable": { "state": "Yes", "justification": "Self-check: The following interventions are actionable, providing ways to extend or adjust learning based on reflections." },
-            "coaching_session_notes": "Notes for my instructional coaching session: Shared insights, target milestones, and specific areas requesting administrative support."
+            "coaching_session_notes": "Must be an empty string (leave blank/empty for the teacher to write manually later)."
           }
         }
 
