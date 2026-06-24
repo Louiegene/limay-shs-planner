@@ -54,13 +54,11 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
               </tr>
               <tr>
                 <td className="border border-black p-2 font-bold bg-gray-50">References</td>
-                <td className="border border-black p-2" colSpan={3}>
+                <td className="border border-black p-2 text-gray-800" colSpan={3}>
                   {data.header?.references && data.header.references.length > 0 ? (
-                    <ul className="list-disc pl-4 space-y-0.5">
-                      {data.header.references.map((ref, i) => (
-                        <li key={i}>{ref}</li>
-                      ))}
-                    </ul>
+                    Array.isArray(data.header.references)
+                      ? data.header.references.join('; ')
+                      : data.header.references
                   ) : (
                     'N/A'
                   )}

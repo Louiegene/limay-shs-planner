@@ -215,9 +215,9 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                     <td className="border border-gray-300 p-2 font-bold bg-slate-50">References</td>
                     <td className="border border-gray-300 p-2 text-gray-700">
                       {data.header?.references && data.header.references.length > 0 ? (
-                        <ul className="list-disc pl-4 space-y-0.5">
-                          {data.header.references.map((r, i) => <li key={i}>{r}</li>)}
-                        </ul>
+                        Array.isArray(data.header.references)
+                          ? data.header.references.join('; ')
+                          : data.header.references
                       ) : 'N/A'}
                     </td>
                   </tr>

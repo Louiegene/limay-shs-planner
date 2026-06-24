@@ -57,15 +57,15 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
   // Part 3: Learning Resources Matrix (Checkboxes)
   const [resources, setResources] = useState({
-    laptop: true,
-    projector: true,
-    slide: true,
+    laptop: false,
+    projector: false,
+    slide: false,
     visualAids: false,
     manipulatives: false,
-    worksheets: true,
+    worksheets: false,
     chalkboard: false,
     craftMaterials: false,
-    audio: true,
+    audio: false,
     realia: false,
     other: false,
     otherText: '',
@@ -78,7 +78,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
     teachersGuide: false,
     learnersMaterial: false,
     textbooks: false,
-    lrPortal: true,
+    lrPortal: false,
     educationalVideo: false,
     interactiveApps: false,
     other: false,
@@ -548,10 +548,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         Additional Prompt Details: ${additionalInstructions || 'None'}
 
         --- LEARNING RESOURCES AVAILABLE ---
-        ${resourceList.join(', ')}
+        ${resourceList.join('; ')}
 
         --- REFERENCES MATRIX ---
-        ${referenceList.join(', ')}
+        ${referenceList.join('; ')}
       `;
 
       if (fileContents.length > 0) {
