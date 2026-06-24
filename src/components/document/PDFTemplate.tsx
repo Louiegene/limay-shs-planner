@@ -13,346 +13,334 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
     .sort();
 
   return (
-    <div className="p-8 font-serif text-[9.5pt] leading-relaxed bg-white w-[210mm] min-h-[297mm] mx-auto text-black print:p-0 print:w-full print:min-h-0">
+    <div className="bg-white text-black p-4" style={{ fontFamily: 'Arial, sans-serif', fontSize: '9.5pt', lineHeight: 'normal' }}>
       {/* Subject Header */}
-      <div className="text-center mb-6">
-        <h1 className="text-lg font-bold uppercase tracking-wider border-b border-black pb-1 mb-1">
+      <div style={{ textAlign: 'center', marginBottom: '15px' }}>
+        <h1 style={{ fontSize: '13pt', fontWeight: 'bold', margin: '0 0 2px 0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
           {data.header?.subject_header || 'LESSON PLAN'}
         </h1>
-        <p className="text-[8pt] italic text-gray-500 uppercase tracking-widest">
+        <p style={{ fontSize: '7.5pt', margin: 0, textTransform: 'uppercase', color: '#666', letterSpacing: '1px' }}>
           Department of Education • Schools Division Office of Bataan • Limay SHS
         </p>
       </div>
 
-      <div className="space-y-6">
-        {/* 1. Metadata and Header Structure */}
-        <section className="break-inside-avoid">
-          <h2 className="font-bold text-[10pt] uppercase tracking-wide mb-2 bg-gray-100 p-1 border-l-4 border-black">
-            1. Metadata & Administrative Details
-          </h2>
-          <table className="w-full border-collapse border border-black text-[9pt]">
-            <tbody>
-              <tr>
-                <td className="border border-black p-2 font-bold bg-gray-50 w-1/4">Lesson Title</td>
-                <td className="border border-black p-2 w-1/4" colSpan={3}>
-                  {data.header?.lesson_title || ''}
-                </td>
-              </tr>
-              <tr>
-                <td className="border border-black p-2 font-bold bg-gray-50 w-1/4">Learning Area/s</td>
-                <td className="border border-black p-2 w-1/4">{data.header?.learning_area || ''}</td>
-                <td className="border border-black p-2 font-bold bg-gray-50 w-1/4">Name of Teacher/s</td>
-                <td className="border border-black p-2 w-1/4">{data.header?.teachers || ''}</td>
-              </tr>
-              <tr>
-                <td className="border border-black p-2 font-bold bg-gray-50">Grade Level & Section</td>
-                <td className="border border-black p-2">{data.header?.grade_level_section || ''}</td>
-                <td className="border border-black p-2 font-bold bg-gray-50">No. of Sessions</td>
-                <td className="border border-black p-2">
-                  {data.header?.no_of_sessions || activeSessions.length} Session(s)
-                </td>
-              </tr>
-              <tr>
-                <td className="border border-black p-2 font-bold bg-gray-50">References</td>
-                <td className="border border-black p-2 text-gray-800" colSpan={3}>
-                  {data.header?.references && data.header.references.length > 0 ? (
-                    Array.isArray(data.header.references)
-                      ? data.header.references.join('; ')
-                      : data.header.references
-                  ) : (
-                    'N/A'
-                  )}
-                </td>
-              </tr>
-              <tr>
-                <td className="border border-black p-2 font-bold bg-gray-50">Declaration of AI Use</td>
-                <td className="border border-black p-2 text-[8pt] italic text-gray-700 leading-normal" colSpan={3}>
-                  {data.header?.declaration_of_ai_use || ''}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
+      {/* Table 1: Administrative Details, Intentions & Standards */}
+      <table border={1} cellSpacing={0} cellPadding={6} style={{ width: '100%', borderCollapse: 'collapse', borderColor: '#000', marginBottom: '15px' }}>
+        <tbody>
+          <tr>
+            <td style={{ width: '25%', fontWeight: 'bold', border: '1px solid black' }}>Lesson Title</td>
+            <td colSpan={activeSessions.length} style={{ border: '1px solid black' }}>
+              {data.header?.lesson_title || ''}
+            </td>
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', border: '1px solid black' }}>Learning Area/s</td>
+            <td colSpan={activeSessions.length} style={{ border: '1px solid black' }}>
+              {data.header?.learning_area || ''}
+            </td>
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', border: '1px solid black' }}>Name of Teacher/s</td>
+            <td colSpan={activeSessions.length} style={{ border: '1px solid black' }}>
+              {data.header?.teachers || ''}
+            </td>
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', border: '1px solid black' }}>Grade Level and Section</td>
+            <td colSpan={activeSessions.length} style={{ border: '1px solid black' }}>
+              {data.header?.grade_level_section || ''}
+            </td>
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', border: '1px solid black' }}>No. of Sessions</td>
+            <td colSpan={activeSessions.length} style={{ border: '1px solid black' }}>
+              {data.header?.no_of_sessions || activeSessions.length} Session(s)
+            </td>
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', border: '1px solid black' }}>References</td>
+            <td colSpan={activeSessions.length} style={{ border: '1px solid black' }}>
+              {data.header?.references && data.header.references.length > 0 ? (
+                Array.isArray(data.header.references)
+                  ? data.header.references.join('; ')
+                  : data.header.references
+              ) : 'N/A'}
+            </td>
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', border: '1px solid black' }}>Declaration of AI use</td>
+            <td colSpan={activeSessions.length} style={{ fontSize: '8.5pt', color: '#333', border: '1px solid black' }}>
+              {data.header?.declaration_of_ai_use || ''}
+            </td>
+          </tr>
+          <tr style={{ backgroundColor: '#dbdbdb', fontWeight: 'bold' }}>
+            <td style={{ border: '1px solid black' }}>Intentions.</td>
+            <td colSpan={activeSessions.length} style={{ fontWeight: 'normal', fontSize: '8.5pt', border: '1px solid black' }}>
+              <div style={{ marginBottom: '4px' }}><strong>Intentions Block:</strong> {data.intentions?.intentions_block || ''}</div>
+              <div style={{ fontStyle: 'italic' }}><strong>Learner-Centric Context Reminder:</strong> {data.intentions?.learner_centric_context_reminder || ''}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', fontStyle: 'italic', border: '1px solid black' }}>Learning Competency and Curriculum Standards</td>
+            <td colSpan={activeSessions.length} style={{ border: '1px solid black' }}>
+              <strong>Learning Competency:</strong> {data.intentions?.curriculum_standards?.learning_competency || ''}<br/><br/>
+              <strong>Content Standard:</strong> {data.intentions?.curriculum_standards?.content_standard || ''}<br/><br/>
+              <strong>Performance Standard:</strong> {data.intentions?.curriculum_standards?.performance_standard || ''}
+            </td>
+          </tr>
+          <tr style={{ backgroundColor: '#dbdbdb', fontWeight: 'bold', textAlign: 'center' }}>
+            <td style={{ border: '1px solid black' }}></td>
+            {activeSessions.map((session, idx) => (
+              <td key={session} style={{ width: `${(75 / activeSessions.length).toFixed(2)}%`, border: '1px solid black' }}>Session {idx + 1}</td>
+            ))}
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', fontStyle: 'italic', border: '1px solid black' }}>Learning Objectives</td>
+            {activeSessions.map((session) => (
+              <td key={session} style={{ verticalAlign: 'top', border: '1px solid black' }}>
+                {sessionMatrix[session]?.learning_objectives || ''}
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', fontStyle: 'italic', border: '1px solid black' }}>Learner Context</td>
+            <td colSpan={activeSessions.length} style={{ verticalAlign: 'top', border: '1px solid black' }}>
+              {sessionMatrix.learner_context_summary || ''}
+            </td>
+          </tr>
+        </tbody>
+      </table>
 
-        {/* 2. Core Intentions and Standards Alignment */}
-        <section className="break-inside-avoid">
-          <h2 className="font-bold text-[10pt] uppercase tracking-wide mb-2 bg-gray-100 p-1 border-l-4 border-black">
-            2. Core Intentions & Standards Alignment
-          </h2>
-          <div className="space-y-3">
-            <div className="border border-black p-3 bg-slate-50/50 rounded-sm">
-              <h3 className="font-bold text-[9pt] underline mb-1 uppercase">Intentions Block</h3>
-              <p className="text-[9pt] leading-normal">{data.intentions?.intentions_block || ''}</p>
-              
-              <div className="mt-2 pt-2 border-t border-dotted border-gray-400 text-[8.5pt] text-gray-600 italic">
-                <strong>Learner-Centric Context Reminder:</strong> {data.intentions?.learner_centric_context_reminder || ''}
-              </div>
-            </div>
-
-            <table className="w-full border-collapse border border-black text-[9pt]">
-              <tbody>
-                <tr>
-                  <td className="border border-black p-2 font-bold bg-gray-50 w-1/4">Learning Competency (Codes)</td>
-                  <td className="border border-black p-2">{data.intentions?.curriculum_standards?.learning_competency || ''}</td>
-                </tr>
-                <tr>
-                  <td className="border border-black p-2 font-bold bg-gray-50">Content Standard</td>
-                  <td className="border border-black p-2">{data.intentions?.curriculum_standards?.content_standard || ''}</td>
-                </tr>
-                <tr>
-                  <td className="border border-black p-2 font-bold bg-gray-50">Performance Standard</td>
-                  <td className="border border-black p-2">{data.intentions?.curriculum_standards?.performance_standard || ''}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        {/* 3. Session Matrix (Objectives & Learner Context) */}
-        <section className="break-inside-avoid">
-          <h2 className="font-bold text-[10pt] uppercase tracking-wide mb-2 bg-gray-100 p-1 border-l-4 border-black">
-            3. Session Matrix (Objectives & Learner Context)
-          </h2>
-          <table className="w-full border-collapse border border-black text-[9pt] mb-3">
-            <thead>
-              <tr className="bg-gray-50 text-center uppercase font-bold">
-                <th className="border border-black p-2 w-[18%]">Component Row</th>
-                {activeSessions.map((session, idx) => (
-                  <th key={session} className="border border-black p-2">
-                    Session {idx + 1}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="border border-black p-2 font-bold bg-gray-50 text-center">Learning Objectives</td>
-                {activeSessions.map((session) => (
-                  <td key={session} className="border border-black p-2 align-top text-gray-800">
-                    {sessionMatrix[session]?.learning_objectives || ''}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-
-          <div className="border border-black p-3 bg-slate-50/30 text-[9.5pt] rounded-sm">
-            <h3 className="font-bold text-[9pt] underline mb-1 uppercase">Learner Context Summary</h3>
-            <p className="text-[9pt] leading-normal text-gray-800">{sessionMatrix.learner_context_summary || ''}</p>
-          </div>
-        </section>
-
-        {/* 4. The Learning Experience Journey */}
-        <section className="space-y-4">
-          <h2 className="font-bold text-[10pt] uppercase tracking-wide bg-gray-100 p-1 border-l-4 border-black">
-            4. The Learning Experience Journey
-          </h2>
-          
-          <div className="space-y-6">
-            {activeSessions.map((session, idx) => {
+      {/* Table 2: Learning Experience Journey, Assessment & Ways Forward */}
+      <table border={1} cellSpacing={0} cellPadding={6} style={{ width: '100%', borderCollapse: 'collapse', borderColor: '#000', marginBottom: '15px' }}>
+        <tbody>
+          <tr style={{ backgroundColor: '#dbdbdb', fontWeight: 'bold' }}>
+            <td style={{ width: '25%', border: '1px solid black' }}>Learning Experience.</td>
+            <td colSpan={activeSessions.length} style={{ fontWeight: 'normal', fontSize: '8.5pt', border: '1px solid black' }}>
+              A learning experience is like a thoughtfully designed journey...
+            </td>
+          </tr>
+          <tr style={{ backgroundColor: '#dbdbdb', fontWeight: 'bold', textAlign: 'center' }}>
+            <td style={{ border: '1px solid black' }}></td>
+            {activeSessions.map((session, idx) => (
+              <td key={session} style={{ width: `${(75 / activeSessions.length).toFixed(2)}%`, border: '1px solid black' }}>Session {idx + 1}</td>
+            ))}
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', fontStyle: 'italic', border: '1px solid black' }}>Pre-Lesson</td>
+            {activeSessions.map((session) => {
               const journey = data.learning_experience_journey?.[session];
-              if (!journey) return null;
-
               return (
-                <div key={session} className="border border-black p-4 space-y-4 break-inside-avoid bg-white">
-                  <h3 className="font-bold uppercase text-[9.5pt] border-b border-black pb-1 bg-gray-50 p-1">
-                    Session {idx + 1} Journey
-                  </h3>
-
-                  <div className="space-y-4 text-[9pt]">
-                    {/* A. Pre-Lesson */}
-                    <div className="border-l-2 border-emerald-700 pl-2">
-                      <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">A. Pre-Lesson (Introductory & Anticipatory Set)</h4>
-                      <p className="text-gray-800 leading-relaxed">{journey.pre_lesson || ''}</p>
-                    </div>
-
-                    {/* B. Flow */}
-                    <div className="border-l-2 border-emerald-700 pl-2">
-                      <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">B. Flow (Core Activities & Pedagogical Principles)</h4>
-                      <p className="text-gray-800 leading-relaxed mb-2"><strong>Activities:</strong> {journey.flow?.activities || ''}</p>
-                      <p className="text-[8.5pt] text-gray-600 bg-gray-100 p-1.5 rounded-sm leading-relaxed">
-                        <strong>Pedagogical Integrations:</strong> {journey.flow?.design_principles_notes || ''}
-                      </p>
-                    </div>
-
-                    {/* C. Learning Resources */}
-                    <div className="border-l-2 border-emerald-700 pl-2 bg-slate-50/50 p-2">
-                      <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">C. Learning Resources</h4>
-                      <ul className="list-disc pl-4 space-y-0.5 mb-2 text-gray-800">
-                        {journey.learning_resources?.assets?.map((asset, i) => (
-                          <li key={i}>{asset}</li>
-                        )) || <li>N/A</li>}
-                      </ul>
-                      <p className="text-[8.5pt] text-red-900 italic leading-snug">
-                        <strong>Contingency Clause:</strong> {journey.learning_resources?.contingency_clause || ''}
-                      </p>
-                    </div>
-
-                    {/* D. Integration Grid */}
-                    <div className="border-l-2 border-emerald-700 pl-2">
-                      <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">D. Integration Grid</h4>
-                      <table className="w-full border-collapse border border-gray-300 text-[8.5pt]">
-                        <tbody>
-                          <tr>
-                            <td className="border border-gray-300 p-1.5 font-semibold bg-gray-50 w-1/4">Entrepreneurship</td>
-                            <td className="border border-gray-300 p-1.5 text-gray-800 w-1/4">{journey.integration_grid?.entrepreneurship || 'N/A'}</td>
-                            <td className="border border-gray-300 p-1.5 font-semibold bg-gray-50 w-1/4">Work Immersion</td>
-                            <td className="border border-gray-300 p-1.5 text-gray-800 w-1/4">{journey.integration_grid?.work_immersion || 'N/A'}</td>
-                          </tr>
-                          <tr>
-                            <td className="border border-gray-300 p-1.5 font-semibold bg-gray-50">Mathematics</td>
-                            <td className="border border-gray-300 p-1.5 text-gray-800">{journey.integration_grid?.mathematics || 'N/A'}</td>
-                            <td className="border border-gray-300 p-1.5 font-semibold bg-gray-50">Science</td>
-                            <td className="border border-gray-300 p-1.5 text-gray-800">{journey.integration_grid?.science || 'N/A'}</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-
-                    {/* E. Extended Learning Opportunities */}
-                    <div className="border-l-2 border-emerald-700 pl-2 bg-emerald-50/20 p-2">
-                      <h4 className="font-bold text-emerald-800 text-[9pt] uppercase mb-1">E. Extended Learning Opportunities</h4>
-                      <p className="text-gray-800 leading-relaxed">{journey.extended_learning_opportunities || ''}</p>
-                    </div>
-                  </div>
-                </div>
+                <td key={session} style={{ verticalAlign: 'top', border: '1px solid black' }}>
+                  {journey?.pre_lesson || ''}
+                </td>
               );
             })}
-          </div>
-        </section>
-
-        {/* 5. Continuous Evaluation (Assessment Block) */}
-        <section className="break-inside-avoid">
-          <h2 className="font-bold text-[10pt] uppercase tracking-wide mb-2 bg-gray-100 p-1 border-l-4 border-black">
-            5. Continuous Evaluation (Assessment Block)
-          </h2>
-          <table className="w-full border-collapse border border-black text-[9pt]">
-            <thead>
-              <tr className="bg-gray-50 text-center uppercase font-bold">
-                <th className="border border-black p-2 w-[18%]">Evaluation Component</th>
-                {activeSessions.map((session, idx) => (
-                  <th key={session} className="border border-black p-2">
-                    Session {idx + 1}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="border border-black p-2 font-bold bg-gray-50 text-center">Formative Assessment</td>
-                {activeSessions.map((session) => (
-                  <td key={session} className="border border-black p-2 align-top text-gray-800">
-                    {data.continuous_evaluation?.[session]?.formative_assessment || ''}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <td className="border border-black p-2 font-bold bg-gray-50 text-center">Feedback Channel / System</td>
-                {activeSessions.map((session) => (
-                  <td key={session} className="border border-black p-2 align-top text-gray-800">
-                    {data.continuous_evaluation?.[session]?.feedback_system || ''}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </section>
-
-        {/* 6. Ways Forward (Post-Lesson Reflection) */}
-        <section className="break-inside-avoid border border-black p-4 bg-slate-50/20">
-          <h2 className="font-bold text-[10pt] uppercase tracking-wide mb-3 bg-gray-100 p-1 border-l-4 border-black -mx-4 -mt-4">
-            6. Ways Forward (Post-Lesson Reflection)
-          </h2>
-          <div className="space-y-3 text-[9pt]">
-            <p className="italic text-gray-700 mb-2 font-medium">
-              "Meaningful learning can also happen beyond the classroom - for both the learners and the teacher."
-            </p>
-            <strong className="underline uppercase text-gray-700">Reflections & Self-Evaluation:</strong>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
-              <div className="bg-white p-2 border border-gray-200">
-                <span className="font-semibold text-emerald-800 text-[8.5pt] uppercase block mb-1">Self-Evaluation Notes</span>
-                <p className="text-[8.5pt] text-gray-800">{data.ways_forward?.reflections?.self_evaluation || ''}</p>
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', fontStyle: 'italic', border: '1px solid black' }}>Flow</td>
+            {activeSessions.map((session) => {
+              const journey = data.learning_experience_journey?.[session];
+              return (
+                <td key={session} style={{ height: '150px', verticalAlign: 'top', border: '1px solid black' }}>
+                  <div style={{ marginBottom: '8px' }}>
+                    <strong>Activities:</strong><br/>
+                    {journey?.flow?.activities || ''}
+                  </div>
+                  <div style={{ fontSize: '8pt', color: '#555', backgroundColor: '#f5f5f5', padding: '6px', borderRadius: '2px', fontStyle: 'italic' }}>
+                    <strong>Pedagogical Integrations:</strong><br/>
+                    {journey?.flow?.design_principles_notes || ''}
+                  </div>
+                </td>
+              );
+            })}
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', fontStyle: 'italic', border: '1px solid black' }}>Learning Resources</td>
+            {activeSessions.map((session) => {
+              const journey = data.learning_experience_journey?.[session];
+              return (
+                <td key={session} style={{ verticalAlign: 'top', border: '1px solid black' }}>
+                  <ul style={{ margin: 0, paddingLeft: '15px', fontSize: '9pt' }}>
+                    {journey?.learning_resources?.assets?.map((asset, i) => (
+                      <li key={i}>{asset}</li>
+                    )) || <li>N/A</li>}
+                  </ul>
+                  <div style={{ fontSize: '8.5pt', color: '#c2410c', fontStyle: 'italic', marginTop: '6px' }}>
+                    <strong>Contingency Option:</strong> {journey?.learning_resources?.contingency_clause || ''}
+                  </div>
+                </td>
+              );
+            })}
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', fontStyle: 'italic', border: '1px solid black' }}>Opportunities for integration</td>
+            {activeSessions.map((session, idx) => {
+              const journey = data.learning_experience_journey?.[session];
+              let integrationLabel = '';
+              let integrationValue = '';
+              if (idx === 0) {
+                integrationLabel = 'Entrepreneurship';
+                integrationValue = journey?.integration_grid?.entrepreneurship || 'N/A';
+              } else if (idx === 1) {
+                integrationLabel = 'Mathematics';
+                integrationValue = journey?.integration_grid?.mathematics || 'N/A';
+              } else if (idx === 2) {
+                integrationLabel = 'Science';
+                integrationValue = journey?.integration_grid?.science || 'N/A';
+              } else if (idx === 3) {
+                integrationLabel = 'Work Immersion';
+                integrationValue = journey?.integration_grid?.work_immersion || 'N/A';
+              } else {
+                integrationLabel = 'Integration';
+                integrationValue = 'N/A';
+              }
+              return (
+                <td key={session} style={{ verticalAlign: 'top', border: '1px solid black' }}>
+                  <strong>{integrationLabel}:</strong><br/>
+                  {integrationValue}
+                </td>
+              );
+            })}
+            {/* Fill empty cells if total sessions is less than 4 */}
+            {Array.from({ length: Math.max(0, 4 - activeSessions.length) }).map((_, i) => {
+              const idx = activeSessions.length + i;
+              let integrationLabel = '';
+              if (idx === 0) integrationLabel = 'Entrepreneurship';
+              else if (idx === 1) integrationLabel = 'Mathematics';
+              else if (idx === 2) integrationLabel = 'Science';
+              else if (idx === 3) integrationLabel = 'Work Immersion';
+              return (
+                <td key={`empty-int-${i}`} style={{ verticalAlign: 'top', border: '1px solid black' }}>
+                  <strong>{integrationLabel}:</strong>
+                </td>
+              );
+            })}
+          </tr>
+          <tr style={{ backgroundColor: '#dbdbdb', fontWeight: 'bold' }}>
+            <td style={{ border: '1px solid black' }}>Assessment.</td>
+            <td colSpan={activeSessions.length} style={{ fontWeight: 'normal', fontSize: '8.5pt', border: '1px solid black' }}>
+              Assessments reveal what learners have gained...
+            </td>
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', fontStyle: 'italic', border: '1px solid black' }}>Formative Assessment</td>
+            {activeSessions.map((session) => {
+              const evaluation = data.continuous_evaluation?.[session];
+              return (
+                <td key={session} style={{ verticalAlign: 'top', border: '1px solid black' }}>
+                  <div style={{ marginBottom: '6px' }}>
+                    <strong>Assessment Tasks:</strong><br/>
+                    {evaluation?.formative_assessment || ''}
+                  </div>
+                  <div style={{ fontSize: '8.5pt', color: '#444', fontStyle: 'italic' }}>
+                    <strong>Feedback Channel:</strong> {evaluation?.feedback_system || ''}
+                  </div>
+                </td>
+              );
+            })}
+          </tr>
+          <tr style={{ backgroundColor: '#dbdbdb', fontWeight: 'bold' }}>
+            <td style={{ border: '1px solid black' }}>Ways Forward.</td>
+            <td colSpan={activeSessions.length} style={{ fontWeight: 'normal', fontSize: '8.5pt', border: '1px solid black' }}>
+              Meaningful learning can also happen beyond the classroom...
+            </td>
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', fontStyle: 'italic', border: '1px solid black' }}>Extended learning opportunities</td>
+            {activeSessions.map((session) => {
+              const journey = data.learning_experience_journey?.[session];
+              return (
+                <td key={session} style={{ verticalAlign: 'top', border: '1px solid black' }}>
+                  {journey?.extended_learning_opportunities || ''}
+                </td>
+              );
+            })}
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 'bold', fontStyle: 'italic', border: '1px solid black' }}>Reflections</td>
+            <td colSpan={activeSessions.length} style={{ height: '100px', verticalAlign: 'top', border: '1px solid black' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '15px' }}>
+                <div>
+                  <span style={{ fontWeight: 'bold', fontSize: '8.5pt', color: '#166534', display: 'block', marginBottom: '4px', textTransform: 'uppercase' }}>Self-Evaluation Notes</span>
+                  <p style={{ margin: 0, fontSize: '8.5pt' }}>{data.ways_forward?.reflections?.self_evaluation || ''}</p>
+                </div>
+                <div>
+                  <span style={{ fontWeight: 'bold', fontSize: '8.5pt', color: '#166534', display: 'block', marginBottom: '4px', textTransform: 'uppercase' }}>Emerging Learner Interests</span>
+                  <p style={{ margin: 0, fontSize: '8.5pt' }}>{data.ways_forward?.reflections?.emerging_interests || ''}</p>
+                </div>
+                <div>
+                  <span style={{ fontWeight: 'bold', fontSize: '8.5pt', color: '#166534', display: 'block', marginBottom: '4px', textTransform: 'uppercase' }}>Coaching Session Prompts</span>
+                  <p style={{ margin: 0, fontSize: '8.5pt' }}>{data.ways_forward?.reflections?.coaching_escalation || ''}</p>
+                </div>
               </div>
-              <div className="bg-white p-2 border border-gray-200">
-                <span className="font-semibold text-emerald-800 text-[8.5pt] uppercase block mb-1">Emerging Learner Interests</span>
-                <p className="text-[8.5pt] text-gray-800">{data.ways_forward?.reflections?.emerging_interests || ''}</p>
-              </div>
-              <div className="bg-white p-2 border border-gray-200">
-                <span className="font-semibold text-emerald-800 text-[8.5pt] uppercase block mb-1">Escalation to Instructional Coach</span>
-                <p className="text-[8.5pt] text-gray-800">{data.ways_forward?.reflections?.coaching_escalation || ''}</p>
-              </div>
-            </div>
-          </div>
-        </section>
+            </td>
+          </tr>
+        </tbody>
+      </table>
 
-        {/* 7. Lesson Planning Self-Check & Peer Coaching Rubric */}
-        <section className="break-inside-avoid">
-          <h2 className="font-bold text-[10pt] uppercase tracking-wide mb-2 bg-gray-100 p-1 border-l-4 border-black">
-            7. Self-Check & Peer Coaching Rubric
-          </h2>
-          <table className="w-full border-collapse border border-black text-[8.5pt] leading-normal">
-            <thead>
-              <tr className="bg-gray-50 uppercase font-bold text-center">
-                <th className="border border-black p-2 w-[55%]">Evaluation Criterion</th>
-                <th className="border border-black p-2 w-[15%]">State</th>
-                <th className="border border-black p-2 w-[30%]">Justification / Notes for Improvement</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="border border-black p-2">Intentions are clearly stated, with appropriate learning competencies articulated.</td>
-                <td className="border border-black p-2 font-bold text-center">{data.self_check_rubric?.intentions_clearly_stated?.state || '[Not Yet]'}</td>
-                <td className="border border-black p-2 text-gray-700">{data.self_check_rubric?.intentions_clearly_stated?.justification || ''}</td>
-              </tr>
-              <tr>
-                <td className="border border-black p-2">Intentions are evident across all sections, there is coherence.</td>
-                <td className="border border-black p-2 font-bold text-center">{data.self_check_rubric?.intentions_coherent?.state || '[Not Yet]'}</td>
-                <td className="border border-black p-2 text-gray-700">{data.self_check_rubric?.intentions_coherent?.justification || ''}</td>
-              </tr>
-              <tr>
-                <td className="border border-black p-2">Learning experience is clear - another teacher can implement this lesson without additional explanation.</td>
-                <td className="border border-black p-2 font-bold text-center">{data.self_check_rubric?.learning_experience_clear?.state || '[Not Yet]'}</td>
-                <td className="border border-black p-2 text-gray-700">{data.self_check_rubric?.learning_experience_clear?.justification || ''}</td>
-              </tr>
-              <tr>
-                <td className="border border-black p-2">Learning experience is well-designed, with intentionally embedded Learning Design Principles.</td>
-                <td className="border border-black p-2 font-bold text-center">{data.self_check_rubric?.learning_experience_embedded_principles?.state || '[Not Yet]'}</td>
-                <td className="border border-black p-2 text-gray-700">{data.self_check_rubric?.learning_experience_embedded_principles?.justification || ''}</td>
-              </tr>
-              <tr>
-                <td className="border border-black p-2">Learning experience maximizes available opportunities for integration.</td>
-                <td className="border border-black p-2 font-bold text-center">{data.self_check_rubric?.learning_experience_integration?.state || '[Not Yet]'}</td>
-                <td className="border border-black p-2 text-gray-700">{data.self_check_rubric?.learning_experience_integration?.justification || ''}</td>
-              </tr>
-              <tr>
-                <td className="border border-black p-2">Learning experience is inclusive, provides opportunities to support learners with disabilities, barriers, and unique contexts.</td>
-                <td className="border border-black p-2 font-bold text-center">{data.self_check_rubric?.learning_experience_inclusive?.state || '[Not Yet]'}</td>
-                <td className="border border-black p-2 text-gray-700">{data.self_check_rubric?.learning_experience_inclusive?.justification || ''}</td>
-              </tr>
-              <tr>
-                <td className="border border-black p-2">Assessment strategies are integrated throughout the session to see learners' progress or if they need support.</td>
-                <td className="border border-black p-2 font-bold text-center">{data.self_check_rubric?.assessment_strategies_integrated?.state || '[Not Yet]'}</td>
-                <td className="border border-black p-2 text-gray-700">{data.self_check_rubric?.assessment_strategies_integrated?.justification || ''}</td>
-              </tr>
-              <tr>
-                <td className="border border-black p-2">Assessment strategies generate evidence if learning is successful.</td>
-                <td className="border border-black p-2 font-bold text-center">{data.self_check_rubric?.assessment_strategies_successful?.state || '[Not Yet]'}</td>
-                <td className="border border-black p-2 text-gray-700">{data.self_check_rubric?.assessment_strategies_successful?.justification || ''}</td>
-              </tr>
-              <tr>
-                <td className="border border-black p-2">The following interventions are actionable, providing ways to extend or adjust learning based on reflections.</td>
-                <td className="border border-black p-2 font-bold text-center">{data.self_check_rubric?.interventions_actionable?.state || '[Not Yet]'}</td>
-                <td className="border border-black p-2 text-gray-700">{data.self_check_rubric?.interventions_actionable?.justification || ''}</td>
-              </tr>
-              <tr className="bg-gray-50">
-                <td className="border border-black p-2 font-bold">Notes for my instructional coaching session:</td>
-                <td className="border border-black p-2 text-center font-bold text-gray-500">-</td>
-                <td className="border border-black p-2 text-gray-800 italic leading-snug">{data.self_check_rubric?.coaching_session_notes || ''}</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-      </div>
+      {/* Table 3: Rubric */}
+      <table border={1} cellSpacing={0} cellPadding={6} style={{ width: '100%', borderCollapse: 'collapse', borderColor: '#000' }}>
+        <thead>
+          <tr style={{ backgroundColor: '#dbdbdb', fontWeight: 'bold' }}>
+            <th style={{ width: '55%', textAlign: 'left', border: '1px solid black' }}>7. Self-Check & Peer Coaching Rubric</th>
+            <th style={{ width: '15%', textAlign: 'center', border: '1px solid black' }}>State</th>
+            <th style={{ width: '30%', textAlign: 'left', border: '1px solid black' }}>Justification / Notes for Improvement</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style={{ border: '1px solid black' }}>Intentions are clearly stated, with appropriate learning competencies articulated.</td>
+            <td style={{ fontWeight: 'bold', textAlign: 'center', border: '1px solid black' }}>{data.self_check_rubric?.intentions_clearly_stated?.state || '[Not Yet]'}</td>
+            <td style={{ border: '1px solid black' }}>{data.self_check_rubric?.intentions_clearly_stated?.justification || ''}</td>
+          </tr>
+          <tr>
+            <td style={{ border: '1px solid black' }}>Intentions are evident across all sections, there is coherence.</td>
+            <td style={{ fontWeight: 'bold', textAlign: 'center', border: '1px solid black' }}>{data.self_check_rubric?.intentions_coherent?.state || '[Not Yet]'}</td>
+            <td style={{ border: '1px solid black' }}>{data.self_check_rubric?.intentions_coherent?.justification || ''}</td>
+          </tr>
+          <tr>
+            <td style={{ border: '1px solid black' }}>Learning experience is clear - another teacher can implement this lesson without additional explanation.</td>
+            <td style={{ fontWeight: 'bold', textAlign: 'center', border: '1px solid black' }}>{data.self_check_rubric?.learning_experience_clear?.state || '[Not Yet]'}</td>
+            <td style={{ border: '1px solid black' }}>{data.self_check_rubric?.learning_experience_clear?.justification || ''}</td>
+          </tr>
+          <tr>
+            <td style={{ border: '1px solid black' }}>Learning experience is well-designed, with intentionally embedded Learning Design Principles.</td>
+            <td style={{ fontWeight: 'bold', textAlign: 'center', border: '1px solid black' }}>{data.self_check_rubric?.learning_experience_embedded_principles?.state || '[Not Yet]'}</td>
+            <td style={{ border: '1px solid black' }}>{data.self_check_rubric?.learning_experience_embedded_principles?.justification || ''}</td>
+          </tr>
+          <tr>
+            <td style={{ border: '1px solid black' }}>Learning experience maximizes available opportunities for integration.</td>
+            <td style={{ fontWeight: 'bold', textAlign: 'center', border: '1px solid black' }}>{data.self_check_rubric?.learning_experience_integration?.state || '[Not Yet]'}</td>
+            <td style={{ border: '1px solid black' }}>{data.self_check_rubric?.learning_experience_integration?.justification || ''}</td>
+          </tr>
+          <tr>
+            <td style={{ border: '1px solid black' }}>Learning experience is inclusive, provides opportunities to support learners with disabilities, barriers, and unique contexts.</td>
+            <td style={{ fontWeight: 'bold', textAlign: 'center', border: '1px solid black' }}>{data.self_check_rubric?.learning_experience_inclusive?.state || '[Not Yet]'}</td>
+            <td style={{ border: '1px solid black' }}>{data.self_check_rubric?.learning_experience_inclusive?.justification || ''}</td>
+          </tr>
+          <tr>
+            <td style={{ border: '1px solid black' }}>Assessment strategies are integrated throughout the session to see learners' progress or if they need support.</td>
+            <td style={{ fontWeight: 'bold', textAlign: 'center', border: '1px solid black' }}>{data.self_check_rubric?.assessment_strategies_integrated?.state || '[Not Yet]'}</td>
+            <td style={{ border: '1px solid black' }}>{data.self_check_rubric?.assessment_strategies_integrated?.justification || ''}</td>
+          </tr>
+          <tr>
+            <td style={{ border: '1px solid black' }}>Assessment strategies generate evidence if learning is successful.</td>
+            <td style={{ fontWeight: 'bold', textAlign: 'center', border: '1px solid black' }}>{data.self_check_rubric?.assessment_strategies_successful?.state || '[Not Yet]'}</td>
+            <td style={{ border: '1px solid black' }}>{data.self_check_rubric?.assessment_strategies_successful?.justification || ''}</td>
+          </tr>
+          <tr>
+            <td style={{ border: '1px solid black' }}>The following interventions are actionable, providing ways to extend or adjust learning based on reflections.</td>
+            <td style={{ fontWeight: 'bold', textAlign: 'center', border: '1px solid black' }}>{data.self_check_rubric?.interventions_actionable?.state || '[Not Yet]'}</td>
+            <td style={{ border: '1px solid black' }}>{data.self_check_rubric?.interventions_actionable?.justification || ''}</td>
+          </tr>
+          <tr style={{ backgroundColor: '#dbdbdb', fontWeight: 'bold' }}>
+            <td style={{ border: '1px solid black' }}>Notes for my instructional coaching session:</td>
+            <td style={{ textAlign: 'center', border: '1px solid black' }}>-</td>
+            <td style={{ fontStyle: 'italic', fontWeight: 'normal', border: '1px solid black' }}>{data.self_check_rubric?.coaching_session_notes || ''}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   );
 }

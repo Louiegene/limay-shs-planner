@@ -57,33 +57,120 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>ILAW Lesson Plan - ${data.header?.learning_area || 'DepEd'}</title>
+          <title>Print Preview - ILAW Lesson Plan - ${data.header?.learning_area || 'DepEd'}</title>
           ${stylesHtml}
           <style>
+            @page {
+              size: 13in 8.5in; /* 8.5 x 13 landscape */
+              margin: 0.5in;
+            }
             @media print {
               body {
-                margin: 1.5cm;
-                background: white;
-                color: black;
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+                margin: 0 !important;
               }
               .no-print {
                 display: none !important;
               }
+              .print-container {
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                width: 100% !important;
+              }
+            }
+            body {
+              background-color: #f1f5f9;
+              margin: 0;
+              padding: 0;
+              font-family: sans-serif;
+            }
+            .toolbar {
+              position: sticky;
+              top: 0;
+              left: 0;
+              right: 0;
+              background-color: #065f46;
+              color: white;
+              padding: 12px 24px;
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+              z-index: 1000;
+            }
+            .toolbar-title {
+              font-size: 14px;
+              font-weight: bold;
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+              margin: 0;
+            }
+            .toolbar-sub {
+              font-size: 10px;
+              color: #a7f3d0;
+              margin: 2px 0 0 0;
+            }
+            .print-btn {
+              background-color: white;
+              color: #065f46;
+              border: none;
+              padding: 8px 16px;
+              border-radius: 6px;
+              font-weight: bold;
+              font-size: 12px;
+              cursor: pointer;
+              display: flex;
+              align-items: center;
+              gap: 6px;
+              transition: all 0.15s ease-in-out;
+              box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            }
+            .print-btn:hover {
+              background-color: #f8fafc;
+              transform: translateY(-0.5px);
+            }
+            .print-btn:active {
+              transform: translateY(0.5px);
+            }
+            .preview-area {
+              padding: 32px 16px;
+              display: flex;
+              justify-content: center;
+            }
+            .print-container {
+              background-color: white;
+              padding: 40px;
+              box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+              border: 1px solid #e2e8f0;
+              border-radius: 2px;
+              width: 330.2mm;
+              min-height: 215.9mm;
+              box-sizing: border-box;
             }
           </style>
         </head>
-        <body class="bg-white p-4">
-          <div>
-            ${htmlContent}
+        <body>
+          <div class="toolbar no-print">
+            <div>
+              <p class="toolbar-title">DepEd ILAW Lesson Plan Preview</p>
+              <p class="toolbar-sub">8.5" x 13" Folio Landscape • Review before printing</p>
+            </div>
+            <button onclick="window.print()" class="print-btn">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 16px; height: 16px;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 1.252a1.125 1.125 0 0 1-1.12 1.328H7.231a1.125 1.125 0 0 1-1.12-1.328L6.34 18m11.32 0a1.15 1.15 0 0 0-.115-.1H6.455c-.039.03-.078.065-.115.1M21 7.5a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 7.5v9a2.25 2.25 0 0 0 2.25 2.25h1.384m12.732 0H18.75a2.25 2.25 0 0 0 2.25-2.25v-9zM6.75 6.75h10.5V3.75c0-.621-.504-1.125-1.125-1.125H7.875c-.621 0-1.125.504-1.125 1.125v3z" />
+              </svg>
+              Print Lesson Plan
+            </button>
           </div>
-          <script>
-            window.addEventListener('load', () => {
-              setTimeout(() => {
-                window.print();
-                window.close();
-              }, 600);
-            });
-          </script>
+          <div class="preview-area">
+            <div class="print-container">
+              ${htmlContent}
+            </div>
+          </div>
         </body>
       </html>
     `);
