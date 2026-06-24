@@ -88,68 +88,95 @@ export default function Home() {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-8 overflow-y-auto max-h-[90vh] flex flex-col">
             <div className="border-b border-gray-100 pb-4 text-center">
-              <h2 className="text-2xl font-extrabold text-gray-850 uppercase tracking-wide text-emerald-800">
-                Platform Setup & Quick Start Guide
+              <h2 className="text-2xl font-extrabold text-emerald-850 uppercase tracking-wide text-emerald-800">
+                ILAW Planner Setup & User Guide
               </h2>
-              <p className="text-xs text-gray-500 mt-1">Follow these simple steps to configure the generator and create your lesson plans.</p>
+              <p className="text-xs text-gray-500 mt-1">Get your digital assistant ready and draft official lesson plans in three simple steps.</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-6 overflow-y-auto flex-1">
               {/* Step 1 */}
-              <div className="space-y-3 bg-blue-50/30 p-4 rounded-xl border border-blue-100/50 text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="h-6 w-6 rounded-full bg-blue-100 text-blue-800 font-bold text-xs flex items-center justify-center">1</span>
-                  <h3 className="font-bold uppercase text-blue-900">Get Gemini API Key</h3>
+              <div className="space-y-3 bg-blue-50/40 p-5 rounded-2xl border border-blue-100 text-xs flex flex-col justify-between">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <span className="h-6 w-6 rounded-full bg-blue-100 text-blue-800 font-bold text-xs flex items-center justify-center">1</span>
+                    <h3 className="font-bold uppercase text-blue-900 tracking-wide">Set Up Gemini AI</h3>
+                  </div>
+                  <p className="text-[11px] text-gray-650 leading-normal">
+                    This planner uses Google Gemini AI to draft content. To allow Gemini to write for you, you need a free <strong>API Key</strong> (a secure access code) from Google.
+                  </p>
+                  <div className="bg-white/80 p-2.5 rounded-lg border border-blue-200/50 space-y-1.5 text-[10.5px]">
+                    <span className="font-semibold text-blue-950 block">Quick Steps:</span>
+                    <ol className="list-decimal pl-4 text-gray-600 space-y-1 text-[10px]">
+                      <li>Open <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-semibold">Google AI Studio</a>.</li>
+                      <li>Sign in using your Google (Gmail) account.</li>
+                      <li>Click <strong>Get API key</strong> in the sidebar.</li>
+                      <li>Select <strong>Create API key</strong>, then copy the key.</li>
+                      <li>Paste this key into the <strong>Gemini API Key</strong> field on Settings or Generator.</li>
+                    </ol>
+                  </div>
                 </div>
-                <p className="text-[11px] text-gray-650 leading-normal">
-                  To power the planning assistant, you need a free API Key from Google:
+                <p className="text-[10px] text-gray-500 italic mt-2 border-t border-blue-100/50 pt-2">
+                  💡 <strong>Beginner Tip:</strong> Think of this key as a free "digital pen license." No credit card is required, and usage is completely free.
                 </p>
-                <ol className="list-decimal pl-4 text-[10.5px] text-gray-600 space-y-1">
-                  <li>Go to <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-semibold">Google AI Studio</a>.</li>
-                  <li>Sign in with your Google account.</li>
-                  <li>Click <strong>Get API key</strong> in the sidebar.</li>
-                  <li>Click <strong>Create API key</strong>.</li>
-                  <li>Copy the key and paste it into the <strong>Gemini API Key</strong> box in the Generator or Settings page.</li>
-                </ol>
               </div>
 
               {/* Step 2 */}
-              <div className="space-y-3 bg-emerald-50/30 p-4 rounded-xl border border-emerald-100/50 text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="h-6 w-6 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center">2</span>
-                  <h3 className="font-bold uppercase text-emerald-900">Ingest Curriculum</h3>
+              <div className="space-y-3 bg-emerald-50/40 p-5 rounded-2xl border border-emerald-100 text-xs flex flex-col justify-between">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <span className="h-6 w-6 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center">2</span>
+                    <h3 className="font-bold uppercase text-emerald-900 tracking-wide">Import Curriculum</h3>
+                  </div>
+                  <p className="text-[11px] text-gray-650 leading-normal">
+                    Instead of copy-pasting competencies and codes manually every week, ingest your official curriculum guide to automate the loading process.
+                  </p>
+                  <div className="bg-white/80 p-2.5 rounded-lg border border-emerald-200/50 space-y-1.5 text-[10.5px]">
+                    <span className="font-semibold text-emerald-950 block">Quick Steps:</span>
+                    <ol className="list-decimal pl-4 text-gray-600 space-y-1 text-[10px]">
+                      <li>Go to the <Link href="/settings" className="text-emerald-600 hover:underline font-semibold" onClick={() => setIsTutorialOpen(false)}>Curriculum Settings</Link> page.</li>
+                      <li>In the <strong>Extract Curriculum</strong> panel, upload your Budget of Work (BOW) guide (PDF, CSV, or TXT).</li>
+                      <li>Gemini parses and extracts competencies by quarters and weeks.</li>
+                      <li>Click <strong>Save to Browser</strong> to store the data locally.</li>
+                    </ol>
+                  </div>
                 </div>
-                <p className="text-[11px] text-gray-650 leading-normal">
-                  Avoid copy-pasting competencies manually by uploading your guide:
+                <p className="text-[10px] text-gray-500 italic mt-2 border-t border-emerald-100/50 pt-2">
+                  🛡️ <strong>Seasoned Tip:</strong> This database runs 100% offline in your browser. Your curriculum guide files stay on your device and are never shared.
                 </p>
-                <ol className="list-decimal pl-4 text-[10.5px] text-gray-600 space-y-1">
-                  <li>Navigate to <Link href="/settings" className="text-emerald-600 hover:underline font-semibold" onClick={() => setIsTutorialOpen(false)}>Curriculum Settings</Link>.</li>
-                  <li>In **Extract Curriculum**, upload your PDF, CSV, or Text Budget of Work (BOW) guide.</li>
-                  <li>Gemini will organize it by terms and weeks.</li>
-                  <li>Click **Save to Browser** to store the subject database locally in your browser.</li>
-                </ol>
               </div>
 
               {/* Step 3 */}
-              <div className="space-y-3 bg-purple-50/30 p-4 rounded-xl border border-purple-100/50 text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="h-6 w-6 rounded-full bg-purple-100 text-purple-800 font-bold text-xs flex items-center justify-center">3</span>
-                  <h3 className="font-bold uppercase text-purple-900">Draft & Export PDF</h3>
+              <div className="space-y-3 bg-purple-50/40 p-5 rounded-2xl border border-purple-100 text-xs flex flex-col justify-between">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <span className="h-6 w-6 rounded-full bg-purple-100 text-purple-800 font-bold text-xs flex items-center justify-center">3</span>
+                    <h3 className="font-bold uppercase text-purple-900 tracking-wide">Draft & Print Plans</h3>
+                  </div>
+                  <p className="text-[11px] text-gray-650 leading-normal">
+                    Generate multi-session daily lesson plans aligned with DepEd DO 3 s.2026 guidelines using the interactive generation form.
+                  </p>
+                  <div className="bg-white/80 p-2.5 rounded-lg border border-purple-200/50 space-y-1.5 text-[10.5px]">
+                    <span className="font-semibold text-purple-950 block">Quick Steps:</span>
+                    <ol className="list-decimal pl-4 text-gray-600 space-y-1 text-[10px]">
+                      <li>Open the <Link href="/generator" className="text-purple-600 hover:underline font-semibold" onClick={() => setIsTutorialOpen(false)}>Lesson Planner</Link> form.</li>
+                      <li>Select your saved subject, week, and quarter—the correct competencies will load automatically.</li>
+                      <li>Set options (Learner Context summary, cross-curricular integrations, reference matrix).</li>
+                      <li>Click <strong>Draft ILAW Matrix (AI)</strong>.</li>
+                      <li>Check the preview, edit if needed, and hit <strong>Print</strong> (top right).</li>
+                    </ol>
+                  </div>
                 </div>
-                <ol className="list-decimal pl-4 text-[10.5px] text-gray-600 space-y-1 pt-1">
-                  <li>Open the <Link href="/generator" className="text-purple-600 hover:underline font-semibold" onClick={() => setIsTutorialOpen(false)}>Lesson Planner</Link> form.</li>
-                  <li>Select a saved subject, term, and week (which auto-populates the standard textareas).</li>
-                  <li>Set the number of sessions, reference matrix, and context details.</li>
-                  <li>Click <strong>Draft ILAW Matrix (AI)</strong>.</li>
-                  <li>Review the full PDF pages layout on the screen, then click **Export PDF** to print!</li>
-                </ol>
+                <p className="text-[10px] text-gray-500 italic mt-2 border-t border-purple-100/50 pt-2">
+                  📄 <strong>Format Tip:</strong> Plans are perfectly formatted to fit <strong>Long Legal Landscape (8.5 x 13)</strong> paper size.
+                </p>
               </div>
             </div>
 
             <div className="border-t border-gray-100 pt-4 flex justify-end shrink-0">
               <button
                 onClick={() => setIsTutorialOpen(false)}
-                className="bg-[#1E7E34] hover:bg-emerald-800 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-md transition-all active:scale-95 cursor-pointer"
+                className="bg-[#1E7E34] hover:bg-emerald-800 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-md transition-all active:scale-95 cursor-pointer animate-pulse"
               >
                 Ok, Understood!
               </button>
