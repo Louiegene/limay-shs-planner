@@ -94,13 +94,16 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const [dbWeek, setDbWeek] = useState<number | ''>('');
 
   // UI state variables
-  const [loading, setLoading] = useState(false);
+  const [generatorModalState, setGeneratorModalState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const loading = generatorModalState === 'loading';
+  const [tempGeneratedPlan, setTempGeneratedPlan] = useState<any>(null);
+  const [generationError, setGenerationError] = useState<string>('');
   const [progressPercentage, setProgressPercentage] = useState(0);
   const isCancelledRef = useRef(false);
 
   const handleCancelGeneration = () => {
     isCancelledRef.current = true;
-    setLoading(false);
+    setGeneratorModalState('idle');
     setProgressPercentage(0);
     setStatusMsg({ type: 'error', text: 'Generation was cancelled by user.' });
   };
@@ -465,8 +468,8 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   };
 
   // Submit form for AI Lesson Plan Drafting
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     if (!apiKey) {
       setStatusMsg({ type: 'error', text: 'Gemini API Key is required. Please check Block A.' });
       return;
@@ -481,7 +484,9 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
     }
 
     isCancelledRef.current = false;
-    setLoading(true);
+    setTempGeneratedPlan(null);
+    setGenerationError('');
+    setGeneratorModalState('loading');
     setStatusMsg({ type: 'info', text: 'Drafting structured ILAW Matrix...' });
 
     try {
@@ -705,15 +710,16 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       
       setTimeout(() => {
         if (isCancelledRef.current) return;
-        onGenerate(lessonPlan);
+        setTempGeneratedPlan(lessonPlan);
+        setGeneratorModalState('success');
         setStatusMsg({ type: 'success', text: 'Lesson plan generated successfully! Copy-paste ready.' });
-        setLoading(false);
       }, 800);
     } catch (error: any) {
       if (isCancelledRef.current) return;
       console.error('Generation failed:', error);
+      setGenerationError(error.message || 'An unknown error occurred');
+      setGeneratorModalState('error');
       setStatusMsg({ type: 'error', text: `Generation failed: ${error.message}. Try changing the Gemini model in Block A.` });
-      setLoading(false);
     }
   };
 
@@ -1450,50 +1456,130 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         </button>
       </form>
 
-      {/* Loading Modal overlay with animations and rotating texts */}
-      {loading && (
+      {/* Generator Modal overlay (loading, success, error states) */}
+      {generatorModalState !== 'idle' && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl border border-slate-100 flex flex-col items-center text-center space-y-6">
-            <div className="relative flex items-center justify-center w-24 h-24">
-              <div className="absolute inset-0 rounded-full bg-emerald-500/10 animate-ping"></div>
-              <div className="absolute inset-2 rounded-full border-4 border-emerald-500/20"></div>
-              <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-emerald-600 animate-spin"></div>
-              <div className="relative bg-emerald-100 text-emerald-700 p-4 rounded-full shadow-inner animate-pulse">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707-.707M12 5a7 7 0 00-7 7c0 2.9 1.76 5.39 4.3 6.51A1 1 0 0110 19.4V20a2 2 0 002 2h0a2 2 0 002-2v-.6a1 1 0 01.7-1c2.54-1.12 4.3-3.61 4.3-6.51a7 7 0 00-7-7z" />
-                </svg>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <h3 className="text-xl font-bold text-gray-800">Generating ILAW Matrix</h3>
-              <p className="text-sm text-gray-500 min-h-[40px] px-2 leading-relaxed animate-pulse">
-                {loadingText}
-              </p>
-            </div>
-
-            <div className="w-full space-y-4">
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-bold text-emerald-800">
-                  <span>Progress</span>
-                  <span>{progressPercentage}%</span>
+            {generatorModalState === 'loading' && (
+              <>
+                <div className="relative flex items-center justify-center w-24 h-24">
+                  <div className="absolute inset-0 rounded-full bg-emerald-500/10 animate-ping"></div>
+                  <div className="absolute inset-2 rounded-full border-4 border-emerald-500/20"></div>
+                  <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-emerald-600 animate-spin"></div>
+                  <div className="relative bg-emerald-100 text-emerald-700 p-4 rounded-full shadow-inner animate-pulse">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707-.707M12 5a7 7 0 00-7 7c0 2.9 1.76 5.39 4.3 6.51A1 1 0 0110 19.4V20a2 2 0 002 2h0a2 2 0 002-2v-.6a1 1 0 01.7-1c2.54-1.12 4.3-3.61 4.3-6.51a7 7 0 00-7-7z" />
+                    </svg>
+                  </div>
                 </div>
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div 
-                    className="bg-emerald-600 h-full rounded-full transition-all duration-300 ease-out" 
-                    style={{ width: `${progressPercentage}%` }}
-                  ></div>
+
+                <div className="space-y-2">
+                  <h3 className="text-xl font-bold text-gray-850">Generating ILAW Matrix</h3>
+                  <p className="text-sm text-gray-500 min-h-[40px] px-2 leading-relaxed animate-pulse">
+                    {loadingText}
+                  </p>
                 </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleCancelGeneration}
-                className="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-800 border border-rose-200 transition-colors font-bold text-xs py-2 px-4 rounded-lg shadow-sm active:scale-95"
-              >
-                Cancel Generation
-              </button>
-            </div>
-            
+
+                <div className="w-full space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-xs font-bold text-emerald-800">
+                      <span>Progress</span>
+                      <span>{progressPercentage}%</span>
+                    </div>
+                    <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                      <div 
+                        className="bg-emerald-600 h-full rounded-full transition-all duration-300 ease-out" 
+                        style={{ width: `${progressPercentage}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCancelGeneration}
+                    className="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-800 border border-rose-200 transition-colors font-bold text-xs py-2.5 px-4 rounded-lg shadow-sm active:scale-95 cursor-pointer"
+                  >
+                    Cancel Generation
+                  </button>
+                </div>
+              </>
+            )}
+
+            {generatorModalState === 'success' && (
+              <>
+                <div className="relative flex items-center justify-center w-24 h-24">
+                  <div className="absolute inset-0 rounded-full bg-green-500/10 animate-ping"></div>
+                  <div className="absolute inset-2 rounded-full border-4 border-green-500/20"></div>
+                  <div className="relative bg-green-100 text-green-700 p-4 rounded-full shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-8 h-8">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="text-2xl font-black text-gray-800 tracking-tight">Lesson Plan Ready!</h3>
+                  <p className="text-sm text-gray-600 px-4 leading-relaxed font-medium">
+                    You can view the interactive preview or export it as a PDF.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (tempGeneratedPlan) {
+                      onGenerate(tempGeneratedPlan);
+                    }
+                    setGeneratorModalState('idle');
+                  }}
+                  className="w-full bg-[#1E7E34] hover:bg-emerald-800 text-white transition-all font-bold text-sm py-3 px-6 rounded-xl shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  View Lesson Plan
+                </button>
+              </>
+            )}
+
+            {generatorModalState === 'error' && (
+              <>
+                <div className="relative flex items-center justify-center w-24 h-24">
+                  <div className="absolute inset-0 rounded-full bg-rose-500/10 animate-ping"></div>
+                  <div className="absolute inset-2 rounded-full border-4 border-rose-500/20"></div>
+                  <div className="relative bg-rose-100 text-rose-700 p-4 rounded-full shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-8 h-8">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="space-y-2 w-full">
+                  <h3 className="text-xl font-bold text-gray-800">Generation Failed</h3>
+                  <div className="bg-rose-50 border border-rose-100 text-rose-800 text-[11px] p-3 rounded-lg text-left max-h-[120px] overflow-y-auto font-mono whitespace-pre-wrap leading-relaxed">
+                    {generationError}
+                  </div>
+                </div>
+
+                <div className="w-full flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setGeneratorModalState('idle')}
+                    className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors font-bold text-xs py-2.5 px-4 rounded-lg active:scale-95 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSubmit()}
+                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white transition-colors font-bold text-xs py-2.5 px-4 rounded-lg active:scale-95 shadow-sm cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                </div>
+              </>
+            )}
+
             <p className="text-[10px] text-gray-400 italic">
               Limay SHS Lesson Planner • Processing with Gemini
             </p>
