@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 interface Curriculum {
@@ -96,6 +96,14 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   // UI state variables
   const [loading, setLoading] = useState(false);
   const [progressPercentage, setProgressPercentage] = useState(0);
+  const isCancelledRef = useRef(false);
+
+  const handleCancelGeneration = () => {
+    isCancelledRef.current = true;
+    setLoading(false);
+    setProgressPercentage(0);
+    setStatusMsg({ type: 'error', text: 'Generation was cancelled by user.' });
+  };
   const [loadingText, setLoadingText] = useState('Initiating lesson planner generator...');
   const [extracting, setExtracting] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
@@ -472,6 +480,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       return;
     }
 
+    isCancelledRef.current = false;
     setLoading(true);
     setStatusMsg({ type: 'info', text: 'Drafting structured ILAW Matrix...' });
 
@@ -667,6 +676,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       let result = null;
       let lastError = null;
       for (const mName of modelsToTry) {
+        if (isCancelledRef.current) return;
         const apiModelName = mName === 'gemini-3-flash' ? 'gemini-3-flash-preview' : mName;
         try {
           const model = genAI.getGenerativeModel({
@@ -676,12 +686,15 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             },
           });
           result = await model.generateContent(contents);
+          if (isCancelledRef.current) return;
           break;
         } catch (err: any) {
+          if (isCancelledRef.current) return;
           console.warn(`Generation failed with model ${mName}, trying next...`, err);
           lastError = err;
         }
       }
+      if (isCancelledRef.current) return;
       if (!result) throw lastError || new Error('All models failed');
 
       const responseText = result.response.text();
@@ -691,11 +704,13 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       setProgressPercentage(100);
       
       setTimeout(() => {
+        if (isCancelledRef.current) return;
         onGenerate(lessonPlan);
         setStatusMsg({ type: 'success', text: 'Lesson plan generated successfully! Copy-paste ready.' });
         setLoading(false);
       }, 800);
     } catch (error: any) {
+      if (isCancelledRef.current) return;
       console.error('Generation failed:', error);
       setStatusMsg({ type: 'error', text: `Generation failed: ${error.message}. Try changing the Gemini model in Block A.` });
       setLoading(false);
@@ -1457,17 +1472,26 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               </p>
             </div>
 
-            <div className="w-full space-y-2">
-              <div className="flex justify-between text-xs font-bold text-emerald-800">
-                <span>Progress</span>
-                <span>{progressPercentage}%</span>
+            <div className="w-full space-y-4">
+              <div className="space-y-2">
+                <div className="flex justify-between text-xs font-bold text-emerald-800">
+                  <span>Progress</span>
+                  <span>{progressPercentage}%</span>
+                </div>
+                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div 
+                    className="bg-emerald-600 h-full rounded-full transition-all duration-300 ease-out" 
+                    style={{ width: `${progressPercentage}%` }}
+                  ></div>
+                </div>
               </div>
-              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                <div 
-                  className="bg-emerald-600 h-full rounded-full transition-all duration-300 ease-out" 
-                  style={{ width: `${progressPercentage}%` }}
-                ></div>
-              </div>
+              <button
+                type="button"
+                onClick={handleCancelGeneration}
+                className="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-800 border border-rose-200 transition-colors font-bold text-xs py-2 px-4 rounded-lg shadow-sm active:scale-95"
+              >
+                Cancel Generation
+              </button>
             </div>
             
             <p className="text-[10px] text-gray-400 italic">
