@@ -24,71 +24,74 @@ export interface LessonPlan {
 
 export interface DepEdLessonPlan {
   header: {
-    teachers: string;
+    subject_header: string; // LESSON PLAN IN [SUBJECT NAME]
+    lesson_title: string;
     learning_area: string;
-    grade_level: string;
-    section_and_time: string;
-  };
-  curriculum_alignment: {
-    learning_competencies: string[];
-    instructional_matrix: {
-      session_1: InstructionalMatrixSession;
-      session_2: InstructionalMatrixSession;
-      session_3: InstructionalMatrixSession;
-      session_4?: InstructionalMatrixSession;
-    };
-  };
-  learning_resources: {
-    session_1: string[];
-    session_2: string[];
-    session_3: string[];
-    session_4?: string[];
-    emergency_alternatives: string;
-  };
-  instructional_flow_session_1: InstructionalFlowSession;
-  instructional_flow_session_2?: InstructionalFlowSession;
-  instructional_flow_session_3?: InstructionalFlowSession;
-  instructional_flow_session_4?: InstructionalFlowSession;
-  integration_and_assessment: {
-    opportunities_for_integration: string;
-    formative_assessment_tasks: string;
-    extended_learning_opportunities: string;
-    parent_guide_questions: string;
-  };
-  self_check_compliance: {
-    objectives_aligned: boolean;
-    learning_design_embedded: boolean;
-    assessment_strategies_met: boolean;
-    inclusion_present: boolean;
-  };
-  footer: {
+    teachers: string;
+    grade_level_section: string;
+    no_of_sessions: number;
+    references: string[];
     declaration_of_ai_use: string;
-    signatories: {
-      prepared_by: { name: string; title: string };
-      checked_by: { name: string; title: string };
-      reviewed_by: { name: string; title: string };
-      noted_by: { name: string; title: string };
+  };
+  intentions: {
+    intentions_block: string;
+    learner_centric_context_reminder: string;
+    curriculum_standards: {
+      learning_competency: string;
+      content_standard: string;
+      performance_standard: string;
     };
   };
-}
-
-export interface InstructionalMatrixSession {
-  smaller_knowledge_tasks: string;
-  evidence_of_learning: string;
-  applicable_standards: string;
-}
-
-export interface InstructionalFlowSession {
-  pre_lesson: {
-    teacher_action: string;
-    learner_readiness: string;
+  session_matrix: {
+    [sessionKey: string]: { // session_1, session_2, etc.
+      learning_objectives: string;
+      learner_context: string;
+    };
   };
-  learning_experience: {
-    activity: string;
-    objectives_clarity: string;
-    guided_practice: string;
-    mastery_check: string;
-    collaboration_inclusion: string;
+  learning_experience_journey: {
+    [sessionKey: string]: {
+      pre_lesson: string;
+      flow: {
+        activities: string;
+        design_principles_notes: string;
+      };
+      learning_resources: {
+        assets: string[];
+        contingency_clause: string;
+      };
+      integration_grid: {
+        entrepreneurship: string;
+        work_immersion: string;
+        mathematics: string;
+        science: string;
+      };
+    };
+  };
+  continuous_evaluation: {
+    [sessionKey: string]: {
+      formative_assessment: string;
+      feedback_system: string;
+    };
+  };
+  ways_forward: {
+    extended_learning_opportunities: string;
+    reflections: {
+      self_evaluation: string;
+      emerging_interests: string;
+      coaching_escalation: string;
+    };
+  };
+  self_check_rubric: {
+    intentions_clearly_stated: { state: string; justification: string };
+    intentions_coherent: { state: string; justification: string };
+    learning_experience_clear: { state: string; justification: string };
+    learning_experience_embedded_principles: { state: string; justification: string };
+    learning_experience_integration: { state: string; justification: string };
+    learning_experience_inclusive: { state: string; justification: string };
+    assessment_strategies_integrated: { state: string; justification: string };
+    assessment_strategies_successful: { state: string; justification: string };
+    interventions_actionable: { state: string; justification: string };
+    coaching_session_notes: string;
   };
 }
 

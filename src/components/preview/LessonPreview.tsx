@@ -11,6 +11,7 @@ interface LessonPreviewProps {
 
 export default function LessonPreview({ data }: LessonPreviewProps) {
   const [copied, setCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState<'admin' | 'matrix' | 'flow' | 'evaluation' | 'rubric'>('admin');
 
   if (!data) {
     return (
@@ -30,14 +31,10 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
     );
   }
 
-  // Dynamically determine the session keys present in the generated instructional matrix
-  const matrix = data.curriculum_alignment?.instructional_matrix || {};
-  const activeSessions: string[] = [];
-  if (matrix.session_1) activeSessions.push('session_1');
-  if (matrix.session_2) activeSessions.push('session_2');
-  if (matrix.session_3) activeSessions.push('session_3');
-  if (matrix.session_4) activeSessions.push('session_4');
-  if ((matrix as any).session_5) activeSessions.push('session_5');
+  const sessionMatrix = data.session_matrix || {};
+  const activeSessions = Object.keys(sessionMatrix)
+    .filter((k) => k.startsWith('session_'))
+    .sort();
 
   // Trigger PDF print in a new window using the PDFTemplate component
   const handleExportPDF = () => {
@@ -101,6 +98,7 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col h-full text-xs">
+      {/* Header bar */}
       <div className="bg-[#1E7E34] px-6 py-4 flex justify-between items-center shrink-0 shadow-sm">
         <div className="flex items-center gap-2">
           <span className="p-1.5 bg-emerald-700 rounded-lg text-emerald-100">
@@ -134,190 +132,407 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
           </button>
         </div>
       </div>
+
+      {/* Tabs list */}
+      <div className="bg-slate-100 border-b border-gray-200 flex text-[10px] font-bold uppercase shrink-0">
+        <button
+          onClick={() => setActiveTab('admin')}
+          className={`flex-1 py-2.5 text-center border-b-2 transition-all ${
+            activeTab === 'admin' ? 'border-[#1E7E34] text-[#1E7E34] bg-white' : 'border-transparent text-gray-500 hover:text-gray-800'
+          }`}
+        >
+          1 & 2. Metadata & Intentions
+        </button>
+        <button
+          onClick={() => setActiveTab('matrix')}
+          className={`flex-1 py-2.5 text-center border-b-2 transition-all ${
+            activeTab === 'matrix' ? 'border-[#1E7E34] text-[#1E7E34] bg-white' : 'border-transparent text-gray-500 hover:text-gray-800'
+          }`}
+        >
+          3. Session Matrix
+        </button>
+        <button
+          onClick={() => setActiveTab('flow')}
+          className={`flex-1 py-2.5 text-center border-b-2 transition-all ${
+            activeTab === 'flow' ? 'border-[#1E7E34] text-[#1E7E34] bg-white' : 'border-transparent text-gray-500 hover:text-gray-800'
+          }`}
+        >
+          4. Experience Journey
+        </button>
+        <button
+          onClick={() => setActiveTab('evaluation')}
+          className={`flex-1 py-2.5 text-center border-b-2 transition-all ${
+            activeTab === 'evaluation' ? 'border-[#1E7E34] text-[#1E7E34] bg-white' : 'border-transparent text-gray-500 hover:text-gray-800'
+          }`}
+        >
+          5 & 6. Evaluation & Reflection
+        </button>
+        <button
+          onClick={() => setActiveTab('rubric')}
+          className={`flex-1 py-2.5 text-center border-b-2 transition-all ${
+            activeTab === 'rubric' ? 'border-[#1E7E34] text-[#1E7E34] bg-white' : 'border-transparent text-gray-500 hover:text-gray-800'
+          }`}
+        >
+          7. Self-Check Rubric
+        </button>
+      </div>
       
-      <div className="p-8 flex-1 overflow-y-auto space-y-8 max-w-none bg-white">
-        {/* I. Header Information */}
-        <section>
-          <table className="w-full border-collapse border border-black">
-            <tbody>
-              <tr>
-                <td className="border border-black p-2 font-bold bg-gray-50 w-1/4">Teacher(s)</td>
-                <td className="border border-black p-2 w-1/4 text-gray-800">{data.header?.teachers || ''}</td>
-                <td className="border border-black p-2 font-bold bg-gray-50 w-1/4">Learning Area</td>
-                <td className="border border-black p-2 w-1/4 text-gray-800">{data.header?.learning_area || ''}</td>
-              </tr>
-              <tr>
-                <td className="border border-black p-2 font-bold bg-gray-50">Grade Level</td>
-                <td className="border border-black p-2 text-gray-800">{data.header?.grade_level || ''}</td>
-                <td className="border border-black p-2 font-bold bg-gray-50">Section and Time</td>
-                <td className="border border-black p-2 text-gray-800">{data.header?.section_and_time || ''}</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
+      {/* Tab Panels */}
+      <div className="p-6 flex-1 overflow-y-auto bg-white space-y-6">
+        
+        {/* Tab 1: Administrative & Intentions */}
+        {activeTab === 'admin' && (
+          <div className="space-y-6">
+            <div>
+              <h3 className="text-center font-extrabold text-sm uppercase text-gray-800 border-b-2 border-emerald-600 pb-1.5 mb-3">
+                {data.header?.subject_header || 'LESSON PLAN'}
+              </h3>
+              <table className="w-full border-collapse border border-gray-300">
+                <tbody>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50 w-1/3">Lesson Title</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{data.header?.lesson_title || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50">Learning Area/s</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{data.header?.learning_area || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50">Name of Teacher/s</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{data.header?.teachers || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50">Grade Level and Section</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{data.header?.grade_level_section || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50">No. of Sessions</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">
+                      {data.header?.no_of_sessions || activeSessions.length} Session(s)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50">References</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">
+                      {data.header?.references && data.header.references.length > 0 ? (
+                        <ul className="list-disc pl-4 space-y-0.5">
+                          {data.header.references.map((r, i) => <li key={i}>{r}</li>)}
+                        </ul>
+                      ) : 'N/A'}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50">Declaration of AI Use</td>
+                    <td className="border border-gray-300 p-2 text-gray-600 italic leading-relaxed">{data.header?.declaration_of_ai_use || ''}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
-        {/* II. Curriculum Alignment */}
-        <section className="space-y-4">
-          <h3 className="text-xs font-bold uppercase border-b-2 border-[#1E7E34] pb-1 text-[#1E7E34]">II. Curriculum Alignment</h3>
-          <div className="p-3 border border-black mb-4 bg-slate-50/50 rounded">
-            <h4 className="font-bold underline mb-1">Learning Competencies:</h4>
-            <ul className="list-disc list-inside space-y-1 text-gray-800 font-medium">
-              {data.curriculum_alignment?.learning_competencies?.map((c, i) => (
-                <li key={i}>{c}</li>
-              )) || <li>No competencies defined</li>}
-            </ul>
+            <div className="space-y-4">
+              <h4 className="text-xs font-bold uppercase border-b border-emerald-100 pb-1 text-emerald-800">
+                2. Core Intentions & Standards Alignment
+              </h4>
+              <div className="p-3 border border-emerald-200 bg-emerald-50/20 rounded space-y-3">
+                <div>
+                  <h5 className="font-bold underline text-emerald-900 mb-0.5">Intentions Block:</h5>
+                  <p className="text-gray-800 text-[11px] leading-relaxed">{data.intentions?.intentions_block || ''}</p>
+                </div>
+                <div className="pt-2 border-t border-emerald-100/50 text-gray-600 italic text-[10px]">
+                  <strong>Learner-Centric Context Reminder:</strong> {data.intentions?.learner_centric_context_reminder || ''}
+                </div>
+              </div>
+
+              <table className="w-full border-collapse border border-gray-300">
+                <tbody>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50 w-1/3">Learning Competencies</td>
+                    <td className="border border-gray-300 p-2 text-gray-800 font-medium">{data.intentions?.curriculum_standards?.learning_competency || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50">Content Standard</td>
+                    <td className="border border-gray-300 p-2 text-gray-800">{data.intentions?.curriculum_standards?.content_standard || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50">Performance Standard</td>
+                    <td className="border border-gray-300 p-2 text-gray-800">{data.intentions?.curriculum_standards?.performance_standard || ''}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
+        )}
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse border border-black">
-              <thead>
-                <tr className="bg-gray-100 uppercase text-[10px] font-bold">
-                  <th className="border border-black p-2 w-1/5">Instructional Matrix</th>
-                  {activeSessions.map((session, idx) => (
-                    <th key={session} className="border border-black p-2">
-                      Session {idx + 1} {session === 'session_4' && activeSessions.length === 4 ? '(Enrichment)' : session === 'session_5' ? '(Enrichment)' : ''}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td className="border border-black p-2 font-bold bg-gray-50">Smaller Knowledge Tasks</td>
-                  {activeSessions.map((session) => (
-                    <td key={session} className="border border-black p-2 text-gray-800">
-                      {(matrix as any)[session]?.smaller_knowledge_tasks || ''}
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <td className="border border-black p-2 font-bold bg-gray-50">Evidence of Learning</td>
-                  {activeSessions.map((session) => (
-                    <td key={session} className="border border-black p-2 text-gray-800">
-                      {(matrix as any)[session]?.evidence_of_learning || ''}
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <td className="border border-black p-2 font-bold bg-gray-50">Applicable Standards</td>
-                  {activeSessions.map((session) => (
-                    <td key={session} className="border border-black p-2 text-gray-800">
-                      {(matrix as any)[session]?.applicable_standards || ''}
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
+        {/* Tab 2: Session Matrix */}
+        {activeTab === 'matrix' && (
+          <div className="space-y-4">
+            <h3 className="text-xs font-bold uppercase border-b border-emerald-100 pb-1 text-emerald-800">
+              3. Session Matrix (Objectives & Learner Context)
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse border border-gray-300">
+                <thead>
+                  <tr className="bg-slate-50 uppercase text-[10px] font-bold">
+                    <th className="border border-gray-300 p-2 w-[18%]">Component Row</th>
+                    {activeSessions.map((session, idx) => (
+                      <th key={session} className="border border-gray-300 p-2">
+                        Session {idx + 1}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50 text-center">Learning Objectives</td>
+                    {activeSessions.map((session) => (
+                      <td key={session} className="border border-gray-300 p-2 align-top text-gray-800 leading-relaxed">
+                        {sessionMatrix[session]?.learning_objectives || ''}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50 text-center">Learner Context</td>
+                    {activeSessions.map((session) => (
+                      <td key={session} className="border border-gray-300 p-2 align-top text-gray-800 leading-relaxed">
+                        {sessionMatrix[session]?.learner_context || ''}
+                      </td>
+                    ))}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-        </section>
+        )}
 
-        {/* III. Learning Resources */}
-        <section className="space-y-4">
-          <h3 className="text-xs font-bold uppercase border-b-2 border-[#1E7E34] pb-1 text-[#1E7E34]">III. Learning Resources</h3>
-          <table className="w-full border-collapse border border-black">
-            <thead>
-              <tr className="bg-gray-100 text-center font-bold">
-                {activeSessions.map((session, idx) => (
-                  <th key={session} className="border border-black p-2">Session {idx + 1}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                {activeSessions.map((session) => (
-                  <td key={session} className="border border-black p-2 align-top text-gray-800">
-                    <ul className="list-disc list-inside space-y-0.5">
-                      {(data.learning_resources as any)?.[session]?.map((r: string, i: number) => <li key={i}>{r}</li>)}
-                    </ul>
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <td colSpan={activeSessions.length} className="border border-black p-2 bg-gray-50 text-gray-800">
-                  <strong>Emergency Alternatives:</strong> {data.learning_resources?.emergency_alternatives || ''}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-
-        {/* IV. Instructional Flow */}
-        <section className="space-y-4">
-          <h3 className="text-xs font-bold uppercase border-b-2 border-[#1E7E34] pb-1 text-[#1E7E34]">IV. Instructional Flow</h3>
-          {activeSessions.map((sessionKey, idx) => {
-            const flow = data[`instructional_flow_${sessionKey}` as keyof DepEdLessonPlan] as any;
-            if (!flow) return null;
+        {/* Tab 3: Learning Experience Journey */}
+        {activeTab === 'flow' && (
+          <div className="space-y-6">
+            <h3 className="text-xs font-bold uppercase border-b border-emerald-100 pb-1 text-emerald-800">
+              4. The Learning Experience Journey
+            </h3>
             
-            return (
-              <div key={sessionKey} className="border border-black p-4 space-y-4 bg-slate-50/20 rounded">
-                <h4 className="font-bold uppercase text-emerald-800 border-b border-emerald-100 pb-1 text-xs">
-                  Session {idx + 1} Flow
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <p className="font-bold underline text-gray-700">Pre-Lesson:</p>
-                    <p className="text-gray-800"><strong>Teacher Action:</strong> {flow?.pre_lesson?.teacher_action || ''}</p>
-                    <p className="text-gray-800"><strong>Learner Readiness:</strong> {flow?.pre_lesson?.learner_readiness || ''}</p>
+            <div className="space-y-6">
+              {activeSessions.map((session, idx) => {
+                const journey = data.learning_experience_journey?.[session];
+                if (!journey) return null;
+
+                return (
+                  <div key={session} className="border border-emerald-100 bg-emerald-50/5 p-4 rounded-lg space-y-4">
+                    <h4 className="font-extrabold uppercase text-[#1E7E34] border-b border-emerald-100 pb-1 text-xs">
+                      Session {idx + 1} Journey
+                    </h4>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-4">
+                        <div>
+                          <span className="font-bold text-gray-700 uppercase block mb-1">A. Pre-Lesson (Introductory Set)</span>
+                          <p className="text-gray-800 leading-relaxed bg-white p-2 border border-gray-100 rounded">{journey.pre_lesson || ''}</p>
+                        </div>
+                        <div>
+                          <span className="font-bold text-gray-700 uppercase block mb-1">C. Learning Resources</span>
+                          <div className="bg-white p-3 border border-gray-100 rounded space-y-2">
+                            <ul className="list-disc pl-4 space-y-1 text-gray-800 font-medium">
+                              {journey.learning_resources?.assets?.map((asset, i) => (
+                                <li key={i}>{asset}</li>
+                              )) || <li>N/A</li>}
+                            </ul>
+                            <p className="text-[10px] text-red-800 bg-red-50 p-1.5 rounded italic">
+                              <strong>Contingency Option:</strong> {journey.learning_resources?.contingency_clause || ''}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-4">
+                        <div>
+                          <span className="font-bold text-gray-700 uppercase block mb-1">B. Flow (Core Activities & Principles)</span>
+                          <div className="space-y-2">
+                            <p className="text-gray-800 leading-relaxed bg-white p-2 border border-gray-100 rounded">
+                              <strong>Activities:</strong> {journey.flow?.activities || ''}
+                            </p>
+                            <p className="text-[10px] text-slate-600 bg-slate-50 p-2 rounded italic border border-slate-100">
+                              <strong>Design Principles Embedded:</strong> {journey.flow?.design_principles_notes || ''}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div>
+                          <span className="font-bold text-gray-700 uppercase block mb-1">D. Integration Grid</span>
+                          <div className="bg-white border border-gray-100 rounded overflow-hidden">
+                            <table className="w-full border-collapse">
+                              <tbody>
+                                <tr className="border-b border-gray-100">
+                                  <td className="p-2 font-bold bg-slate-50 text-[10px] w-1/3">Entrepreneurship</td>
+                                  <td className="p-2 text-gray-800">{journey.integration_grid?.entrepreneurship || 'N/A'}</td>
+                                </tr>
+                                <tr className="border-b border-gray-100">
+                                  <td className="p-2 font-bold bg-slate-50 text-[10px]">Work Immersion</td>
+                                  <td className="p-2 text-gray-800">{journey.integration_grid?.work_immersion || 'N/A'}</td>
+                                </tr>
+                                <tr className="border-b border-gray-100">
+                                  <td className="p-2 font-bold bg-slate-50 text-[10px]">Mathematics</td>
+                                  <td className="p-2 text-gray-800">{journey.integration_grid?.mathematics || 'N/A'}</td>
+                                </tr>
+                                <tr>
+                                  <td className="p-2 font-bold bg-slate-50 text-[10px]">Science</td>
+                                  <td className="p-2 text-gray-800">{journey.integration_grid?.science || 'N/A'}</td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <p className="font-bold underline text-gray-700">Learning Experience:</p>
-                    <p className="text-gray-800"><strong>Activity:</strong> {flow?.learning_experience?.activity || ''}</p>
-                    <p className="text-gray-800"><strong>Objectives Clarity:</strong> {flow?.learning_experience?.objectives_clarity || ''}</p>
-                    <p className="text-gray-800"><strong>Guided Practice:</strong> {flow?.learning_experience?.guided_practice || ''}</p>
-                    <p className="text-gray-800"><strong>Mastery Check:</strong> {flow?.learning_experience?.mastery_check || ''}</p>
-                    <p className="text-gray-800"><strong>Collaboration & Inclusion:</strong> {flow?.learning_experience?.collaboration_inclusion || ''}</p>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Tab 4: Continuous Evaluation & Reflections */}
+        {activeTab === 'evaluation' && (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h3 className="text-xs font-bold uppercase border-b border-emerald-100 pb-1 text-emerald-800">
+                5. Continuous Evaluation (Assessment Block)
+              </h3>
+              <table className="w-full border-collapse border border-gray-300">
+                <thead>
+                  <tr className="bg-slate-50 uppercase text-[10px] font-bold">
+                    <th className="border border-gray-300 p-2 w-[18%]">Evaluation Component</th>
+                    {activeSessions.map((session, idx) => (
+                      <th key={session} className="border border-gray-300 p-2">
+                        Session {idx + 1}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50 text-center">Formative Assessment</td>
+                    {activeSessions.map((session) => (
+                      <td key={session} className="border border-gray-300 p-2 align-top text-gray-800 leading-relaxed">
+                        {data.continuous_evaluation?.[session]?.formative_assessment || ''}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2 font-bold bg-slate-50 text-center">Feedback Channel / System</td>
+                    {activeSessions.map((session) => (
+                      <td key={session} className="border border-gray-300 p-2 align-top text-gray-800 leading-relaxed">
+                        {data.continuous_evaluation?.[session]?.feedback_system || ''}
+                      </td>
+                    ))}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="space-y-4 pt-4 border-t border-gray-200">
+              <h3 className="text-xs font-bold uppercase border-b border-emerald-100 pb-1 text-emerald-800">
+                6. Ways Forward (Post-Lesson Reflection)
+              </h3>
+              <div className="bg-slate-50 p-4 rounded-lg space-y-4">
+                <div>
+                  <span className="font-bold text-gray-700 uppercase block mb-1">Extended Learning Opportunities</span>
+                  <p className="text-gray-800 leading-relaxed bg-white p-2 border border-gray-200 rounded">{data.ways_forward?.extended_learning_opportunities || ''}</p>
+                </div>
+                
+                <div>
+                  <span className="font-bold text-gray-700 uppercase block mb-1">Reflections & Self-Evaluation</span>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+                    <div className="bg-white p-3 border border-gray-200 rounded">
+                      <span className="font-bold text-emerald-700 text-[10px] uppercase block mb-1">Self-Evaluation Notes</span>
+                      <p className="text-gray-700 leading-relaxed">{data.ways_forward?.reflections?.self_evaluation || ''}</p>
+                    </div>
+                    <div className="bg-white p-3 border border-gray-200 rounded">
+                      <span className="font-bold text-emerald-700 text-[10px] uppercase block mb-1">Emerging Learner Interests</span>
+                      <p className="text-gray-700 leading-relaxed">{data.ways_forward?.reflections?.emerging_interests || ''}</p>
+                    </div>
+                    <div className="bg-white p-3 border border-gray-200 rounded">
+                      <span className="font-bold text-emerald-700 text-[10px] uppercase block mb-1">Coaching Session Prompts</span>
+                      <p className="text-gray-700 leading-relaxed">{data.ways_forward?.reflections?.coaching_escalation || ''}</p>
+                    </div>
                   </div>
                 </div>
               </div>
-            );
-          })}
-        </section>
-
-        {/* V. Integration and Assessment */}
-        <section className="space-y-4">
-          <h3 className="text-xs font-bold uppercase border-b-2 border-[#1E7E34] pb-1 text-[#1E7E34]">V. Integration and Assessment</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border border-black p-4 text-gray-800 bg-slate-50/10">
-            <p><strong>Integration Opportunities:</strong> {data.integration_and_assessment?.opportunities_for_integration || ''}</p>
-            <p><strong>Formative Assessment:</strong> {data.integration_and_assessment?.formative_assessment_tasks || ''}</p>
-            <p><strong>Extended Learning:</strong> {data.integration_and_assessment?.extended_learning_opportunities || ''}</p>
-            <p><strong>Parent Guide Questions:</strong> {data.integration_and_assessment?.parent_guide_questions || ''}</p>
-          </div>
-        </section>
-
-        {/* VI. Compliance Self-Check */}
-        <section className="space-y-4">
-          <h3 className="text-xs font-bold uppercase border-b-2 border-[#1E7E34] pb-1 text-[#1E7E34]">VI. Compliance Self-Check</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px]">
-            <div className="flex items-center space-x-2 border border-black p-2 bg-gray-50/50">
-              <span className={data.self_check_compliance?.objectives_aligned ? 'text-green-600 font-bold text-sm' : 'text-red-600'}>
-                {data.self_check_compliance?.objectives_aligned ? '✓' : '✗'}
-              </span>
-              <span className="font-medium text-gray-700">Objectives Aligned</span>
-            </div>
-            <div className="flex items-center space-x-2 border border-black p-2 bg-gray-50/50">
-              <span className={data.self_check_compliance?.learning_design_embedded ? 'text-green-600 font-bold text-sm' : 'text-red-600'}>
-                {data.self_check_compliance?.learning_design_embedded ? '✓' : '✗'}
-              </span>
-              <span className="font-medium text-gray-700">Learning Design Embedded</span>
-            </div>
-            <div className="flex items-center space-x-2 border border-black p-2 bg-gray-50/50">
-              <span className={data.self_check_compliance?.assessment_strategies_met ? 'text-green-600 font-bold text-sm' : 'text-red-600'}>
-                {data.self_check_compliance?.assessment_strategies_met ? '✓' : '✗'}
-              </span>
-              <span className="font-medium text-gray-700">Assessment Strategies Met</span>
-            </div>
-            <div className="flex items-center space-x-2 border border-black p-2 bg-gray-50/50">
-              <span className={data.self_check_compliance?.inclusion_present ? 'text-green-600 font-bold text-sm' : 'text-red-600'}>
-                {data.self_check_compliance?.inclusion_present ? '✓' : '✗'}
-              </span>
-              <span className="font-medium text-gray-700">Inclusion Present</span>
             </div>
           </div>
-        </section>
+        )}
 
-        {/* Footer & Disclosure */}
-        <footer className="mt-8 pt-4 border-t border-black space-y-4">
-          <p className="italic text-gray-600 text-[10px]">{data.footer?.declaration_of_ai_use || ''}</p>
-        </footer>
+        {/* Tab 5: Self-Check Rubric */}
+        {activeTab === 'rubric' && (
+          <div className="space-y-4">
+            <h3 className="text-xs font-bold uppercase border-b border-emerald-100 pb-1 text-emerald-800">
+              7. Lesson Planning Self-Check & Peer Coaching Rubric
+            </h3>
+            
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse border border-gray-300 text-[11px] leading-normal">
+                <thead>
+                  <tr className="bg-slate-50 uppercase text-[10px] font-bold text-center">
+                    <th className="border border-gray-300 p-2 w-[55%]">Evaluation Criterion</th>
+                    <th className="border border-gray-300 p-2 w-[15%]">State</th>
+                    <th className="border border-gray-300 p-2 w-[30%]">Justification / Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="border border-gray-300 p-2">Intentions are clearly stated, with appropriate learning competencies articulated.</td>
+                    <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.intentions_clearly_stated?.state || '[Not Yet]'}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.intentions_clearly_stated?.justification || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2">Intentions are evident across all sections, there is coherence.</td>
+                    <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.intentions_coherent?.state || '[Not Yet]'}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.intentions_coherent?.justification || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2">Learning experience is clear - another teacher can implement this lesson without additional explanation.</td>
+                    <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.learning_experience_clear?.state || '[Not Yet]'}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.learning_experience_clear?.justification || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2">Learning experience is well-designed, with intentionally embedded Learning Design Principles.</td>
+                    <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.learning_experience_embedded_principles?.state || '[Not Yet]'}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.learning_experience_embedded_principles?.justification || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2">Learning experience maximizes available opportunities for integration.</td>
+                    <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.learning_experience_integration?.state || '[Not Yet]'}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.learning_experience_integration?.justification || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2">Learning experience is inclusive, provides opportunities to support learners with disabilities, barriers, and unique contexts.</td>
+                    <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.learning_experience_inclusive?.state || '[Not Yet]'}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.learning_experience_inclusive?.justification || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2">Assessment strategies are integrated throughout the session to see learners' progress or if they need support.</td>
+                    <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.assessment_strategies_integrated?.state || '[Not Yet]'}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.assessment_strategies_integrated?.justification || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2">Assessment strategies generate evidence if learning is successful.</td>
+                    <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.assessment_strategies_successful?.state || '[Not Yet]'}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.assessment_strategies_successful?.justification || ''}</td>
+                  </tr>
+                  <tr>
+                    <td className="border border-gray-300 p-2">The following interventions are actionable, providing ways to extend or adjust learning based on reflections.</td>
+                    <td className="border border-gray-300 p-2 font-bold text-center text-emerald-700">{data.self_check_rubric?.interventions_actionable?.state || '[Not Yet]'}</td>
+                    <td className="border border-gray-300 p-2 text-gray-700">{data.self_check_rubric?.interventions_actionable?.justification || ''}</td>
+                  </tr>
+                  <tr className="bg-slate-50">
+                    <td className="border border-gray-300 p-2 font-bold">Notes for my instructional coaching session:</td>
+                    <td className="border border-gray-300 p-2 text-center font-bold text-gray-400">-</td>
+                    <td className="border border-gray-300 p-2 text-gray-800 italic leading-snug">{data.self_check_rubric?.coaching_session_notes || ''}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -39,59 +39,92 @@ export async function POST(req: NextRequest) {
       Return ONLY a JSON object with this exact structure based on the new DepEd 3-term template:
       {
         "header": {
-          "teachers": "[Placeholder for Teacher Name]",
+          "subject_header": "LESSON PLAN IN ${subject.toUpperCase()}",
+          "lesson_title": "[Placeholder for Lesson Title]",
           "learning_area": "${subject}",
-          "grade_level": "Senior High School",
-          "section_and_time": "[Placeholder for Section/Time]"
+          "teachers": "[Placeholder for Teacher Name]",
+          "grade_level_section": "Senior High School",
+          "no_of_sessions": 4,
+          "references": ["DepEd Budget of Work", "MATATAG Curriculum Guide"],
+          "declaration_of_ai_use": "I used AI to help organize the lesson sequence, polish wording, and align the DLL with the provided BOW, standards, and latest DLL template. I carefully reviewed and edited the content to ensure classroom safety, Philippine localization, learner needs, and DepEd guidelines."
         },
-        "curriculum_alignment": {
-          "learning_competencies": ${JSON.stringify(relevantWeek.competencies)},
-          "instructional_matrix": {
-            "session_1": { "smaller_knowledge_tasks": "...", "evidence_of_learning": "...", "applicable_standards": "..." },
-            "session_2": { "smaller_knowledge_tasks": "...", "evidence_of_learning": "...", "applicable_standards": "..." },
-            "session_3": { "smaller_knowledge_tasks": "...", "evidence_of_learning": "...", "applicable_standards": "..." },
-            "session_4": { "smaller_knowledge_tasks": "Enrichment/Extension activity details", "evidence_of_learning": "...", "applicable_standards": "..." }
+        "intentions": {
+          "intentions_block": "Explicit overarching educational target that learners must master by the end of the lesson block. Keep definitions clear, simple, and aligned with competencies.",
+          "learner_centric_context_reminder": "Designers must understand the learners' evolving local context and design around it to ensure lessons connect natively with their daily lived realities.",
+          "curriculum_standards": {
+            "learning_competency": ${JSON.stringify(relevantWeek.competencies.join(', '))},
+            "content_standard": "Aligned content standards expectations",
+            "performance_standard": "Aligned performance standards expectations"
           }
         },
-        "learning_resources": {
-          "session_1": ["Resource 1", "Resource 2"],
-          "session_2": ["Resource 1", "Resource 2"],
-          "session_3": ["Resource 1", "Resource 2"],
-          "session_4": ["Enrichment Resource"],
-          "emergency_alternatives": "Alternative activities in case of power interruption or other emergencies"
-        },
-        "instructional_flow_session_1": {
-          "pre_lesson": { "teacher_action": "...", "learner_readiness": "..." },
-          "learning_experience": { "activity": "...", "objectives_clarity": "...", "guided_practice": "...", "mastery_check": "...", "collaboration_inclusion": "..." }
-        },
-        "instructional_flow_session_2": {
-          "pre_lesson": { "teacher_action": "...", "learner_readiness": "..." },
-          "learning_experience": { "activity": "...", "objectives_clarity": "...", "guided_practice": "...", "mastery_check": "...", "collaboration_inclusion": "..." }
-        },
-        "instructional_flow_session_3": {
-          "pre_lesson": { "teacher_action": "...", "learner_readiness": "..." },
-          "learning_experience": { "activity": "...", "objectives_clarity": "...", "guided_practice": "...", "mastery_check": "...", "collaboration_inclusion": "..." }
-        },
-        "integration_and_assessment": {
-          "opportunities_for_integration": "...",
-          "formative_assessment_tasks": "...",
-          "extended_learning_opportunities": "...",
-          "parent_guide_questions": "..."
-        },
-        "self_check_compliance": {
-          "objectives_aligned": true,
-          "learning_design_embedded": true,
-          "assessment_strategies_met": true,
-          "inclusion_present": true
-        },
-        "footer": {
-          "declaration_of_ai_use": "AI was used in the formulation of this lesson plan. See DO 3 s.2026 Annex A.",
-          "signatories": {
-            "prepared_by": { "name": "", "title": "Teacher I" },
-            "checked_by": { "name": "", "title": "Master Teacher I" },
-            "reviewed_by": { "name": "", "title": "Head Teacher III" },
-            "noted_by": { "name": "", "title": "School Principal II" }
+        "session_matrix": {
+          "session_1": {
+            "learning_objectives": "Specify the smaller, discrete blocks of knowledge, practical skills, or actionable tasks derived from the competency that learners will work on and exhibit by the end of Session 1.",
+            "learner_context": "Direct observations of current learner cohorts for Session 1: recent performance trends, behavior, strengths, cultural/vocational interests, and potential barriers to learning."
+          },
+          "session_2": {
+            "learning_objectives": "...",
+            "learner_context": "..."
+          },
+          "session_3": {
+            "learning_objectives": "...",
+            "learner_context": "..."
+          },
+          "session_4": {
+            "learning_objectives": "Enrichment/Extension learning objectives",
+            "learner_context": "Direct observations for Session 4 enrichment cohort"
           }
+        },
+        "learning_experience_journey": {
+          "session_1": {
+            "pre_lesson": "Detail the introductory routine or anticipatory set for Session 1.",
+            "flow": {
+              "activities": "Detailed, step-by-step description of the main learning activities for Session 1.",
+              "design_principles_notes": "Specify how the 7 mandatory principles are integrated: 1) explicit objectives, 2) guided practice and scaffolds before independent work, 3) well-being and mastery checks, 4) past competency connections, 5) structured collaboration, 6) metacognitive reflection checkpoints, and 7) layout inclusion for diverse learner profiles."
+            },
+            "learning_resources": {
+              "assets": ["Reference item or asset required for Session 1"],
+              "contingency_clause": "Specify the adaptive alternative or option for Session 1 in case of emergencies or disruptions."
+            },
+            "integration_grid": {
+              "entrepreneurship": "Linkage to business application, asset monetization, or local market solutions, or 'N/A' if not applicable.",
+              "work_immersion": "Contextualization to industrial settings, on-the-job protocols, or 'N/A' if not applicable.",
+              "mathematics": "Applied quantitative tracking, logic gates, formula calculations, or 'N/A' if not applicable.",
+              "science": "Technical theory, hardware physics, diagnostic methodology, or 'N/A' if not applicable."
+            }
+          },
+          "session_2": { "pre_lesson": "...", "flow": { "activities": "...", "design_principles_notes": "..." }, "learning_resources": { "assets": ["..."], "contingency_clause": "..." }, "integration_grid": { "entrepreneurship": "...", "work_immersion": "...", "mathematics": "...", "science": "..." } },
+          "session_3": { "pre_lesson": "...", "flow": { "activities": "...", "design_principles_notes": "..." }, "learning_resources": { "assets": ["..."], "contingency_clause": "..." }, "integration_grid": { "entrepreneurship": "...", "work_immersion": "...", "mathematics": "...", "science": "..." } },
+          "session_4": { "pre_lesson": "...", "flow": { "activities": "...", "design_principles_notes": "..." }, "learning_resources": { "assets": ["..."], "contingency_clause": "..." }, "integration_grid": { "entrepreneurship": "...", "work_immersion": "...", "mathematics": "...", "science": "..." } }
+        },
+        "continuous_evaluation": {
+          "session_1": {
+            "formative_assessment": "Detail specific diagnostic tasks, quizzes, or milestones for Session 1.",
+            "feedback_system": "Actionable channels or feedback systems for Session 1."
+          },
+          "session_2": { "formative_assessment": "...", "feedback_system": "..." },
+          "session_3": { "formative_assessment": "...", "feedback_system": "..." },
+          "session_4": { "formative_assessment": "...", "feedback_system": "..." }
+        },
+        "ways_forward": {
+          "extended_learning_opportunities": "Concrete suggestions for learning experiences outside the classroom or after class hours.",
+          "reflections": {
+            "self_evaluation": "Self-evaluation notes detailing what needs structural adjustment.",
+            "emerging_interests": "Emerging learner interests observed during execution.",
+            "coaching_escalation": "Explicit prompts or items to escalate to the Instructional Coach or Master Teacher."
+          }
+        },
+        "self_check_rubric": {
+          "intentions_clearly_stated": { "state": "Yes", "justification": "Self-check statement" },
+          "intentions_coherent": { "state": "Yes", "justification": "Self-check statement" },
+          "learning_experience_clear": { "state": "Yes", "justification": "Self-check statement" },
+          "learning_experience_embedded_principles": { "state": "Yes", "justification": "Self-check statement" },
+          "learning_experience_integration": { "state": "Yes", "justification": "Self-check statement" },
+          "learning_experience_inclusive": { "state": "Yes", "justification": "Self-check statement" },
+          "assessment_strategies_integrated": { "state": "Yes", "justification": "Self-check statement" },
+          "assessment_strategies_successful": { "state": "Yes", "justification": "Self-check statement" },
+          "interventions_actionable": { "state": "Yes", "justification": "Self-check statement" },
+          "coaching_session_notes": "Notes for my instructional coaching session: Shared insights, target milestones, and specific areas requesting administrative support."
         }
       }
       

@@ -546,61 +546,83 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         Return ONLY a JSON object matching this exact structure:
         {
           "header": {
-            "teachers": "${designedByTeacher}",
+            "subject_header": "LESSON PLAN IN ${learningArea.toUpperCase()}",
+            "lesson_title": "${nameOfLesson || 'Auto-generated Lesson'}",
             "learning_area": "${learningArea}",
-            "grade_level": "Grade ${gradeLevel}",
-            "section_and_time": "${nameOfLesson || 'Section 11/12'}"
+            "teachers": "${designedByTeacher}",
+            "grade_level_section": "${gradeLevel}",
+            "no_of_sessions": ${noOfSessions},
+            "references": ${JSON.stringify(referenceList)},
+            "declaration_of_ai_use": "I used AI to help organize the lesson sequence, polish wording, and align the DLL with the provided BOW, standards, and latest DLL template. I carefully reviewed and edited the content to ensure classroom safety, Philippine localization, learner needs, and DepEd guidelines."
           },
-          "curriculum_alignment": {
-            "learning_competencies": [${JSON.stringify(learningCompetency)}],
-            "instructional_matrix": {
-              ${Array.from({ length: noOfSessions }, (_, idx) => {
-                const s = `session_${idx + 1}`;
-                return `"${s}": { 
-                  "smaller_knowledge_tasks": "Highly specific, concrete knowledge sub-tasks or enabling sub-competencies for session ${idx + 1}", 
-                  "evidence_of_learning": "Specific evidence/activities the learner will submit or show to demonstrate mastery in session ${idx + 1}", 
-                  "applicable_standards": "Pedagogical content standard indicator being targeted in session ${idx + 1}" 
-                }`;
-              }).join(',\n')}
+          "intentions": {
+            "intentions_block": "Explicit overarching educational target that learners must master by the end of the lesson block. Keep definitions clear, simple, and aligned with the General Objectives: ${generalObjectives || 'Auto-generate based on competencies'}.",
+            "learner_centric_context_reminder": "Designers must understand the learners' evolving local context and design around it to ensure lessons connect natively with their daily lived realities. Cohort profile: ${learnerContext}.",
+            "curriculum_standards": {
+              "learning_competency": ${JSON.stringify(learningCompetency)},
+              "content_standard": ${JSON.stringify(contentStandards)},
+              "performance_standard": ${JSON.stringify(performanceStandards)}
             }
           },
-          "learning_resources": {
+          "session_matrix": {
             ${Array.from({ length: noOfSessions }, (_, idx) => {
               const s = `session_${idx + 1}`;
-              return `"${s}": ["Specific reference book chapter, video link, or resource list item A for session ${idx + 1}", "Resource B"]`;
-            }).join(',\n')},
-            "emergency_alternatives": "Specific alternative task or offline backup activity for students in case of browser/power issues"
+              return `"${s}": {
+                "learning_objectives": "Specify the smaller, discrete blocks of knowledge, practical skills, or actionable tasks derived from the competency that learners will work on and exhibit by the end of Session ${idx + 1}.",
+                "learner_context": "Direct observations of current learner cohorts for Session ${idx + 1}: recent performance trends, behavior, strengths, cultural/vocational interests, and potential barriers to learning."
+              }`;
+            }).join(',\n')}
           },
-          ${Array.from({ length: noOfSessions }, (_, idx) => {
-            const s = `instructional_flow_session_${idx + 1}`;
-            return `"${s}": {
-              "pre_lesson": { 
-                "teacher_action": "How the teacher opens the session, reviews previous competencies, and introduces objectives", 
-                "learner_readiness": "Diagnostic/quick checks to verify student readiness before jumping into the code or lesson" 
-              },
-              "learning_experience": { 
-                "activity": "Detailed, step-by-step description of the main learning activities for session ${idx + 1}", 
-                "objectives_clarity": "How students are made aware of the goals", 
-                "guided_practice": "How the teacher guides and supports coding/computational steps", 
-                "mastery_check": "Checking for understanding during class", 
-                "collaboration_inclusion": "Differentiated tasks or cooperative learning steps ensuring inclusion" 
-              }
-            }`;
-          }).join(',\n')},
-          "integration_and_assessment": {
-            "opportunities_for_integration": "Specific interdisciplinary or cross-curriculum links (e.g. math logic, career values)",
-            "formative_assessment_tasks": "Concrete assessment items or quick check questions corresponding to the competencies",
-            "extended_learning_opportunities": "Homework, projects, or enrichment tasks",
-            "parent_guide_questions": "3 simple questions parents/guardians can ask the learner to reinforce concepts"
+          "learning_experience_journey": {
+            ${Array.from({ length: noOfSessions }, (_, idx) => {
+              const s = `session_${idx + 1}`;
+              return `"${s}": {
+                "pre_lesson": "Detail the introductory routine or anticipatory set for Session ${idx + 1}. Describe exactly how you will capture attention, activate prior knowledge, check prerequisite compliance, and get learners ready.",
+                "flow": {
+                  "activities": "Detailed, step-by-step description of the main learning activities for Session ${idx + 1}, illustrating the sequential instructional pathway to achieve the session's specific objectives.",
+                  "design_principles_notes": "Specify how the 7 mandatory principles are integrated: 1) explicit objectives, 2) guided practice and scaffolds before independent work, 3) well-being and mastery checks, 4) past competency connections, 5) structured collaboration, 6) metacognitive reflection checkpoints, and 7) layout inclusion for diverse learner profiles."
+                },
+                "learning_resources": {
+                  "assets": ["Specific reference item or asset required for Session ${idx + 1}"],
+                  "contingency_clause": "Specify the adaptive alternative or option for Session ${idx + 1} in case of emergencies, infrastructure failure (power cuts, tool shortages), or sudden disruptions."
+                },
+                "integration_grid": {
+                  "entrepreneurship": "Linkage to business application, asset monetization, or local market solutions, or 'N/A' if not applicable.",
+                  "work_immersion": "Contextualization to industrial settings, on-the-job protocols, or 'N/A' if not applicable.",
+                  "mathematics": "Applied quantitative tracking, logic gates, formula calculations, or 'N/A' if not applicable.",
+                  "science": "Technical theory, hardware physics, diagnostic methodology, or 'N/A' if not applicable."
+                }
+              }`;
+            }).join(',\n')}
           },
-          "self_check_compliance": {
-            "objectives_aligned": true,
-            "learning_design_embedded": true,
-            "assessment_strategies_met": true,
-            "inclusion_present": true
+          "continuous_evaluation": {
+            ${Array.from({ length: noOfSessions }, (_, idx) => {
+              const s = `session_${idx + 1}`;
+              return `"${s}": {
+                "formative_assessment": "Detail specific diagnostic tasks, ongoing processing questions, synchronous quizzes, or performance-based verification milestones for Session ${idx + 1} to reveal active progress.",
+                "feedback_system": "Specify the actionable channels or feedback systems where learners can safely ask for real-time guidance or support during Session ${idx + 1}."
+              }`;
+            }).join(',\n')}
           },
-          "footer": {
-            "declaration_of_ai_use": "AI (Gemini) was used in the formulation of this lesson plan based on DepEd DO 3 s.2026."
+          "ways_forward": {
+            "extended_learning_opportunities": "Concrete suggestions for learning experiences outside the classroom or after class hours (remediation toolkits, supplementary documentation, advanced sandboxes) to support struggling learners or enrich high-achievers.",
+            "reflections": {
+              "self_evaluation": "Self-evaluation notes detailing what needs structural adjustment for subsequent delivery.",
+              "emerging_interests": "Emerging learner interests observed during execution that warrant exploration.",
+              "coaching_escalation": "Explicit prompts or items to escalate to the school's Instructional Coach or Master Teacher during regular feedback sessions."
+            }
+          },
+          "self_check_rubric": {
+            "intentions_clearly_stated": { "state": "Yes", "justification": "Self-check: Intentions are clearly stated, with appropriate learning competencies articulated." },
+            "intentions_coherent": { "state": "Yes", "justification": "Self-check: Intentions are evident across all sections, there is coherence." },
+            "learning_experience_clear": { "state": "Yes", "justification": "Self-check: Learning experience is clear - another teacher can implement this lesson without additional explanation." },
+            "learning_experience_embedded_principles": { "state": "Yes", "justification": "Self-check: Learning experience is well-designed, with intentionally embedded Learning Design Principles." },
+            "learning_experience_integration": { "state": "Yes", "justification": "Self-check: Learning experience maximizes available opportunities for integration." },
+            "learning_experience_inclusive": { "state": "Yes", "justification": "Self-check: Learning experience is inclusive, provides opportunities to support learners with disabilities, barriers, and unique contexts." },
+            "assessment_strategies_integrated": { "state": "Yes", "justification": "Self-check: Assessment strategies are integrated throughout the session to see learners' progress or if they need support." },
+            "assessment_strategies_successful": { "state": "Yes", "justification": "Self-check: Assessment strategies generate evidence if learning is successful." },
+            "interventions_actionable": { "state": "Yes", "justification": "Self-check: The following interventions are actionable, providing ways to extend or adjust learning based on reflections." },
+            "coaching_session_notes": "Notes for my instructional coaching session: Shared insights, target milestones, and specific areas requesting administrative support."
           }
         }
 
