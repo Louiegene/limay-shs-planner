@@ -88,12 +88,9 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                 width: 13in !important;
                 min-height: 8.5in !important;
                 height: auto !important;
-                page-break-after: always !important;
-                page-break-inside: avoid !important;
-                box-sizing: border-box !important;
-              }
-              .pdf-page:last-child {
                 page-break-after: avoid !important;
+                page-break-inside: auto !important;
+                box-sizing: border-box !important;
               }
             }
             body {
