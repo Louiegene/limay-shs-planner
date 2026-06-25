@@ -226,10 +226,6 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                           <strong>Activities:</strong><br/>
                           {formatMarkdown(journey.flow?.activities)}
                         </div>
-                        <div style={{ fontSize: '7.5pt', color: '#555', backgroundColor: '#f5f5f5', padding: '4px', borderRadius: '2px', fontStyle: 'italic', lineHeight: 1.2 }}>
-                          <strong>Pedagogical Integrations:</strong><br/>
-                          {formatMarkdown(journey.flow?.design_principles_notes)}
-                        </div>
                       </>
                     ) : ''}
                   </td>
