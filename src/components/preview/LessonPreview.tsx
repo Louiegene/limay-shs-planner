@@ -68,12 +68,17 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
               .no-print {
                 display: none !important;
               }
-              .print-container {
+              .preview-area {
+                display: block !important;
                 padding: 0 !important;
-                box-shadow: none !important;
-                border: none !important;
                 margin: 0 !important;
-                width: 100% !important;
+                background-color: transparent !important;
+              }
+              .pdf-document {
+                display: block !important;
+                width: 13in !important;
+                margin: 0 !important;
+                padding: 0 !important;
               }
               .pdf-page {
                 border: none !important;
@@ -84,7 +89,11 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
                 min-height: 8.5in !important;
                 height: auto !important;
                 page-break-after: always !important;
+                page-break-inside: avoid !important;
                 box-sizing: border-box !important;
+              }
+              .pdf-page:last-child {
+                page-break-after: avoid !important;
               }
             }
             body {
