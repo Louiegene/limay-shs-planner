@@ -248,10 +248,10 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                   <td key={session} style={{ height: '40px', border: '0.5pt solid #222222', padding: '6px 8px', verticalAlign: 'top' }}>
                     {journey ? (
                       <>
-                        <ul style={{ margin: 0, paddingLeft: '12px', fontSize: '8.5pt' }}>
+                        <ul style={{ margin: '0 0 4px 0', paddingLeft: '16px', fontSize: '8.5pt', listStyleType: 'disc' }}>
                           {journey.learning_resources?.assets?.map((asset, i) => (
-                            <li key={i}>{formatMarkdown(asset)}</li>
-                          )) || <li>N/A</li>}
+                            <li key={i} style={{ listStyleType: 'disc', marginBottom: '2px' }}>{formatMarkdown(asset)}</li>
+                          )) || <li style={{ listStyleType: 'none' }}>N/A</li>}
                         </ul>
                         <div style={{ fontSize: '7.5pt', color: '#c2410c', fontStyle: 'italic', marginTop: '4px', lineHeight: 1.2 }}>
                           <strong>Contingency:</strong> {formatMarkdown(journey.learning_resources?.contingency_clause)}
