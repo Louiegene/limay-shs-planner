@@ -122,8 +122,10 @@ export default function SettingsPage() {
           <table>
             <thead>
               <tr>
-                <th style="width: 15%">Week</th>
-                <th>Learning Competencies</th>
+                <th style="width: 10%">Week</th>
+                <th style="width: 25%">Content Standards</th>
+                <th style="width: 25%">Performance Standards</th>
+                <th style="width: 40%">Learning Competencies</th>
               </tr>
             </thead>
             <tbody>
@@ -138,8 +140,18 @@ export default function SettingsPage() {
                     ${w.dates ? `<br/><span style="font-size: 10px; font-weight: normal; color: #555;">${w.dates}</span>` : ''}
                   </td>
                   <td>
+                    ${w.content_standard || ''}
+                  </td>
+                  <td>
+                    ${w.performance_standard || ''}
+                  </td>
+                  <td>
                     <ul>
-                      ${w.competencies?.map((comp: string) => `<li>${comp}</li>`).join('')}
+                      ${Array.isArray(w.competencies) 
+                        ? w.competencies.map((comp: string) => `<li>${comp}</li>`).join('')
+                        : w.competencies 
+                          ? `<li>${w.competencies}</li>` 
+                          : ''}
                     </ul>
                   </td>
                 </tr>
@@ -154,15 +166,21 @@ export default function SettingsPage() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Curriculum Guide - ${curriculum.subject_name}</title>
+          <title>Budget of Works in ${curriculum.subject_name}</title>
           <style>
             body {
               font-family: Arial, sans-serif;
-              padding: 20px;
+              padding: 10px;
               color: #333;
+              background-color: #fff;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
             }
             h1 {
               color: #1E7E34;
+              font-size: 24px;
+              font-weight: 800;
+              margin: 0;
               text-align: center;
               border-bottom: 2px solid #1E7E34;
               padding-bottom: 10px;
@@ -171,12 +189,17 @@ export default function SettingsPage() {
               color: #22543D;
               border-bottom: 1px solid #ddd;
               padding-bottom: 5px;
-              margin-top: 30px;
+              margin-top: 20px;
+              margin-bottom: 8px;
             }
             table {
               width: 100%;
               border-collapse: collapse;
-              margin-top: 10px;
+              margin-bottom: 25px;
+              font-size: 12px;
+            }
+            tr {
+              page-break-inside: avoid;
             }
             th, td {
               border: 1px solid #333;
@@ -187,19 +210,36 @@ export default function SettingsPage() {
             th {
               background-color: #f2f2f2;
               font-weight: bold;
+              font-size: 11px;
             }
             ul {
               margin: 0;
               padding-left: 20px;
             }
             .term-block {
-              page-break-inside: avoid;
+              page-break-after: always;
+            }
+            .term-block:last-child {
+              page-break-after: avoid;
+            }
+            @media print {
+              body {
+                padding: 0;
+                margin: 0;
+              }
+              button {
+                display: none;
+              }
+              @page {
+                size: 13in 8.5in;
+                margin: 0.4in;
+              }
             }
           </style>
         </head>
         <body>
-          <h1>Curriculum Guide: ${curriculum.subject_name}</h1>
-          <p style="text-align: center; font-style: italic; font-size: 11px;">Extracted via AI ILAW Lesson Planner</p>
+          <h1>Budget of Works in ${curriculum.subject_name}</h1>
+          <p style="text-align: center; font-style: italic; font-size: 11px; margin-top: 5px;">Extracted via AI ILAW Lesson Planner</p>
           ${termsHtml}
           <script>
             window.addEventListener('load', () => {

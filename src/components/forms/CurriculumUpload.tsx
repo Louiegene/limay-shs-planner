@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 interface CurriculumUploaderProps {
@@ -16,9 +16,65 @@ export default function CurriculumUploader({
 }: CurriculumUploaderProps) {
   const [file, setFile] = useState<File | null>(null);
   const [subject, setSubject] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [generatorModalState, setGeneratorModalState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const loading = generatorModalState === 'loading';
+  const [progressPercentage, setProgressPercentage] = useState(0);
+  const [loadingText, setLoadingText] = useState('Initiating curriculum extraction...');
+  const [generationError, setGenerationError] = useState('');
+  const isCancelledRef = useRef(false);
   const [extractedResult, setExtractedResult] = useState<any | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
+
+  // Rotate loading texts while generation is in progress and update progress percentage
+  useEffect(() => {
+    let textInterval: any;
+    let progressInterval: any;
+
+    if (loading) {
+      isCancelledRef.current = false;
+      const loadingTexts = [
+        'Reading uploaded curriculum file...',
+        'Parsing competencies and week bounds...',
+        'Formatting terms and academic calendar dates...',
+        'Aligning content standards and performance standards...',
+        'Compressing elective subjects if detected...',
+        'Mapping DepEd summative exams and test parameters...',
+        'Sieving and structure validation of curriculum nodes...',
+        'Running compliance checks for learning outcomes...',
+        'Generating final JSON representation of curriculum...'
+      ];
+      let index = 0;
+      setLoadingText(loadingTexts[0]);
+      textInterval = setInterval(() => {
+        index = (index + 1) % loadingTexts.length;
+        setLoadingText(loadingTexts[index]);
+      }, 3000);
+
+      // Increment progress bar to mimic stages of generation
+      setProgressPercentage(0);
+      progressInterval = setInterval(() => {
+        setProgressPercentage((prev) => {
+          if (prev >= 95) return 95; // Hold at 95 until model responds
+          const increment = prev < 40 ? 5 : prev < 75 ? 3 : 1;
+          return prev + increment;
+        });
+      }, 400);
+    } else {
+      setProgressPercentage(0);
+    }
+
+    return () => {
+      if (textInterval) clearInterval(textInterval);
+      if (progressInterval) clearInterval(progressInterval);
+    };
+  }, [loading]);
+
+  const handleCancelExtraction = () => {
+    isCancelledRef.current = true;
+    setGeneratorModalState('idle');
+    setProgressPercentage(0);
+    setMessage({ type: 'error', text: 'Curriculum extraction was cancelled by user.' });
+  };
 
   // Term 1 dates
   const [t1Start, setT1Start] = useState('June 8');
@@ -70,16 +126,17 @@ export default function CurriculumUploader({
     });
   };
 
-  const handleUpload = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const performExtraction = async () => {
     if (!file) return;
 
     // Check if it is a pre-extracted JSON file to import client-side directly
     if (file.name.endsWith('.json')) {
-      setLoading(true);
-      setMessage({ type: 'info', text: 'Reading and parsing JSON file client-side...' });
+      setGeneratorModalState('loading');
+      setLoadingText('Parsing local curriculum JSON...');
+      setProgressPercentage(20);
       try {
         const text = await fileToText(file);
+        setProgressPercentage(60);
         const extractedData = JSON.parse(text);
         if (!extractedData.subject || !extractedData.terms) {
           throw new Error('Invalid curriculum JSON format. Must contain "subject" and "terms" fields.');
@@ -103,18 +160,22 @@ export default function CurriculumUploader({
 
         localStorage.setItem('extracted_curriculums', JSON.stringify(updatedCurriculums));
         setExtractedResult(extractedData);
+        setProgressPercentage(100);
 
         setMessage({ type: 'success', text: `Successfully imported curriculum JSON for ${extractedData.subject}! (0 tokens consumed)` });
         setFile(null);
         setSubject('');
 
         if (onUploadComplete) onUploadComplete();
+        setTimeout(() => {
+          setGeneratorModalState('success');
+        }, 300);
         return;
       } catch (err: any) {
+        setGenerationError(err.message);
+        setGeneratorModalState('error');
         setMessage({ type: 'error', text: `Failed to import JSON: ${err.message}` });
         return;
-      } finally {
-        setLoading(false);
       }
     }
 
@@ -130,9 +191,10 @@ export default function CurriculumUploader({
       return;
     }
 
-    setLoading(true);
-    setMessage({ type: 'info', text: 'Gemini is reading and extracting curriculum competencies... Please wait.' });
+    setGeneratorModalState('loading');
     setExtractedResult(null);
+    setGenerationError('');
+    isCancelledRef.current = false;
 
     try {
       let fileArg: any = null;
@@ -145,12 +207,12 @@ export default function CurriculumUploader({
         fileTextContent = text;
       }
 
+      if (isCancelledRef.current) return;
+
       const isElective = 
         subject.toLowerCase().includes('elective') || 
         file.name.toLowerCase().includes('elective') ||
         fileTextContent.toLowerCase().includes('elective');
-
-      // Model will be resolved during generation waterfall
 
       const promptText = `
         You are an expert DepEd curriculum analyst for Senior High School. 
@@ -281,6 +343,7 @@ export default function CurriculumUploader({
       let result = null;
       let lastError = null;
       for (const mName of modelsToTry) {
+        if (isCancelledRef.current) return;
         const apiModelName = mName === 'gemini-3-flash' ? 'gemini-3-flash-preview' : mName;
         try {
           const model = genAI.getGenerativeModel({
@@ -295,6 +358,8 @@ export default function CurriculumUploader({
         }
       }
       if (!result) throw lastError || new Error('All models failed');
+
+      if (isCancelledRef.current) return;
 
       const responseText = result.response.text();
       const cleanJson = responseText.replace(/```json|```/g, '').trim();
@@ -355,6 +420,8 @@ export default function CurriculumUploader({
         extractedData.terms = [term1];
       }
 
+      if (isCancelledRef.current) return;
+
       // Save to localStorage
       const savedCurriculumsStr = localStorage.getItem('extracted_curriculums') || '[]';
       const savedCurriculums = JSON.parse(savedCurriculumsStr);
@@ -380,12 +447,19 @@ export default function CurriculumUploader({
       setSubject('');
       
       if (onUploadComplete) onUploadComplete();
+      setGeneratorModalState('success');
     } catch (error: any) {
       console.error(error);
+      if (isCancelledRef.current) return;
+      setGenerationError(error.message || 'Unknown error occurred during extraction.');
+      setGeneratorModalState('error');
       setMessage({ type: 'error', text: `Failed to extract curriculum: ${error.message}` });
-    } finally {
-      setLoading(false);
     }
+  };
+
+  const handleUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await performExtraction();
   };
 
   const handleDownloadPDF = () => {
@@ -405,8 +479,10 @@ export default function CurriculumUploader({
           <table>
             <thead>
               <tr>
-                <th style="width: 15%">Week</th>
-                <th>Learning Competencies</th>
+                <th style="width: 10%">Week</th>
+                <th style="width: 25%">Content Standards</th>
+                <th style="width: 25%">Performance Standards</th>
+                <th style="width: 40%">Learning Competencies</th>
               </tr>
             </thead>
             <tbody>
@@ -421,8 +497,18 @@ export default function CurriculumUploader({
                     ${w.dates ? `<br/><span style="font-size: 10px; font-weight: normal; color: #555;">${w.dates}</span>` : ''}
                   </td>
                   <td>
+                    ${w.content_standard || ''}
+                  </td>
+                  <td>
+                    ${w.performance_standard || ''}
+                  </td>
+                  <td>
                     <ul>
-                      ${w.competencies?.map((comp: string) => `<li>${comp}</li>`).join('')}
+                      ${Array.isArray(w.competencies) 
+                        ? w.competencies.map((comp: string) => `<li>${comp}</li>`).join('')
+                        : w.competencies 
+                          ? `<li>${w.competencies}</li>` 
+                          : ''}
                     </ul>
                   </td>
                 </tr>
@@ -437,15 +523,21 @@ export default function CurriculumUploader({
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Curriculum Guide Extraction - ${extractedResult.subject}</title>
+          <title>Budget of Works in ${extractedResult.subject}</title>
           <style>
             body {
               font-family: Arial, sans-serif;
-              padding: 20px;
+              padding: 10px;
               color: #333;
+              background-color: #fff;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
             }
             h1 {
               color: #1E7E34;
+              font-size: 24px;
+              font-weight: 800;
+              margin: 0;
               text-align: center;
               border-bottom: 2px solid #1E7E34;
               padding-bottom: 10px;
@@ -454,12 +546,17 @@ export default function CurriculumUploader({
               color: #22543D;
               border-bottom: 1px solid #ddd;
               padding-bottom: 5px;
-              margin-top: 30px;
+              margin-top: 20px;
+              margin-bottom: 8px;
             }
             table {
               width: 100%;
               border-collapse: collapse;
-              margin-top: 10px;
+              margin-bottom: 25px;
+              font-size: 12px;
+            }
+            tr {
+              page-break-inside: avoid;
             }
             th, td {
               border: 1px solid #333;
@@ -470,27 +567,36 @@ export default function CurriculumUploader({
             th {
               background-color: #f2f2f2;
               font-weight: bold;
+              font-size: 11px;
             }
             ul {
               margin: 0;
               padding-left: 20px;
             }
             .term-block {
-              page-break-inside: avoid;
+              page-break-after: always;
+            }
+            .term-block:last-child {
+              page-break-after: avoid;
             }
             @media print {
               body {
                 padding: 0;
+                margin: 0;
               }
               button {
                 display: none;
+              }
+              @page {
+                size: 13in 8.5in;
+                margin: 0.4in;
               }
             }
           </style>
         </head>
         <body>
-          <h1>Curriculum Guide: ${extractedResult.subject}</h1>
-          <p style="text-align: center; font-style: italic; font-size: 11px;">Extracted via AI ILAW Lesson Planner</p>
+          <h1>Budget of Works in ${extractedResult.subject}</h1>
+          <p style="text-align: center; font-style: italic; font-size: 11px; margin-top: 5px;">Extracted via AI ILAW Lesson Planner</p>
           ${termsHtml}
           <script>
             window.addEventListener('load', () => {
@@ -700,6 +806,156 @@ export default function CurriculumUploader({
             </svg>
             Export JSON
           </button>
+        </div>
+      )}
+
+      {/* Generator/Extractor Modal overlay (loading, success, error states) */}
+      {generatorModalState !== 'idle' && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl border border-slate-100 flex flex-col items-center text-center space-y-6">
+            {generatorModalState === 'loading' && (
+              <>
+                <div className="relative flex items-center justify-center w-24 h-24">
+                  <div className="absolute inset-0 rounded-full bg-emerald-500/10 animate-ping"></div>
+                  <div className="absolute inset-2 rounded-full border-4 border-emerald-500/20"></div>
+                  <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-[#1E7E34] animate-spin"></div>
+                  <div className="relative bg-emerald-100 text-emerald-700 p-4 rounded-full shadow-inner animate-pulse">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707-.707M12 5a7 7 0 00-7 7c0 2.9 1.76 5.39 4.3 6.51A1 1 0 0110 19.4V20a2 2 0 002 2h0a2 2 0 002-2v-.6a1 1 0 01.7-1c2.54-1.12 4.3-3.61 4.3-6.51a7 7 0 00-7-7z" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="text-xl font-bold text-gray-800">Extracting Curriculum</h3>
+                  <p className="text-sm text-gray-500 min-h-[40px] px-2 leading-relaxed animate-pulse">
+                    {loadingText}
+                  </p>
+                </div>
+
+                <div className="w-full space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-xs font-bold text-emerald-800">
+                      <span>Progress</span>
+                      <span>{progressPercentage}%</span>
+                    </div>
+                    <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                      <div 
+                        className="bg-[#1E7E34] h-full rounded-full transition-all duration-300 ease-out" 
+                        style={{ width: `${progressPercentage}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCancelExtraction}
+                    className="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-800 border border-rose-200 transition-colors font-bold text-xs py-2.5 px-4 rounded-lg shadow-sm active:scale-95 cursor-pointer"
+                  >
+                    Cancel Extraction
+                  </button>
+                </div>
+              </>
+            )}
+
+            {generatorModalState === 'success' && (
+              <>
+                <div className="relative flex items-center justify-center w-24 h-24">
+                  <div className="absolute inset-0 rounded-full bg-green-500/10 animate-ping"></div>
+                  <div className="absolute inset-2 rounded-full border-4 border-green-500/20"></div>
+                  <div className="relative bg-green-100 text-green-700 p-4 rounded-full shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-8 h-8">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="text-2xl font-black text-gray-800 tracking-tight">Curriculum Extracted!</h3>
+                  <p className="text-sm text-gray-600 px-4 leading-relaxed font-medium">
+                    The Budget of Works has been successfully parsed and saved.
+                  </p>
+                </div>
+
+                <div className="w-full space-y-2">
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => {
+                        handleDownloadPDF();
+                      }}
+                      className="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-lg transition-colors text-xs flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                      </svg>
+                      Print / PDF
+                    </button>
+                    
+                    <button
+                      onClick={() => {
+                        handleExportJSON();
+                      }}
+                      className="flex-1 bg-[#1E7E34] hover:bg-[#155A24] text-white font-bold py-2.5 px-3 rounded-lg transition-colors text-xs flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9.75v6.75m0 0-3-3m3 3 3-3m-8.25 6a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                      </svg>
+                      Export JSON
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setGeneratorModalState('idle')}
+                    className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all font-bold text-xs py-2.5 px-4 rounded-lg shadow-sm active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    Done & Close
+                  </button>
+                </div>
+              </>
+            )}
+
+            {generatorModalState === 'error' && (
+              <>
+                <div className="relative flex items-center justify-center w-24 h-24">
+                  <div className="absolute inset-0 rounded-full bg-rose-500/10 animate-ping"></div>
+                  <div className="absolute inset-2 rounded-full border-4 border-rose-500/20"></div>
+                  <div className="relative bg-rose-100 text-rose-700 p-4 rounded-full shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-8 h-8">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-9 3.75h.008v.008H12v-.008z" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="space-y-2 w-full">
+                  <h3 className="text-xl font-bold text-gray-800">Extraction Failed</h3>
+                  <div className="bg-rose-50 border border-rose-100 text-rose-800 text-[11px] p-3 rounded-lg text-left max-h-[120px] overflow-y-auto font-mono whitespace-pre-wrap leading-relaxed">
+                    {generationError}
+                  </div>
+                </div>
+
+                <div className="w-full flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setGeneratorModalState('idle')}
+                    className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors font-bold text-xs py-2.5 px-4 rounded-lg active:scale-95 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => performExtraction()}
+                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white transition-colors font-bold text-xs py-2.5 px-4 rounded-lg active:scale-95 shadow-sm cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                </div>
+              </>
+            )}
+
+            <p className="text-[10px] text-gray-400 italic">
+              Limay SHS Lesson Planner • Processing with Gemini
+            </p>
+          </div>
         </div>
       )}
     </div>
