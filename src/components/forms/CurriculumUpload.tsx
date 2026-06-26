@@ -256,6 +256,7 @@ export default function CurriculumUploader({
         Important:
         - Only return valid JSON. No markdown code blocks, no preambles.
         - ${isElective ? 'The "terms" array MUST contain exactly 1 object (for Term 1 only).' : 'The "terms" array MUST contain exactly 3 objects (for Term 1, Term 2, and Term 3 only). Any extra or late curriculum guides must be merged into Term 3.'}
+        - CRITICAL JSON SAFETY: Do NOT use double quotes (") inside any text values/fields in the JSON response. If you need to write dialog, quote someone, or cite text, use single quotes (') instead. This avoids JSON syntax crashes.
       `;
 
       let contents: any[] = [];

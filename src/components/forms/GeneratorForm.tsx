@@ -664,6 +664,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         1. Be contextually precise. Incorporate local Senior High School realities in the Philippines.
         2. Make sure the lesson plan is highly detailed, pedagogically sound, and directly usable by the teacher.
         3. Return ONLY valid JSON. No markdown wrapper blocks.
+        4. CRITICAL JSON SAFETY: Do NOT write double quotes (") inside any string property values in the JSON (such as pre-lesson, flow activities, or assessments). If you need to cite, dialog, or quote text, use single quotes (') instead. This avoids JSON syntax crashes.
       `;
 
       const contents = [...inlineParts, { text: promptText }];

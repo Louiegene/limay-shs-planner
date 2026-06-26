@@ -130,6 +130,7 @@ export async function POST(req: NextRequest) {
       1. Ensure all 3 main sessions are fully detailed. Session 4 is for enrichment.
       2. Tone: Professional, pedagogical, and contextually relevant for Senior High School students in the Philippines.
       3. Return ONLY valid JSON. No markdown.
+      4. CRITICAL JSON SAFETY: Do NOT use double quotes (") inside any text values in the JSON. For dialogs, citations, or quotes, use single quotes (') to avoid JSON parsing errors.
     `;
 
     const result = await model.generateContent(prompt);
