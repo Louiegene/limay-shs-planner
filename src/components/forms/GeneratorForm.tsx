@@ -236,8 +236,8 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 const targetWeekNum = term3LastWeek + w.week;
                 if (!term3.weeks.some((ew: any) => ew.week === targetWeekNum)) {
                   term3.weeks.push({
-                    week: targetWeekNum,
-                    competencies: w.competencies
+                    ...w,
+                    week: targetWeekNum
                   });
                 }
               });
@@ -347,8 +347,8 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         
         if (weekData && weekData.competencies && weekData.competencies.length > 0) {
           setLearningCompetency(weekData.competencies.join('\n'));
-          setContentStandards(`Standards aligned with the learning competency: ${weekData.competencies[0]}`);
-          setPerformanceStandards(`Performance expectations for: ${weekData.competencies.join(', ')}`);
+          setContentStandards(weekData.content_standard || `Standards aligned with the learning competency: ${weekData.competencies[0]}`);
+          setPerformanceStandards(weekData.performance_standard || `Performance expectations for: ${weekData.competencies.join(', ')}`);
           setStatusMsg({ type: 'success', text: `Successfully loaded data client-side from JSON file with 0 token burn!` });
         } else {
           throw new Error(`No competencies found for ${bowTerm} Week ${bowWeek} inside the JSON file.`);

@@ -383,8 +383,8 @@ export default function CurriculumUploader({
             const targetWeekNum = term3LastWeek + w.week;
             if (!term3.weeks.some((ew: any) => ew.week === targetWeekNum)) {
               term3.weeks.push({
-                week: targetWeekNum,
-                competencies: w.competencies
+                ...w,
+                week: targetWeekNum
               });
             }
           });
