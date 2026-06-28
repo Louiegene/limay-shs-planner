@@ -22,9 +22,27 @@ export default function PresentationPage() {
   const [progress, setProgress] = useState(0);
   const [statusText, setStatusText] = useState('');
 
-  // Load saved plans from localStorage on mount
+  // API Config State
+  const [apiKey, setApiKey] = useState('');
+  const [showApiKey, setShowApiKey] = useState(false);
+  const [selectedModel, setSelectedModel] = useState('gemini-2.5-flash-lite');
+
+  // Load saved plans and API configurations on mount
   useEffect(() => {
     fetchSavedPlans();
+    
+    const savedKey = localStorage.getItem('gemini_api_key');
+    const defaultKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    if (savedKey) {
+      setApiKey(savedKey);
+    } else if (defaultKey && defaultKey !== 'placeholder-key') {
+      setApiKey(defaultKey);
+    }
+
+    const savedModel = localStorage.getItem('gemini_model');
+    if (savedModel) {
+      setSelectedModel(savedModel);
+    }
   }, []);
 
   const fetchSavedPlans = () => {
@@ -131,17 +149,17 @@ export default function PresentationPage() {
         setProgress(10);
         setStatusText('Reading PDF file and preparing Gemini API request...');
         
-        let apiKey = localStorage.getItem('gemini_api_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
-        if (apiKey === 'placeholder-key') apiKey = '';
-        if (!apiKey) {
-          throw new Error('Gemini API Key is missing! Please configure it in Settings first.');
+        let activeApiKey = apiKey || localStorage.getItem('gemini_api_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+        if (activeApiKey === 'placeholder-key') activeApiKey = '';
+        if (!activeApiKey) {
+          throw new Error('Gemini API Key is missing! Please configure it on this page.');
         }
 
         const pdfBase64 = await fileToBase64(pdfFile);
-        const genAI = new GoogleGenerativeAI(apiKey);
-        const savedModel = localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
+        const genAI = new GoogleGenerativeAI(activeApiKey);
+        const activeModelName = selectedModel || localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
         const modelsToTry = Array.from(new Set([
-          savedModel,
+          activeModelName,
           'gemini-2.5-flash',
           'gemini-1.5-flash',
           'gemini-2.0-flash',
@@ -961,6 +979,63 @@ export default function PresentationPage() {
                 onChange={handleFileUpload}
                 className="w-full text-xs text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
               />
+            </div>
+
+            {/* Gemini API Configuration Block */}
+            <div className="space-y-4 border-t pt-4">
+              <h3 className="text-xs font-bold text-gray-700 uppercase tracking-wide border-b pb-2">Gemini API Configuration</h3>
+              
+              <div className="space-y-1">
+                <div className="flex justify-between items-center">
+                  <label className="block text-[11px] font-semibold text-gray-600">Gemini API Key</label>
+                  <a
+                    href="https://aistudio.google.com/app/apikey"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[9px] font-bold text-emerald-600 hover:text-emerald-700 underline"
+                  >
+                    Get Free Key
+                  </a>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showApiKey ? 'text' : 'password'}
+                    value={apiKey}
+                    onChange={(e) => {
+                      setApiKey(e.target.value);
+                      localStorage.setItem('gemini_api_key', e.target.value);
+                    }}
+                    placeholder="Enter your Gemini API Key"
+                    className="w-full p-2 border border-gray-300 rounded-lg text-xs bg-white pr-10 outline-none focus:ring-1 focus:ring-emerald-500 focus:border-transparent font-medium"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowApiKey(!showApiKey)}
+                    className="absolute right-2 top-2 text-gray-400 hover:text-gray-600 text-[10px] font-bold cursor-pointer"
+                  >
+                    {showApiKey ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-semibold text-gray-600">Gemini Model</label>
+                <select
+                  value={selectedModel}
+                  onChange={(e) => {
+                    setSelectedModel(e.target.value);
+                    localStorage.setItem('gemini_model', e.target.value);
+                  }}
+                  className="w-full p-2 border border-gray-300 rounded-lg text-xs text-gray-800 bg-white focus:ring-1 focus:ring-emerald-500 focus:border-transparent outline-none"
+                >
+                  <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Default / Fast)</option>
+                  <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                  <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                  <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                  <option value="gemini-1.5-pro">gemini-1.5-pro (Creative / Broad)</option>
+                  <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                </select>
+              </div>
             </div>
 
             {(selectedPlan || pdfFile) && (
