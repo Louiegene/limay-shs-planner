@@ -362,7 +362,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
             <tr>
               <td style={{ fontWeight: 'bold', fontStyle: 'italic' }}>
                 Extended learning opportunities:<br/>
-                <span style={{ fontSize: '7pt', color: '#444', fontWeight: 'normal', lineHeight: 1.1 }}>Reinforce learning outside standard hours.</span>
+                <span style={{ fontSize: '7pt', color: '#444', fontWeight: 'normal', lineHeight: 1.1 }}>Extend learning of the topic outside the school.</span>
               </td>
               {sessionsToRender.map((session) => {
                 const journey = data.learning_experience_journey?.[session];
@@ -380,26 +380,21 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 Reflections:<br/>
                 <span style={{ fontSize: '7pt', color: '#444', fontWeight: 'normal', lineHeight: 1.1 }}>Self-evaluation, interests, escalations.</span>
               </td>
-              {sessionsToRender.map((session, idx) => {
+              {sessionsToRender.map((session) => {
                 let reflectionVal = '';
-                if (idx === 0) {
-                  reflectionVal = data.ways_forward?.reflections?.self_evaluation || '';
-                } else if (idx === 1) {
-                  reflectionVal = data.ways_forward?.reflections?.emerging_interests || '';
-                } else if (idx === 2) {
-                  reflectionVal = data.ways_forward?.reflections?.coaching_escalation || '';
-                } else if (idx === 3) {
-                  reflectionVal = data.self_check_rubric?.coaching_session_notes || '';
+                if (session === 'session_1') {
+                  reflectionVal = data.ways_forward?.reflections?.session_1 || data.ways_forward?.reflections?.self_evaluation || '';
+                } else if (session === 'session_2') {
+                  reflectionVal = data.ways_forward?.reflections?.session_2 || data.ways_forward?.reflections?.emerging_interests || '';
+                } else if (session === 'session_3') {
+                  reflectionVal = data.ways_forward?.reflections?.session_3 || data.ways_forward?.reflections?.coaching_escalation || '';
+                } else if (session === 'session_4') {
+                  reflectionVal = data.ways_forward?.reflections?.session_4 || data.self_check_rubric?.coaching_session_notes || '';
                 }
 
                 return (
                   <td key={session}>
-                    <p style={{ margin: '0 0 6px 0', fontSize: '7.5pt', color: '#555', fontStyle: 'italic', lineHeight: 1.25 }}>
-                      Think about what you need to change for the next session based on what happened today. Is there something the learners are interested in exploring? What would you like your instructional coach to help you with?
-                    </p>
-                    {reflectionVal && (
-                      <p style={{ margin: 0, lineHeight: 1.25, fontWeight: 'bold' }}>{formatMarkdown(reflectionVal)}</p>
-                    )}
+                    <p style={{ margin: 0, lineHeight: 1.25 }}>{formatMarkdown(reflectionVal)}</p>
                   </td>
                 );
               })}

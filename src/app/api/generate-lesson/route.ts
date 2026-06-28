@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
               "science": "Technical theory, hardware physics, diagnostic methodology, or 'N/A' if not applicable.",
               "english": "Literacy integrations: Technical communication, documentation protocols, writing reports, or vocabulary development, or 'N/A' if not applicable."
             },
-            "extended_learning_opportunities": "Concrete suggestions for learning experiences outside the classroom or after class hours for Session 1."
+            "extended_learning_opportunities": "Concrete suggestions for extending the learning of the topic outside the school or classroom context (e.g., home projects, community applications, or self-directed exploration), not for remediation purposes, for Session 1."
           },
           "session_2": { "pre_lesson": "...", "flow": { "activities": "...", "design_principles_notes": "..." }, "learning_resources": { "assets": ["..."], "contingency_clause": "..." }, "integration_grid": { "entrepreneurship": "...", "work_immersion": "...", "mathematics": "...", "science": "..." }, "extended_learning_opportunities": "..." },
           "session_3": { "pre_lesson": "...", "flow": { "activities": "...", "design_principles_notes": "..." }, "learning_resources": { "assets": ["..."], "contingency_clause": "..." }, "integration_grid": { "entrepreneurship": "...", "work_immersion": "...", "mathematics": "...", "science": "..." }, "extended_learning_opportunities": "..." },
@@ -107,9 +107,10 @@ export async function POST(req: NextRequest) {
         },
         "ways_forward": {
           "reflections": {
-            "self_evaluation": "Must be an empty string (leave blank/empty for the teacher to write manually later).",
-            "emerging_interests": "Must be an empty string (leave blank/empty for the teacher to write manually later).",
-            "coaching_escalation": "Must be an empty string (leave blank/empty for the teacher to write manually later)."
+            "session_1": "A detailed reflection on Session 1. Address all 3 areas: (1) What to change for the next session based on today, (2) Emerging interests learners want to explore, and (3) What coaching assistance you need.",
+            "session_2": "A detailed reflection on Session 2. Address all 3 areas: (1) What to change for the next session based on today, (2) Emerging interests learners want to explore, and (3) What coaching assistance you need.",
+            "session_3": "A detailed reflection on Session 3. Address all 3 areas: (1) What to change for the next session based on today, (2) Emerging interests learners want to explore, and (3) What coaching assistance you need.",
+            "session_4": "A detailed reflection on Session 4 (enrichment/remediation). Address all 3 areas: (1) What to change for the next session based on today, (2) Emerging interests learners want to explore, and (3) What coaching assistance you need."
           }
         },
         "self_check_rubric": {
@@ -122,7 +123,7 @@ export async function POST(req: NextRequest) {
           "assessment_strategies_integrated": { "state": "Yes", "justification": "Self-check statement" },
           "assessment_strategies_successful": { "state": "Yes", "justification": "Self-check statement" },
           "interventions_actionable": { "state": "Yes", "justification": "Self-check statement" },
-          "coaching_session_notes": "Must be an empty string (leave blank/empty for the teacher to write manually later)."
+          "coaching_session_notes": "A realistic, pedagogically-sound reflection or escalation note for Session 4 (enrichment/remediation) regarding support or guidance requested from the instructional coach."
         }
       }
       

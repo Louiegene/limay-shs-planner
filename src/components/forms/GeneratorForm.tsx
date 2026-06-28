@@ -626,7 +626,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   "science": "Technical theory, hardware physics, diagnostic methodology, or 'N/A' if not applicable.",
                   "english": "Literacy integrations: Technical communication, documentation protocols, writing reports, or vocabulary development, or 'N/A' if not applicable."
                 },
-                "extended_learning_opportunities": "Concrete suggestions for learning experiences outside the classroom or after class hours (remediation toolkits, supplementary documentation, advanced sandboxes) to support struggling learners or enrich high-achievers for Session ${idx + 1}."
+                "extended_learning_opportunities": "Concrete suggestions for extending the learning of the topic outside the school or classroom context (e.g., home projects, community applications, or self-directed exploration), not for remediation purposes, for Session ${idx + 1}."
               }`;
             }).join(',\n')}
           },
@@ -641,9 +641,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
           },
           "ways_forward": {
             "reflections": {
-              "self_evaluation": "Must be an empty string (leave blank/empty for the teacher to write manually later).",
-              "emerging_interests": "Must be an empty string (leave blank/empty for the teacher to write manually later).",
-              "coaching_escalation": "Must be an empty string (leave blank/empty for the teacher to write manually later)."
+              "session_1": "Pedagogical reflections on Session 1 addressing: What to change next session based on today? Are there emerging learner interests? What support do you need from the instructional coach?",
+              "session_2": "Pedagogical reflections on Session 2 addressing: What to change next session based on today? Are there emerging learner interests? What support do you need from the instructional coach?",
+              "session_3": "Pedagogical reflections on Session 3 addressing: What to change next session based on today? Are there emerging learner interests? What support do you need from the instructional coach?",
+              "session_4": "Pedagogical reflections on Session 4 (enrichment/remediation) addressing: What to change next session based on today? Are there emerging learner interests? What support do you need from the instructional coach?"
             }
           },
           "self_check_rubric": {

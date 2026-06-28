@@ -75,9 +75,13 @@ export interface DepEdLessonPlan {
   };
   ways_forward: {
     reflections: {
-      self_evaluation: string;
-      emerging_interests: string;
-      coaching_escalation: string;
+      session_1?: string;
+      session_2?: string;
+      session_3?: string;
+      session_4?: string;
+      self_evaluation?: string;
+      emerging_interests?: string;
+      coaching_escalation?: string;
     };
   };
   self_check_rubric: {
