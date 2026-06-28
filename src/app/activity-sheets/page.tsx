@@ -303,17 +303,7 @@ export default function ActivitySheetsPage() {
       return;
     }
 
-    // Convert markdown to basic HTML for printing
-    let htmlContent = generatedContent
-      .replace(/^# (.*$)/gim, '<h1 class="print-title">$1</h1>')
-      .replace(/^## (.*$)/gim, '<h2 class="print-section">$1</h2>')
-      .replace(/^### (.*$)/gim, '<h3 class="print-subtitle">$1</h3>')
-      .replace(/^\* (.*$)/gim, '<li>$1</li>')
-      .replace(/^- (.*$)/gim, '<li>$1</li>')
-      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-      .replace(/\n\n/g, '<br/><br/>')
-      .replace(/---/g, '<div class="page-break"></div>');
+    const htmlContent = parseMarkdownToHtml(generatedContent);
 
     printWindow.document.write(`
       <!DOCTYPE html>
@@ -322,53 +312,93 @@ export default function ActivitySheetsPage() {
           <title>ILAW Generated Sheets</title>
           <style>
             body {
-              font-family: Arial, sans-serif;
+              font-family: 'Times New Roman', Times, serif;
               padding: 20px;
-              color: #333;
-              line-height: 1.5;
+              color: #1a202c;
+              line-height: 1.6;
+              font-size: 11pt;
             }
             .print-title {
               color: #1E7E34;
               text-align: center;
-              border-bottom: 2px solid #1E7E34;
-              padding-bottom: 8px;
-              font-size: 20pt;
+              border-bottom: 2.5px solid #1E7E34;
+              padding-bottom: 6px;
+              font-size: 18pt;
+              font-weight: 800;
               margin-top: 0;
+              margin-bottom: 15px;
+              font-family: Arial, Helvetica, sans-serif;
+              text-transform: uppercase;
             }
             .print-section {
               color: #22543D;
-              border-bottom: 1px solid #cbd5e0;
+              border-bottom: 1.5px solid #718096;
               padding-bottom: 4px;
-              font-size: 14pt;
+              font-size: 13pt;
+              font-weight: 700;
               margin-top: 25px;
+              margin-bottom: 10px;
+              font-family: Arial, Helvetica, sans-serif;
             }
             .print-subtitle {
               color: #2D3748;
               font-size: 11pt;
+              font-weight: 700;
               margin-top: 15px;
-            }
-            li {
               margin-bottom: 5px;
+              font-family: Arial, Helvetica, sans-serif;
             }
-            table {
+            .print-subsubtitle {
+              color: #4A5568;
+              font-size: 10pt;
+              font-weight: 700;
+              margin-top: 12px;
+              margin-bottom: 4px;
+              font-family: Arial, Helvetica, sans-serif;
+            }
+            .print-p {
+              margin-top: 0;
+              margin-bottom: 10px;
+              text-align: justify;
+            }
+            .print-list {
+              list-style-type: disc;
+              padding-left: 20px;
+              margin-top: 0;
+              margin-bottom: 10px;
+            }
+            .print-list-ordered {
+              list-style-type: decimal;
+              padding-left: 20px;
+              margin-top: 0;
+              margin-bottom: 10px;
+            }
+            .list-item-bullet, .list-item-order {
+              margin-bottom: 4px;
+            }
+            .print-table {
               width: 100%;
               border-collapse: collapse;
-              margin-top: 10px;
-              font-size: 10pt;
+              margin-top: 12px;
+              margin-bottom: 12px;
+              font-size: 9.5pt;
             }
-            th, td {
-              border: 1px solid #a0aec0;
+            .print-th, .print-td {
+              border: 1px solid #718096;
               padding: 6px 8px;
               text-align: left;
             }
-            th {
-              background-color: #edf2f7;
+            .print-th {
+              background-color: #f7fafc;
+              font-weight: bold;
+              text-align: center;
+              font-family: Arial, Helvetica, sans-serif;
             }
             .page-break {
               page-break-before: always;
-              margin-top: 30px;
-              border-top: 2px dashed #e2e8f0;
-              padding-top: 30px;
+              margin-top: 40px;
+              border-top: 2px dashed #cbd5e0;
+              padding-top: 20px;
             }
             @media print {
               body {
@@ -750,9 +780,98 @@ export default function ActivitySheetsPage() {
               </button>
             </div>
             
-            {/* Render Preview (Basic text with styles) */}
-            <div className="prose max-w-none text-sm text-gray-800 font-serif leading-relaxed whitespace-pre-wrap max-h-[500px] overflow-y-auto bg-gray-50 p-6 rounded-lg border border-gray-200">
-              {generatedContent}
+            {/* Render Preview (Formatted HTML representation) */}
+            <div>
+              <style dangerouslySetInnerHTML={{ __html: `
+                .print-preview-container .print-title {
+                  color: #1E7E34;
+                  text-align: center;
+                  border-bottom: 2px solid #1E7E34;
+                  padding-bottom: 8px;
+                  font-size: 16pt;
+                  font-weight: 850;
+                  margin-top: 0;
+                  margin-bottom: 15px;
+                  font-family: ui-sans-serif, system-ui, sans-serif;
+                  text-transform: uppercase;
+                }
+                .print-preview-container .print-section {
+                  color: #22543D;
+                  border-bottom: 1.5px solid #e2e8f0;
+                  padding-bottom: 4px;
+                  font-size: 12pt;
+                  font-weight: 700;
+                  margin-top: 20px;
+                  margin-bottom: 10px;
+                  font-family: ui-sans-serif, system-ui, sans-serif;
+                }
+                .print-preview-container .print-subtitle {
+                  color: #2D3748;
+                  font-size: 10.5pt;
+                  font-weight: 700;
+                  margin-top: 12px;
+                  margin-bottom: 4px;
+                  font-family: ui-sans-serif, system-ui, sans-serif;
+                }
+                .print-preview-container .print-subsubtitle {
+                  color: #4A5568;
+                  font-size: 9.5pt;
+                  font-weight: 700;
+                  margin-top: 10px;
+                  margin-bottom: 3px;
+                  font-family: ui-sans-serif, system-ui, sans-serif;
+                }
+                .print-preview-container .print-p {
+                  margin-top: 0;
+                  margin-bottom: 8px;
+                  line-height: 1.6;
+                  text-align: justify;
+                }
+                .print-preview-container .print-list {
+                  list-style-type: disc;
+                  padding-left: 20px;
+                  margin-top: 0;
+                  margin-bottom: 8px;
+                }
+                .print-preview-container .print-list-ordered {
+                  list-style-type: decimal;
+                  padding-left: 20px;
+                  margin-top: 0;
+                  margin-bottom: 8px;
+                }
+                .print-preview-container .list-item-bullet,
+                .print-preview-container .list-item-order {
+                  margin-bottom: 3px;
+                }
+                .print-preview-container .print-table {
+                  width: 100%;
+                  border-collapse: collapse;
+                  margin-top: 10px;
+                  margin-bottom: 10px;
+                  font-size: 9pt;
+                }
+                .print-preview-container .print-th,
+                .print-preview-container .print-td {
+                  border: 1px solid #cbd5e0;
+                  padding: 6px 8px;
+                  text-align: left;
+                }
+                .print-preview-container .print-th {
+                  background-color: #f7fafc;
+                  font-weight: bold;
+                  text-align: center;
+                  font-family: ui-sans-serif, system-ui, sans-serif;
+                }
+                .print-preview-container .page-break {
+                  border-top: 2px dashed #cbd5e0;
+                  margin-top: 30px;
+                  padding-top: 15px;
+                }
+              `}} />
+              <div 
+                className="print-preview-container text-sm text-gray-800 font-serif leading-relaxed max-h-[600px] overflow-y-auto bg-white p-8 rounded-lg border border-gray-200 shadow-sm"
+                dangerouslySetInnerHTML={{ __html: parseMarkdownToHtml(generatedContent) }}
+              />
             </div>
           </div>
         )}
@@ -821,4 +940,117 @@ export default function ActivitySheetsPage() {
       )}
     </main>
   );
+}
+
+function parseMarkdownToHtml(markdown: string): string {
+  if (!markdown) return '';
+
+  let html = markdown;
+
+  // Escape basic tags to avoid HTML issues but keep format safe
+  html = html
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  // Parse Tables
+  const lines = html.split('\n');
+  let inTable = false;
+  let tableRows: string[] = [];
+  const processedLines: string[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (line.startsWith('|') && line.endsWith('|')) {
+      if (!inTable) {
+        inTable = true;
+        tableRows = [];
+      }
+      tableRows.push(line);
+    } else {
+      if (inTable) {
+        processedLines.push(buildHtmlTable(tableRows));
+        inTable = false;
+      }
+      processedLines.push(lines[i]);
+    }
+  }
+  if (inTable) {
+    processedLines.push(buildHtmlTable(tableRows));
+  }
+  html = processedLines.join('\n');
+
+  // Headers
+  html = html.replace(/^# (.*$)/gim, '<h1 class="print-title">$1</h1>');
+  html = html.replace(/^## (.*$)/gim, '<h2 class="print-section">$1</h2>');
+  html = html.replace(/^### (.*$)/gim, '<h3 class="print-subtitle">$1</h3>');
+  html = html.replace(/^#### (.*$)/gim, '<h4 class="print-subsubtitle">$1</h4>');
+
+  // Bold / Italic
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  html = html.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+  html = html.replace(/_([^_]+)_/g, '<em>$1</em>');
+
+  // Lists (unordered list)
+  html = html.replace(/^\s*[-*+]\s+(.*$)/gim, '<li class="list-item-bullet">$1</li>');
+  html = html.replace(/(<li class="list-item-bullet">.*<\/li>)\n?(?!<li class="list-item-bullet">)/g, '$1</ul>');
+  html = html.replace(/(?<!<\/ul>\n?)(<li class="list-item-bullet">)/g, '<ul class="print-list">$1');
+
+  // Ordered list
+  html = html.replace(/^\s*\d+\.\s+(.*$)/gim, '<li class="list-item-order">$1</li>');
+  html = html.replace(/(<li class="list-item-order">.*<\/li>)\n?(?!<li class="list-item-order">)/g, '$1</ol>');
+  html = html.replace(/(?<!<\/ol>\n?)(<li class="list-item-order">)/g, '<ol class="print-list-ordered">$1');
+
+  // Page Breaks
+  html = html.replace(/---/g, '<div class="page-break"></div>');
+
+  // Paragraphs
+  const paragraphLines = html.split('\n');
+  const finalHtmlLines = paragraphLines.map(line => {
+    const trimmed = line.trim();
+    if (!trimmed) return '';
+    if (trimmed.startsWith('<h') || trimmed.startsWith('<div') || trimmed.startsWith('<table') || trimmed.startsWith('<ul') || trimmed.startsWith('<ol') || trimmed.startsWith('<li') || trimmed.startsWith('</ul') || trimmed.startsWith('</ol') || trimmed.startsWith('<tr') || trimmed.startsWith('</tr') || trimmed.startsWith('</td') || trimmed.startsWith('</th')) {
+      return line;
+    }
+    return `<p class="print-p">${line}</p>`;
+  });
+  html = finalHtmlLines.join('\n');
+
+  return html;
+}
+
+function buildHtmlTable(rows: string[]): string {
+  if (rows.length === 0) return '';
+  
+  let tableHtml = '<table class="print-table">';
+  let headerProcessed = false;
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const cols = row.split('|').map(c => c.trim()).filter((c, idx, arr) => idx > 0 && idx < arr.length - 1);
+    
+    const isSeparator = cols.every(c => /^:-*:$/.test(c) || /^-+$/.test(c));
+    if (isSeparator) {
+      continue;
+    }
+
+    tableHtml += '<tr>';
+    for (let j = 0; j < cols.length; j++) {
+      const colText = cols[j];
+      if (!headerProcessed) {
+        tableHtml += `<th class="print-th">${colText}</th>`;
+      } else {
+        tableHtml += `<td class="print-td">${colText}</td>`;
+      }
+    }
+    tableHtml += '</tr>';
+
+    if (cols.length > 0 && !isSeparator) {
+      headerProcessed = true;
+    }
+  }
+
+  tableHtml += '</table>';
+  return tableHtml;
 }
