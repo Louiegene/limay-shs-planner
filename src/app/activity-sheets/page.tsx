@@ -17,7 +17,9 @@ export default function ActivitySheetsPage() {
   const [selectedPlanId, setSelectedPlanId] = useState<string>('');
   const [selectedPlan, setSelectedPlan] = useState<any>(null);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
-  const [sheetType, setSheetType] = useState<'worksheet' | 'activity' | 'performance'>('worksheet');
+  const [sheetType, setSheetType] = useState<'worksheet' | 'activity' | 'performance' | 'quiz' | 'summative' | 'term_exam'>('worksheet');
+  const [quizFormat, setQuizFormat] = useState<string>('multiple_choice');
+  const [quizItems, setQuizItems] = useState<number>(10);
   const [targetSession, setTargetSession] = useState<string>('all');
   const [message, setMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -124,7 +126,60 @@ export default function ActivitySheetsPage() {
       const sheetTypeName = 
         sheetType === 'worksheet' ? 'Student Worksheet (Formative Practice)' :
         sheetType === 'activity' ? 'Activity Sheet (Active Learning Exercise)' :
-        'Performance Task & Rubric';
+        sheetType === 'performance' ? 'Performance Task & Rubric' :
+        sheetType === 'quiz' ? `Student Quiz (${quizFormat.replace('_', ' ')} - ${quizItems} items)` :
+        sheetType === 'summative' ? 'Summative Examination with Table of Specifications (TOS)' :
+        'Quarterly/Term Examination with Table of Specifications (TOS)';
+
+      let promptInstructions = '';
+      if (sheetType === 'quiz') {
+        promptInstructions = `
+          Draft a highly structured, classroom-ready Student Quiz under the DepEd curriculum guidelines.
+          Quiz Configuration:
+          - Format: ${quizFormat.replace('_', ' ')}
+          - Number of Items: ${quizItems} items
+          - Target Session Competencies: ${targetSession === 'all' ? 'All sessions in the lesson plan' : `Session ${targetSession}`}
+          
+          Include:
+          1. Student Header (Limay SHS logo text header, Subject Name, Quiz Title, Student Name and Date fields).
+          2. Explicit list of quiz instructions/directions.
+          3. ${quizItems} quiz items. Make them challenging and standard-aligned.
+          4. A complete Answer Key at the very bottom.
+        `;
+      } else if (sheetType === 'summative' || sheetType === 'term_exam') {
+        promptInstructions = `
+          Draft a highly structured, official DepEd classroom exam matching the standard DepEd format.
+          Exam Type: ${sheetType === 'summative' ? 'Summative Examination' : 'Quarterly/Term Examination'}
+          
+          Include:
+          1. Student Header (Limay SHS official heading text, Subject Name, Exam Title, Student Name, Section, and Date fields).
+          2. **Table of Specifications (TOS)** in table format:
+             - Columns:
+               - Learning Competencies / Objectives
+               - Hours/Days Taught
+               - Weight (%)
+               - No. of Items
+               - Cognitive Process Dimensions (Remembering, Understanding, Applying, Analyzing, Evaluating, Creating)
+               - Item Placement
+             - Ensure totals row at the bottom sums to 100% and matching item count.
+          3. The actual examination questions representing this TOS. Create a mix of Multiple Choice (A, B, C, D) and matching type or identification items. Include clear directions for each section.
+          4. A complete Answer Key at the very bottom.
+        `;
+      } else {
+        promptInstructions = `
+          Draft a highly structured, classroom-ready ${sheetTypeName} for ${targetSession === 'all' ? 'ALL active sessions in the lesson plan sequentially' : `Session ${targetSession} only`}.
+          
+          Academic Instructions context:
+          - For each session sheet, include a student header (Limay SHS logo text header, Subject Name, Title, Student Name and Date fields).
+          - Outline the learning objectives derived from this session's matrix.
+          - Create a "Quick Key Concepts Summary" box detailing core terms/principles.
+          - Define specific, engaging exercises:
+            - If Worksheet: Create multi-level exercises, short quizzes, definition problems, or matching activities.
+            - If Activity Sheet: Detail structured collaborative tasks, discussion prompts, or graphic organizers.
+            - If Performance Task: Specify the hands-on creation steps, safety instructions, required tools, and a clear rating rubric table (Criteria, Points, Description).
+          - Add a brief student "Reflection / Self-Check" (e.g. 'How confident are you with this lesson? What challenges did you face?').
+        `;
+      }
 
       if (pdfFile) {
         setProgress(20);
@@ -142,21 +197,11 @@ export default function ActivitySheetsPage() {
           Attached is the ILAW Daily Lesson Plan PDF.
           
           Task:
-          Draft a highly structured, classroom-ready ${sheetTypeName} for ${targetSession === 'all' ? 'ALL active sessions in the lesson plan sequentially' : `Session ${targetSession} only`}.
-          
-          Academic Instructions context:
-          - For each session sheet, include a student header (Limay SHS logo text header, Subject Name, Title, Student Name and Date fields).
-          - Outline the learning objectives derived from this session's matrix in the PDF.
-          - Create a "Quick Key Concepts Summary" box detailing core terms/principles.
-          - Define specific, engaging exercises:
-            - If Worksheet: Create multi-level exercises, short quizzes, definition problems, or matching activities.
-            - If Activity Sheet: Detail structured collaborative tasks, discussion prompts, or graphic organizers.
-            - If Performance Task: Specify the hands-on creation steps, safety instructions, required tools, and a clear rating rubric table (Criteria, Points, Description).
-          - Add a brief student "Reflection / Self-Check" (e.g. 'How confident are you with this lesson? What challenges did you face?').
+          ${promptInstructions}
           
           Important formatting rule:
           - Return output using clean, beautiful Markdown.
-          - Separate session sheets with a clear horizontal rule '---'.
+          - Separate pages or sections with a clear horizontal rule '---'.
           - Write directly for the students to print and fill out. Do not include markdown code block wrapping around the entire text.
         `;
       } else {
@@ -170,21 +215,11 @@ export default function ActivitySheetsPage() {
           Learning Competency: ${selectedPlan.intentions?.curriculum_standards?.learning_competency || 'DepEd competencies.'}
           
           Task:
-          Draft a highly structured, classroom-ready ${sheetTypeName} for ${targetSession === 'all' ? 'ALL active sessions in the lesson plan sequentially' : `Session ${targetSession} only`}.
-          
-          Academic Instructions context:
-          - For each session sheet, include a student header (Limay SHS logo text header, Subject Name, Title, Student Name and Date fields).
-          - Outline the learning objectives derived from this session's matrix.
-          - Create a "Quick Key Concepts Summary" box detailing core terms/principles.
-          - Define specific, engaging exercises:
-            - If Worksheet: Create multi-level exercises, short quizzes, definition problems, or matching activities.
-            - If Activity Sheet: Detail structured collaborative tasks, discussion prompts, or graphic organizers.
-            - If Performance Task: Specify the hands-on creation steps, safety instructions, required tools, and a clear rating rubric table (Criteria, Points, Description).
-          - Add a brief student "Reflection / Self-Check" (e.g. 'How confident are you with this lesson? What challenges did you face?').
+          ${promptInstructions}
           
           Important formatting rule:
           - Return output using clean, beautiful Markdown.
-          - Separate session sheets with a clear horizontal rule '---'.
+          - Separate pages or sections with a clear horizontal rule '---'.
           - Write directly for the students to print and fill out. Do not include markdown code block wrapping around the entire text.
         `;
       }
@@ -431,7 +466,7 @@ export default function ActivitySheetsPage() {
                   {/* Sheet Type */}
                   <div className="space-y-1.5">
                     <label className="block text-[11px] font-semibold text-gray-600">Choose Sheet Format</label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => setSheetType('worksheet')}
@@ -465,24 +500,95 @@ export default function ActivitySheetsPage() {
                       >
                         ⚡ Perf. Task
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => setSheetType('quiz')}
+                        className={`p-2 rounded-lg border text-xs font-bold transition-all ${
+                          sheetType === 'quiz' 
+                            ? 'border-emerald-600 bg-emerald-50 text-emerald-800' 
+                            : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600'
+                        }`}
+                      >
+                        📝 Quiz
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSheetType('summative')}
+                        className={`p-2 rounded-lg border text-xs font-bold transition-all ${
+                          sheetType === 'summative' 
+                            ? 'border-emerald-600 bg-emerald-50 text-emerald-800' 
+                            : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600'
+                        }`}
+                      >
+                        📊 Summative
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSheetType('term_exam')}
+                        className={`p-2 rounded-lg border text-xs font-bold transition-all ${
+                          sheetType === 'term_exam' 
+                            ? 'border-emerald-600 bg-emerald-50 text-emerald-800' 
+                            : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600'
+                        }`}
+                      >
+                        🏛️ Term Exam
+                      </button>
                     </div>
                   </div>
 
-                  {/* Target Session */}
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] font-semibold text-gray-600">Target Session Column</label>
-                    <select
-                      value={targetSession}
-                      onChange={(e) => setTargetSession(e.target.value)}
-                      className="w-full p-2 border border-gray-300 rounded-lg text-xs text-gray-800 bg-white"
-                    >
-                      <option value="all">Generate for ALL sessions</option>
-                      <option value="1">Session 1 only</option>
-                      <option value="2">Session 2 only</option>
-                      <option value="3">Session 3 only</option>
-                      <option value="4">Session 4 (Remediation/Enrichment) only</option>
-                    </select>
-                  </div>
+                  {/* Quiz Configuration (Conditional) */}
+                  {sheetType === 'quiz' && (
+                    <div className="space-y-3 p-3 bg-slate-50 rounded-lg border border-gray-150 animate-fadeIn">
+                      <h4 className="text-[11px] font-bold text-gray-700 uppercase tracking-wide">Quiz Settings</h4>
+                      
+                      <div className="space-y-1">
+                        <label className="block text-[10px] font-semibold text-gray-500">Quiz Format</label>
+                        <select
+                          value={quizFormat}
+                          onChange={(e) => setQuizFormat(e.target.value)}
+                          className="w-full p-2 border border-gray-300 rounded-lg text-xs text-gray-800 bg-white"
+                        >
+                          <option value="multiple_choice">Multiple Choice (A, B, C, D)</option>
+                          <option value="fill_in_blanks">Fill in the Blanks</option>
+                          <option value="identification">Identification</option>
+                          <option value="true_false">True or False</option>
+                          <option value="essay">Short Essay / Discussion</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="block text-[10px] font-semibold text-gray-500">Number of Items</label>
+                        <select
+                          value={quizItems}
+                          onChange={(e) => setQuizItems(Number(e.target.value))}
+                          className="w-full p-2 border border-gray-300 rounded-lg text-xs text-gray-800 bg-white"
+                        >
+                          <option value={5}>5 items</option>
+                          <option value={10}>10 items</option>
+                          <option value={15}>15 items</option>
+                          <option value={20}>20 items</option>
+                        </select>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Target Session (Conditional) */}
+                  {sheetType !== 'summative' && sheetType !== 'term_exam' && (
+                    <div className="space-y-1.5">
+                      <label className="block text-[11px] font-semibold text-gray-600">Target Session Column</label>
+                      <select
+                        value={targetSession}
+                        onChange={(e) => setTargetSession(e.target.value)}
+                        className="w-full p-2 border border-gray-300 rounded-lg text-xs text-gray-800 bg-white"
+                      >
+                        <option value="all">Generate for ALL sessions</option>
+                        <option value="1">Session 1 only</option>
+                        <option value="2">Session 2 only</option>
+                        <option value="3">Session 3 only</option>
+                        <option value="4">Session 4 (Remediation/Enrichment) only</option>
+                      </select>
+                    </div>
+                  )}
                 </div>
 
                 <button
