@@ -394,7 +394,12 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
 
                 return (
                   <td key={session}>
-                    <p style={{ margin: 0, lineHeight: 1.25 }}>{formatMarkdown(reflectionVal)}</p>
+                    <p style={{ margin: '0 0 6px 0', fontSize: '7.5pt', color: '#555', fontStyle: 'italic', lineHeight: 1.25 }}>
+                      Think about what you need to change for the next session based on what happened today. Is there something the learners are interested in exploring? What would you like your instructional coach to help you with?
+                    </p>
+                    {reflectionVal && (
+                      <p style={{ margin: 0, lineHeight: 1.25, fontWeight: 'bold' }}>{formatMarkdown(reflectionVal)}</p>
+                    )}
                   </td>
                 );
               })}
