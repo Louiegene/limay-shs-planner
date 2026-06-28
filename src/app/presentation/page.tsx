@@ -27,6 +27,10 @@ export default function PresentationPage() {
   const [showApiKey, setShowApiKey] = useState(false);
   const [selectedModel, setSelectedModel] = useState('gemini-2.5-flash-lite');
 
+  // Slide Preview State
+  const [generatedSlides, setGeneratedSlides] = useState<any[]>([]);
+  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+
   // Load saved plans and API configurations on mount
   useEffect(() => {
     fetchSavedPlans();
@@ -135,6 +139,108 @@ export default function PresentationPage() {
     }
   };
 
+  const buildSlidesList = (activePlan: any) => {
+    const title = activePlan.header?.lesson_title || 'ILAW Lesson Plan';
+    const subject = activePlan.header?.learning_area || 'General Subject';
+    const grade = activePlan.header?.grade_level_section || 'SHS';
+    const teacher = activePlan.header?.teachers || 'DepEd Teacher';
+    
+    const list: any[] = [];
+    
+    list.push({
+      bg: 'emerald',
+      title: title,
+      subtitle: `Subject: ${subject} | Grade Level & Section: ${grade}\nPrepared by: ${teacher}`
+    });
+
+    list.push({
+      bg: 'light',
+      title: 'Curriculum Intentions & Standards',
+      leftTitle: 'Learning Competency',
+      leftContent: activePlan.intentions?.curriculum_standards?.learning_competency || 'Competencies not specified.',
+      rightTitle: 'Content & Performance Standards',
+      rightContent: `Content Standard:\n${activePlan.intentions?.curriculum_standards?.content_standard || 'N/A'}\n\nPerformance Standard:\n${activePlan.intentions?.curriculum_standards?.performance_standard || 'N/A'}`
+    });
+
+    const sessionMatrix = activePlan.session_matrix || {};
+    const learningJourney = activePlan.learning_experience_journey || {};
+    const sessionsToRender = ['session_1', 'session_2', 'session_3', 'session_4'];
+    const noOfSessions = activePlan.header?.no_of_sessions || 4;
+
+    for (let idx = 0; idx < noOfSessions; idx++) {
+      const sKey = sessionsToRender[idx];
+      const sessionLabel = `Session ${idx + 1}`;
+      const sessionData = sessionMatrix[sKey] || {};
+      const journeyData = learningJourney[sKey] || {};
+
+      list.push({
+        bg: 'light',
+        title: `${sessionLabel}: Pre-Lesson & Objectives`,
+        leftTitle: 'Learning Objectives',
+        leftContent: sessionData.learning_objectives || 'Objectives not specified.',
+        rightTitle: 'Pre-Lesson Tasks',
+        rightContent: journeyData.pre_lesson || 'No pre-lesson tasks.'
+      });
+
+      list.push({
+        bg: 'light',
+        title: `${sessionLabel}: Activities Flow`,
+        leftTitle: 'Instructional Activities & Steps',
+        leftContent: journeyData.flow?.activities || 'No activities detailed.',
+        rightTitle: 'Design Principles & Notes',
+        rightContent: journeyData.flow?.design_principles_notes || 'No design notes.'
+      });
+
+      list.push({
+        bg: 'light',
+        title: `${sessionLabel}: Learning Resources & Contingency`,
+        leftTitle: 'Materials & Assets',
+        leftContent: Array.isArray(journeyData.learning_resources?.assets)
+          ? journeyData.learning_resources.assets.join('\n')
+          : journeyData.learning_resources?.assets || 'No resources specified.',
+        rightTitle: 'Contingency Clause',
+        rightContent: journeyData.learning_resources?.contingency_clause || 'No contingency clause.'
+      });
+
+      list.push({
+        bg: 'light',
+        title: `${sessionLabel}: Interdisciplinary Integrations`,
+        leftTitle: 'DepEd Linkages',
+        leftContent: `Entrepreneurship Link:\n${journeyData.integration_grid?.entrepreneurship || 'N/A'}\n\nWork Immersion Link:\n${journeyData.integration_grid?.work_immersion || 'N/A'}`,
+        rightTitle: 'Academic Integrations',
+        rightContent: `English Link:\n${journeyData.integration_grid?.english || 'N/A'}\n\nMath Link:\n${journeyData.integration_grid?.mathematics || 'N/A'}\n\nScience Link:\n${journeyData.integration_grid?.science || 'N/A'}`
+      });
+
+      list.push({
+        bg: 'light',
+        title: `${sessionLabel}: Extended Learning & Assessment`,
+        leftTitle: 'Extended Opportunities',
+        leftContent: journeyData.extended_learning_opportunities || 'No extended opportunities.',
+        rightTitle: 'Formative Assessment',
+        rightContent: activePlan.continuous_evaluation?.[sKey]?.formative_assessment || 'No formative assessment.'
+      });
+    }
+
+    const refs = activePlan.ways_forward?.reflections || {};
+    const refNotes: string[] = [];
+    if (refs.session_1) refNotes.push(`Session 1:\n${refs.session_1}`);
+    if (refs.session_2) refNotes.push(`Session 2:\n${refs.session_2}`);
+    if (refs.session_3) refNotes.push(`Session 3:\n${refs.session_3}`);
+    if (refs.session_4) refNotes.push(`Session 4:\n${refs.session_4}`);
+    else if (activePlan.self_check_rubric?.coaching_session_notes) refNotes.push(`Session 4 (Remediation Notes):\n${activePlan.self_check_rubric.coaching_session_notes}`);
+
+    list.push({
+      bg: 'light',
+      title: 'ILAW Continuous Evaluation & Reflections',
+      leftTitle: 'Feedback Systems',
+      leftContent: activePlan.continuous_evaluation?.session_1?.feedback_system || 'Feedback systems not specified.',
+      rightTitle: 'Self-Check & Coaching Notes',
+      rightContent: refNotes.join('\n\n') || 'No coaching notes.'
+    });
+
+    return list;
+  };
+
   const handleGeneratePresentation = async () => {
     if (!selectedPlan && !pdfFile) return;
 
@@ -146,7 +252,7 @@ export default function PresentationPage() {
 
     try {
       if (pdfFile) {
-        setProgress(10);
+        setProgress(15);
         setStatusText('Reading PDF file and preparing Gemini API request...');
         
         let activeApiKey = apiKey || localStorage.getItem('gemini_api_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
@@ -265,7 +371,6 @@ export default function PresentationPage() {
           throw lastError || new Error('All models failed to parse the PDF.');
         }
 
-        // Parse JSON output
         const jsonString = resultText.replace(/```json|```/g, '').trim();
         const parsedPlan = JSON.parse(jsonString);
         if (!parsedPlan.header || !parsedPlan.session_matrix) {
@@ -273,8 +378,8 @@ export default function PresentationPage() {
         }
         
         activePlan = parsedPlan;
+        setSelectedPlan(parsedPlan);
         
-        // Auto-cache parsed plan in localStorage!
         try {
           const savedPlansStr = localStorage.getItem('drafted_lesson_plans') || '[]';
           const savedPlans = JSON.parse(savedPlansStr);
@@ -287,16 +392,39 @@ export default function PresentationPage() {
           };
           savedPlans.push(newPlan);
           localStorage.setItem('drafted_lesson_plans', JSON.stringify(savedPlans));
-          fetchSavedPlans(); // Refresh the list
+          fetchSavedPlans();
         } catch (e) {
           console.error('Failed to cache parsed PDF plan:', e);
         }
       }
 
-      setProgress(20);
-      setStatusText('Reading ILAW lesson plan schema...');
+      setProgress(60);
+      setStatusText('Drafting slide previews in memory...');
 
-      // Import pptxgenjs dynamically to prevent SSR hydration errors
+      const list = buildSlidesList(activePlan);
+      setGeneratedSlides(list);
+      setCurrentSlideIndex(0);
+
+      setProgress(100);
+      setStatusText('Slide preview successfully generated!');
+      setMessage({ type: 'success', text: 'Slide preview loaded successfully! Review the interactive slides below before downloading.' });
+    } catch (err: any) {
+      console.error(err);
+      setMessage({ type: 'error', text: `Failed to generate slide preview: ${err.message}` });
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const handleDownloadPresentation = async () => {
+    if (!selectedPlan) return;
+
+    setGenerating(true);
+    setProgress(15);
+    setStatusText('Rebuilding slide deck layout...');
+
+    try {
+      const activePlan = selectedPlan;
       const pptxgen = (await import('pptxgenjs')).default;
       const pptx = new pptxgen();
       pptx.layout = 'LAYOUT_16x9';
@@ -937,6 +1065,23 @@ export default function PresentationPage() {
           <div className="w-24 h-1 bg-[#1E7E34] mx-auto rounded-full mt-4"></div>
         </header>
 
+        {/* New Features & Disclaimer Alert Box */}
+        <div className="bg-[#1E7E34]/5 border border-[#1E7E34]/20 rounded-xl p-5 space-y-2 text-xs text-gray-700 animate-fadeIn">
+          <div className="flex items-center gap-2 text-[#1E7E34] font-bold uppercase tracking-wider text-[11px]">
+            <span className="flex h-2 w-2 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            🚀 New Feature: Direct PDF Processing & Live Slide Previews
+          </div>
+          <p className="leading-relaxed">
+            <strong>What's New:</strong> You can now upload complete ILAW Lesson Plans in <strong>PDF format</strong> directly! The system will automatically extract and structure your lesson data.
+          </p>
+          <p className="leading-relaxed text-gray-500 italic">
+            <strong>Disclaimer:</strong> This tool uses generative AI to structure presentations based on your lesson plan content. It summarises, reformats, and structures slides dynamically according to DepEd guidelines without copying raw bulk paragraphs directly. Please review generated previews prior to downloading.
+          </p>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
           {/* Controls Column */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-6">
@@ -1126,8 +1271,114 @@ export default function PresentationPage() {
                 </div>
               )}
             </div>
-          </div>
         </div>
+      </div>
+
+        {/* Widescreen Interactive Slide Preview Pane */}
+        {generatedSlides.length > 0 && (
+          <div className="bg-white p-8 rounded-xl border border-gray-200 shadow-sm space-y-6">
+            <div className="flex items-center justify-between border-b pb-4">
+              <div>
+                <h3 className="text-xl font-bold text-gray-800">Generated PowerPoint Slide Preview</h3>
+                <p className="text-xs text-gray-500">Widescreen 16:9 layout rendering (Interactive Preview)</p>
+              </div>
+              <button
+                onClick={handleDownloadPresentation}
+                className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-5 rounded-lg shadow-md text-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                Download PowerPoint (.pptx)
+              </button>
+            </div>
+
+            {/* Slide Box (16:9 Ratio Container) */}
+            <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-gray-300 shadow-lg flex flex-col font-sans select-none transition-all duration-300">
+              {generatedSlides[currentSlideIndex].bg === 'emerald' ? (
+                // Emerald/Section slide
+                <div className="absolute inset-0 bg-[#1E7E34] text-white p-12 flex flex-col justify-between">
+                  <div className="space-y-4 my-auto">
+                    <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                      {generatedSlides[currentSlideIndex].title}
+                    </h2>
+                    <p className="text-emerald-100 text-xs sm:text-sm font-medium whitespace-pre-line leading-relaxed">
+                      {generatedSlides[currentSlideIndex].subtitle}
+                    </p>
+                  </div>
+                  <div className="text-[10px] text-emerald-200/60 font-semibold border-t border-emerald-500/30 pt-3">
+                    ILAW Lesson Presentation • DepEd Limay SHS
+                  </div>
+                </div>
+              ) : (
+                // Light Content Slide
+                <div className="absolute inset-0 bg-slate-50 text-slate-800 p-8 flex flex-col justify-between">
+                  <div className="space-y-3 flex-1 flex flex-col">
+                    {/* Header */}
+                    <div className="space-y-1">
+                      <h2 className="text-lg font-bold text-[#1A5235] tracking-tight">
+                        {generatedSlides[currentSlideIndex].title}
+                      </h2>
+                      <div className="h-0.5 bg-[#1E7E34] w-full rounded-full"></div>
+                    </div>
+
+                    {/* Columns */}
+                    <div className="grid grid-cols-2 gap-6 flex-1 items-start mt-2">
+                      {/* Left Column */}
+                      <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
+                        <h3 className="text-[10px] font-bold text-[#1A5235] uppercase tracking-wider">
+                          {generatedSlides[currentSlideIndex].leftTitle}
+                        </h3>
+                        <p className="text-[11px] text-slate-650 font-medium whitespace-pre-line leading-relaxed">
+                          {generatedSlides[currentSlideIndex].leftContent}
+                        </p>
+                      </div>
+
+                      {/* Right Column */}
+                      <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
+                        <h3 className="text-[10px] font-bold text-[#1A5235] uppercase tracking-wider">
+                          {generatedSlides[currentSlideIndex].rightTitle}
+                        </h3>
+                        <p className="text-[11px] text-slate-650 font-medium whitespace-pre-line leading-relaxed">
+                          {generatedSlides[currentSlideIndex].rightContent}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Footer */}
+                  <div className="text-[9px] text-slate-400 font-medium border-t pt-2 flex items-center justify-between">
+                    <span>ILAW Lesson Presentation • DepEd Limay SHS</span>
+                    <span>Slide {currentSlideIndex + 1} of {generatedSlides.length}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Slider Controls */}
+            <div className="flex items-center justify-between bg-slate-50 p-4 rounded-xl border border-gray-200">
+              <button
+                type="button"
+                onClick={() => setCurrentSlideIndex(prev => Math.max(0, prev - 1))}
+                disabled={currentSlideIndex === 0}
+                className="bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-lg text-xs transition-colors cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                ← Prev Slide
+              </button>
+              <div className="text-xs font-bold text-gray-600">
+                Slide {currentSlideIndex + 1} of {generatedSlides.length}
+              </div>
+              <button
+                type="button"
+                onClick={() => setCurrentSlideIndex(prev => Math.min(generatedSlides.length - 1, prev + 1))}
+                disabled={currentSlideIndex === generatedSlides.length - 1}
+                className="bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-lg text-xs transition-colors cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Next Slide →
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Generator Loading Modal */}

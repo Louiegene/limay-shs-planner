@@ -464,6 +464,23 @@ export default function ActivitySheetsPage() {
           <div className="w-24 h-1 bg-[#1E7E34] mx-auto rounded-full mt-4"></div>
         </header>
 
+        {/* New Features & Disclaimer Alert Box */}
+        <div className="bg-[#1E7E34]/5 border border-[#1E7E34]/20 rounded-xl p-5 space-y-2 text-xs text-gray-700 animate-fadeIn">
+          <div className="flex items-center gap-2 text-[#1E7E34] font-bold uppercase tracking-wider text-[11px]">
+            <span className="flex h-2 w-2 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            🚀 New Feature: Direct PDF Processing & Live Document Previews
+          </div>
+          <p className="leading-relaxed">
+            <strong>What's New:</strong> You can now upload complete ILAW Lesson Plans in <strong>PDF format</strong> directly! The system will automatically extract and structure your lesson data.
+          </p>
+          <p className="leading-relaxed text-gray-500 italic">
+            <strong>Disclaimer:</strong> This tool uses generative AI to draft student activities, quizzes, and exams based on your lesson plan content. It summarises, reformats, and structures materials dynamically according to DepEd guidelines without copying raw bulk paragraphs directly. Please review generated previews prior to printing.
+          </p>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
           {/* Controls Column */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-6">
