@@ -76,7 +76,7 @@ export default function FeedbackWidget() {
           <div className="bg-[#1E7E34] text-white px-5 py-4 flex items-center justify-between">
             <div>
               <h3 className="font-bold text-sm">Send Comments & Feedback</h3>
-              <p className="text-[10px] text-emerald-100">Send suggestions directly to coordinator's inbox</p>
+              <p className="text-[10px] text-emerald-100">Send suggestions directly to developer's inbox</p>
             </div>
             <button
               onClick={() => setIsOpen(false)}
@@ -133,7 +133,7 @@ export default function FeedbackWidget() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@deped.gov.ph"
+                  placeholder="name@example.com"
                   className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none font-medium"
                 />
               )}
