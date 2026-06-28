@@ -52,7 +52,7 @@ ${comments}
       });
       await transporter.sendMail(mailOptions);
       console.log(`Feedback email successfully dispatched via SMTP to louiegene.donato@deped.gov.ph`);
-      return NextResponse.json({ success: true, message: 'Email sent successfully via SMTP.' });
+      return NextResponse.json({ success: true, message: 'Feedback/Comment sent successfully!' });
     } else {
       // Graceful fallback
       console.log('--- OFFLINE FEEDBACK RECEIVED ---');
