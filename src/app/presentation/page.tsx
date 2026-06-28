@@ -31,6 +31,12 @@ export default function PresentationPage() {
   const [generatedSlides, setGeneratedSlides] = useState<any[]>([]);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 
+  // Manual Input State
+  const [entryMode, setEntryMode] = useState<'file' | 'manual'>('file');
+  const [manualTitle, setManualTitle] = useState('');
+  const [manualObjectives, setManualObjectives] = useState('');
+  const [manualSubtopics, setManualSubtopics] = useState('');
+
   // Load saved plans and API configurations on mount
   useEffect(() => {
     fetchSavedPlans();
@@ -242,27 +248,171 @@ export default function PresentationPage() {
   };
 
   const handleGeneratePresentation = async () => {
-    if (!selectedPlan && !pdfFile) return;
+    if (entryMode === 'file' && !selectedPlan && !pdfFile) return;
+    if (entryMode === 'manual' && (!manualTitle.trim() || !manualObjectives.trim())) {
+      setMessage({ type: 'error', text: 'Lesson Title and Objectives are required for manual generation.' });
+      return;
+    }
 
     setGenerating(true);
     setProgress(5);
-    setStatusText('Reviewing input files...');
+    setStatusText('Reviewing input settings...');
 
     let activePlan = selectedPlan;
 
     try {
-      if (pdfFile) {
+      let activeApiKey = apiKey || localStorage.getItem('gemini_api_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+      if (activeApiKey === 'placeholder-key') activeApiKey = '';
+      
+      if (entryMode === 'manual' || pdfFile) {
+        if (!activeApiKey) {
+          throw new Error('Gemini API Key is missing! Please configure it on this page to use AI.');
+        }
+      }
+
+      const genAI = activeApiKey ? new GoogleGenerativeAI(activeApiKey) : null;
+      const activeModelName = selectedModel || localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
+      const modelsToTry = Array.from(new Set([
+        activeModelName,
+        'gemini-2.5-flash',
+        'gemini-1.5-flash',
+        'gemini-2.0-flash',
+        'gemini-1.5-pro'
+      ]));
+
+      if (entryMode === 'manual') {
+        setProgress(20);
+        setStatusText('Drafting lesson slides layout using Gemini AI...');
+
+        const promptText = `
+          You are an expert learning designer. Based on the following presentation outline, create a detailed, highly structured slide deck.
+          Outline Details:
+          - Lesson Title: ${manualTitle}
+          - Learning Objectives: ${manualObjectives}
+          - Subtopics/Core Concepts: ${manualSubtopics || 'Not specified'}
+
+          Generate a structured presentation outline in JSON format.
+          Required JSON format:
+          {
+            "header": {
+              "lesson_title": "${manualTitle}",
+              "learning_area": "General",
+              "grade_level_section": "Senior High School",
+              "teachers": "Teacher",
+              "no_of_sessions": 2
+            },
+            "intentions": {
+              "curriculum_standards": {
+                "learning_competency": "${manualObjectives}",
+                "content_standard": "Understand and demonstrate the core competencies of ${manualTitle}.",
+                "performance_standard": "Apply the principles of ${manualTitle} in practical contexts."
+              }
+            },
+            "session_matrix": {
+              "session_1": {
+                "learning_objectives": "${manualObjectives}"
+              },
+              "session_2": {
+                "learning_objectives": "Apply and master: ${manualSubtopics || 'related concepts'}"
+              }
+            },
+            "learning_experience_journey": {
+              "session_1": {
+                "pre_lesson": "Review background notes about the lesson topic.",
+                "flow": {
+                  "activities": "1. Direct instruction introducing key terms.\\n2. Guided group discussion and core brainstorming.",
+                  "design_principles_notes": "Promote active learning and constructivist learning theory."
+                },
+                "learning_resources": {
+                  "assets": ["Lesson handouts", "Presentation slides"],
+                  "contingency_clause": "Use printed handouts if slide viewing is unavailable."
+                },
+                "integration_grid": {
+                  "entrepreneurship": "Understand the value of this topic in commercial/business operations.",
+                  "work_immersion": "Link to direct tasks observed in industrial workspaces.",
+                  "english": "Incorporate key descriptive vocabulary during peer presentations.",
+                  "mathematics": "Analyze and structure quantitative ratios where appropriate.",
+                  "science": "Utilize empirical observation and logical deduction methods."
+                },
+                "extended_learning_opportunities": "Draft a summary or home application project."
+              },
+              "session_2": {
+                "pre_lesson": "Review session 1 slides and notes.",
+                "flow": {
+                  "activities": "1. Review subtopics: ${manualSubtopics || 'Core concepts'}.\\n2. Direct hands-on task and application exercises.",
+                  "design_principles_notes": "Experiential learning through practical execution."
+                },
+                "learning_resources": {
+                  "assets": ["Handouts", "Practice exercises sheet"],
+                  "contingency_clause": "Provide alternative paper worksheets."
+                },
+                "integration_grid": {
+                  "entrepreneurship": "Identify potential commercial opportunities of the subtopics.",
+                  "work_immersion": "Link practice steps directly to professional task procedures.",
+                  "english": "Formulate a cohesive concluding argument or presentation summary.",
+                  "mathematics": "Construct logical frameworks.",
+                  "science": "Conduct systematic troubleshooting."
+                },
+                "extended_learning_opportunities": "Share findings or practice questions with peers."
+              }
+            },
+            "continuous_evaluation": {
+              "session_1": {
+                "formative_assessment": "Short quiz or concept check questions.",
+                "feedback_system": "Peer sharing and collective review of student responses."
+              },
+              "session_2": {
+                "formative_assessment": "Application exercise rubrics and summary checks.",
+                "feedback_system": "One-on-one guide and teacher-led diagnostics."
+              }
+            },
+            "ways_forward": {
+              "reflections": {
+                "session_1": "Self-evaluate the delivery and response rate of student activities.",
+                "session_2": "Note coaching opportunities and adjust instruction speed."
+              }
+            }
+          }
+
+          Important constraints:
+          - Return ONLY valid JSON representation matching this schema.
+          - Do not include markdown code block wrappers (like \`\`\`json) or note text.
+          - Do not copy-paste the lesson plan directly onto the slides. Summarize the content, outline key bullet points, and structure the layout professionally across slides.
+        `;
+
+        let resultText = '';
+        let lastError = null;
+        
+        if (genAI) {
+          for (const mName of modelsToTry) {
+            try {
+              const apiModelName = mName === 'gemini-3-flash' ? 'gemini-3-flash-preview' : mName;
+              const model = genAI.getGenerativeModel({ model: apiModelName });
+              setStatusText(`Drafting slides structure using ${mName}...`);
+              const res = await model.generateContent(promptText);
+              resultText = res.response.text();
+              break;
+            } catch (err: any) {
+              console.warn(`Drafting failed with model ${mName}, trying next...`, err);
+              lastError = err;
+            }
+          }
+        }
+
+        if (!resultText) {
+          throw lastError || new Error('All models failed to generate manual presentation.');
+        }
+
+        const jsonString = resultText.replace(/```json|```/g, '').trim();
+        const parsedPlan = JSON.parse(jsonString);
+        activePlan = parsedPlan;
+        setSelectedPlan(parsedPlan);
+      } else if (pdfFile) {
         setProgress(15);
         setStatusText('Reading PDF file and preparing Gemini API request...');
         
-        let activeApiKey = apiKey || localStorage.getItem('gemini_api_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
-        if (activeApiKey === 'placeholder-key') activeApiKey = '';
-        if (!activeApiKey) {
-          throw new Error('Gemini API Key is missing! Please configure it on this page.');
-        }
-
         const pdfBase64 = await fileToBase64(pdfFile);
-        const genAI = new GoogleGenerativeAI(activeApiKey);
+        const genAI = new GoogleGenerativeAI(activeApiKey || '');
         const activeModelName = selectedModel || localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
         const modelsToTry = Array.from(new Set([
           activeModelName,
@@ -1085,46 +1235,120 @@ export default function PresentationPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
           {/* Controls Column */}
           <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-6">
-            <h2 className="text-lg font-bold text-gray-800 border-b pb-2">Select ILAW Lesson Plan</h2>
+            <h2 className="text-lg font-bold text-gray-800 border-b pb-2">Generate Presentation</h2>
 
-            {/* Option A: Dropdown from browser database */}
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
-                Option A: Choose from Drafted Plans ({savedPlans.length})
-              </label>
-              <select
-                value={selectedPlanId}
-                onChange={(e) => handleSelectPlan(e.target.value)}
-                className="w-full p-2.5 border border-gray-300 rounded-lg text-sm text-gray-800 font-medium bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none"
+            {/* Entry Mode Toggle */}
+            <div className="flex bg-gray-100 p-1.5 rounded-xl border border-gray-200">
+              <button
+                type="button"
+                onClick={() => setEntryMode('file')}
+                className={`flex-1 text-center py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  entryMode === 'file' 
+                    ? 'bg-white text-emerald-800 shadow-sm' 
+                    : 'text-gray-500 hover:text-gray-700'
+                }`}
               >
-                <option value="">-- Choose saved plan --</option>
-                {savedPlans.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.lesson_title} ({p.subject_name})
-                  </option>
-                ))}
-              </select>
+                📁 Import ILAW Plan
+              </button>
+              <button
+                type="button"
+                onClick={() => setEntryMode('manual')}
+                className={`flex-1 text-center py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  entryMode === 'manual' 
+                    ? 'bg-white text-emerald-800 shadow-sm' 
+                    : 'text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                ✏️ Fast Manual Entry
+              </button>
             </div>
 
-            {/* OR Separator */}
-            <div className="flex items-center gap-3">
-              <div className="flex-1 h-px bg-gray-200"></div>
-              <span className="text-[10px] font-bold text-gray-400 uppercase">OR</span>
-              <div className="flex-1 h-px bg-gray-200"></div>
-            </div>
+            {entryMode === 'file' ? (
+              <div className="space-y-4">
+                {/* Option A: Dropdown from browser database */}
+                <div className="space-y-2">
+                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+                    Option A: Choose from Drafted Plans ({savedPlans.length})
+                  </label>
+                  <select
+                    value={selectedPlanId}
+                    onChange={(e) => handleSelectPlan(e.target.value)}
+                    className="w-full p-2.5 border border-gray-300 rounded-lg text-sm text-gray-800 font-medium bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none"
+                  >
+                    <option value="">-- Choose saved plan --</option>
+                    {savedPlans.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.lesson_title} ({p.subject_name})
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-            {/* Option B: File uploader */}
-            <div className="space-y-2">
-              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
-                Option B: Upload Lesson Plan File (.JSON)
-              </label>
-              <input
-                type="file"
-                accept=".json,.pdf"
-                onChange={handleFileUpload}
-                className="w-full text-xs text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
-              />
-            </div>
+                {/* OR Separator */}
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 h-px bg-gray-200"></div>
+                  <span className="text-[10px] font-bold text-gray-400 uppercase">OR</span>
+                  <div className="flex-1 h-px bg-gray-200"></div>
+                </div>
+
+                {/* Option B: File uploader */}
+                <div className="space-y-2">
+                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+                    Option B: Upload Lesson Plan File (.JSON)
+                  </label>
+                  <input
+                    type="file"
+                    accept=".json,.pdf"
+                    onChange={handleFileUpload}
+                    className="w-full text-xs text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {/* Manual Lesson Title */}
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+                    Title of the Lesson
+                  </label>
+                  <input
+                    type="text"
+                    value={manualTitle}
+                    onChange={(e) => setManualTitle(e.target.value)}
+                    placeholder="e.g. Introduction to Personal Finance"
+                    className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white text-gray-800 outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+                  />
+                </div>
+
+                {/* Manual Objectives */}
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+                    Learning Objectives
+                  </label>
+                  <textarea
+                    value={manualObjectives}
+                    onChange={(e) => setManualObjectives(e.target.value)}
+                    placeholder="e.g. Explain compound interest, compare budget models, and calculate simple interest formulas."
+                    rows={3}
+                    className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white text-gray-800 outline-none focus:ring-1 focus:ring-emerald-500 font-medium resize-none"
+                  />
+                </div>
+
+                {/* Manual Subtopics */}
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+                    Subtopics / Core Concepts (Optional)
+                  </label>
+                  <textarea
+                    value={manualSubtopics}
+                    onChange={(e) => setManualSubtopics(e.target.value)}
+                    placeholder="e.g. Simple vs Compound interest, 50-30-20 budget plan, emergency fund creation."
+                    rows={2}
+                    className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white text-gray-800 outline-none focus:ring-1 focus:ring-emerald-500 font-medium resize-none"
+                  />
+                </div>
+              </div>
+            )}
 
             {/* Gemini API Configuration Block */}
             <div className="space-y-4 border-t pt-4">
@@ -1183,8 +1407,9 @@ export default function PresentationPage() {
               </div>
             </div>
 
-            {(selectedPlan || pdfFile) && (
+            {(entryMode === 'manual' || selectedPlan || pdfFile) && (
               <button
+                type="button"
                 onClick={handleGeneratePresentation}
                 disabled={generating}
                 className="w-full bg-[#1E7E34] hover:bg-[#155A24] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-colors active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer disabled:bg-emerald-200 disabled:cursor-not-allowed"
@@ -1192,7 +1417,7 @@ export default function PresentationPage() {
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
                 </svg>
-                {generating ? 'Generating Presentation...' : 'Generate PowerPoint (PPTX)'}
+                {generating ? 'Drafting Previews...' : 'Generate Slide Preview'}
               </button>
             )}
 
