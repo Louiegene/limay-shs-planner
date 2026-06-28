@@ -75,13 +75,11 @@ export default function Home() {
             </p>
           </Link>
 
-          <div
-            className="group relative p-8 bg-white rounded-2xl shadow-sm border border-gray-200/80 hover:shadow-md transition-all text-left space-y-4 cursor-not-allowed select-none"
+          <Link
+            href="/presentation"
+            className="group p-8 bg-white rounded-2xl shadow-sm border border-gray-200/80 hover:border-violet-300 hover:shadow-xl transition-all hover:-translate-y-1 text-left space-y-4"
           >
-            <span className="absolute top-4 right-4 bg-violet-100 text-violet-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-violet-200">
-              Coming Soon
-            </span>
-            <div className="h-12 w-12 bg-violet-50 rounded-xl flex items-center justify-center text-violet-600">
+            <div className="h-12 w-12 bg-violet-50 rounded-xl flex items-center justify-center text-violet-600 group-hover:bg-violet-600 group-hover:text-white transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
               </svg>
@@ -90,7 +88,7 @@ export default function Home() {
             <p className="text-gray-500 text-sm leading-relaxed">
               Generate formatted presentation slides and lecture decks tailored to your lesson plan's objectives.
             </p>
-          </div>
+          </Link>
 
           <div
             className="group relative p-8 bg-white rounded-2xl shadow-sm border border-gray-200/80 hover:shadow-md transition-all text-left space-y-4 cursor-not-allowed select-none"

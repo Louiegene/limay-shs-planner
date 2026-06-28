@@ -12,6 +12,24 @@ export default function GeneratorPage() {
   const handleGenerate = (data: any) => {
     setLessonPlan(data);
     setIsModalOpen(true);
+
+    try {
+      const savedPlansStr = localStorage.getItem('drafted_lesson_plans') || '[]';
+      const savedPlans = JSON.parse(savedPlansStr);
+      
+      const newPlan = {
+        id: crypto.randomUUID(),
+        lesson_title: data.header?.lesson_title || 'Untitled Lesson Plan',
+        subject_name: data.header?.learning_area || 'General',
+        created_at: new Date().toISOString(),
+        lesson_data: data
+      };
+      
+      savedPlans.push(newPlan);
+      localStorage.setItem('drafted_lesson_plans', JSON.stringify(savedPlans));
+    } catch (err) {
+      console.error('Failed to save generated lesson plan to browser storage:', err);
+    }
   };
 
   return (

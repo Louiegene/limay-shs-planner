@@ -1,0 +1,916 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+
+interface SavedLessonPlan {
+  id: string;
+  lesson_title: string;
+  subject_name: string;
+  created_at: string;
+  lesson_data: any;
+}
+
+export default function PresentationPage() {
+  const [savedPlans, setSavedPlans] = useState<SavedLessonPlan[]>([]);
+  const [selectedPlanId, setSelectedPlanId] = useState<string>('');
+  const [selectedPlan, setSelectedPlan] = useState<any>(null);
+  const [message, setMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [statusText, setStatusText] = useState('');
+
+  // Load saved plans from localStorage on mount
+  useEffect(() => {
+    fetchSavedPlans();
+  }, []);
+
+  const fetchSavedPlans = () => {
+    try {
+      const savedPlansStr = localStorage.getItem('drafted_lesson_plans') || '[]';
+      const plans = JSON.parse(savedPlansStr);
+      // Sort plans chronologically descending
+      plans.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      setSavedPlans(plans);
+    } catch (err) {
+      console.error('Failed to load saved plans:', err);
+    }
+  };
+
+  const handleSelectPlan = (id: string) => {
+    setSelectedPlanId(id);
+    if (!id) {
+      setSelectedPlan(null);
+      return;
+    }
+    const plan = savedPlans.find((p) => p.id === id);
+    if (plan) {
+      setSelectedPlan(plan.lesson_data);
+      setMessage(null);
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.name.endsWith('.json')) {
+      setMessage({ type: 'error', text: 'Please upload a valid lesson plan .json file.' });
+      return;
+    }
+
+    try {
+      const text = await file.text();
+      const planData = JSON.parse(text);
+      if (!planData.header || !planData.session_matrix) {
+        throw new Error('Invalid ILAW lesson plan format. Must contain header and session matrix.');
+      }
+      setSelectedPlan(planData);
+      setSelectedPlanId('uploaded');
+      setMessage({ type: 'success', text: `Successfully loaded uploaded lesson plan: ${planData.header.lesson_title || 'Untitled'}` });
+    } catch (err: any) {
+      console.error(err);
+      setMessage({ type: 'error', text: `Failed to parse uploaded file: ${err.message}` });
+    }
+  };
+
+  const handleDeletePlan = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirm('Are you sure you want to delete this saved lesson plan?')) return;
+
+    try {
+      const savedPlansStr = localStorage.getItem('drafted_lesson_plans') || '[]';
+      const plans = JSON.parse(savedPlansStr);
+      const filtered = plans.filter((p: any) => p.id !== id);
+      localStorage.setItem('drafted_lesson_plans', JSON.stringify(filtered));
+      fetchSavedPlans();
+      if (selectedPlanId === id) {
+        setSelectedPlan(null);
+        setSelectedPlanId('');
+      }
+      setMessage({ type: 'success', text: 'Saved lesson plan deleted successfully.' });
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleGeneratePresentation = async () => {
+    if (!selectedPlan) return;
+
+    setGenerating(true);
+    setProgress(10);
+    setStatusText('Reading ILAW lesson plan schema...');
+
+    try {
+      // Import pptxgenjs dynamically to prevent SSR hydration errors
+      const pptxgen = (await import('pptxgenjs')).default;
+      const pptx = new pptxgen();
+      pptx.layout = 'LAYOUT_16x9';
+
+      setProgress(25);
+      setStatusText('Formatting slide layout masters...');
+
+      // Color Palette Definition
+      const emeraldBg = '1E7E34'; // Emerald Green Title slide bg
+      const lightBg = 'F8FAFC'; // Light content slide bg
+      const darkGreen = '1A5235'; // Header green text
+      const darkText = '334155'; // Slate dark gray body text
+      const accentOrange = 'D97706'; // Amber accent
+      
+      // Helper function to create section header slides
+      const addSectionHeaderSlide = (title: string, subtitle: string) => {
+        const slide = pptx.addSlide();
+        // Background color
+        slide.background = { color: emeraldBg };
+        
+        // Large Center Title
+        slide.addText(title, {
+          x: 1.0,
+          y: 2.2,
+          w: 11.3,
+          h: 1.5,
+          fontSize: 40,
+          bold: true,
+          color: 'FFFFFF',
+          fontFace: 'Arial',
+          align: 'left',
+          valign: 'middle'
+        });
+
+        // Subtitle line
+        slide.addText(subtitle, {
+          x: 1.0,
+          y: 3.7,
+          w: 11.3,
+          h: 0.8,
+          fontSize: 18,
+          color: 'A7F3D0', // light emerald
+          fontFace: 'Arial',
+          align: 'left',
+          valign: 'top'
+        });
+
+        // Footer note
+        slide.addText('ILAW Lesson Presentation • DepEd Limay SHS', {
+          x: 1.0,
+          y: 6.5,
+          w: 11.3,
+          h: 0.4,
+          fontSize: 10,
+          color: 'E2E8F0',
+          fontFace: 'Arial',
+          align: 'left'
+        });
+      };
+
+      // Slide 1: Welcome / Title Slide
+      const title = selectedPlan.header?.lesson_title || 'ILAW Lesson Plan';
+      const subject = selectedPlan.header?.learning_area || 'General Subject';
+      const grade = selectedPlan.header?.grade_level_section || 'SHS';
+      const teacher = selectedPlan.header?.teachers || 'DepEd Teacher';
+      
+      addSectionHeaderSlide(
+        title,
+        `Subject: ${subject} | Grade Level & Section: ${grade}\nPrepared by: ${teacher}`
+      );
+
+      setProgress(40);
+      setStatusText('Writing Intentions and Curriculum Standards slides...');
+
+      // Slide 2: Curriculum Intentions (Widescreen layout)
+      const slide2 = pptx.addSlide();
+      slide2.background = { color: lightBg };
+
+      // Header block
+      slide2.addText('Curriculum Intentions & Standards', {
+        x: 0.8,
+        y: 0.5,
+        w: 11.7,
+        h: 0.6,
+        fontSize: 24,
+        bold: true,
+        color: darkGreen,
+        fontFace: 'Arial'
+      });
+      // Header line
+      slide2.addShape('rect', {
+        x: 0.8,
+        y: 1.2,
+        w: 11.7,
+        h: 0.03,
+        fill: { color: emeraldBg }
+      });
+
+      // Left Column: Learning Competency
+      slide2.addText('Learning Competency', {
+        x: 0.8,
+        y: 1.5,
+        w: 5.5,
+        h: 0.4,
+        fontSize: 16,
+        bold: true,
+        color: darkGreen,
+        fontFace: 'Arial'
+      });
+      slide2.addText(selectedPlan.intentions?.curriculum_standards?.learning_competency || 'Competencies not specified.', {
+        x: 0.8,
+        y: 2.0,
+        w: 5.5,
+        h: 4.2,
+        fontSize: 13,
+        color: darkText,
+        fontFace: 'Arial',
+        valign: 'top',
+        lineSpacing: 20
+      });
+
+      // Right Column: Content and Performance Standards
+      slide2.addText('Content & Performance Standards', {
+        x: 6.8,
+        y: 1.5,
+        w: 5.7,
+        h: 0.4,
+        fontSize: 16,
+        bold: true,
+        color: darkGreen,
+        fontFace: 'Arial'
+      });
+
+      // Content Standard box
+      slide2.addText('Content Standard:', {
+        x: 6.8,
+        y: 2.0,
+        w: 5.7,
+        h: 0.3,
+        fontSize: 12,
+        bold: true,
+        color: accentOrange,
+        fontFace: 'Arial'
+      });
+      slide2.addText(selectedPlan.intentions?.curriculum_standards?.content_standard || 'Content standards not specified.', {
+        x: 6.8,
+        y: 2.3,
+        w: 5.7,
+        h: 1.8,
+        fontSize: 12,
+        color: darkText,
+        fontFace: 'Arial',
+        valign: 'top'
+      });
+
+      // Performance Standard box
+      slide2.addText('Performance Standard:', {
+        x: 6.8,
+        y: 4.3,
+        w: 5.7,
+        h: 0.3,
+        fontSize: 12,
+        bold: true,
+        color: accentOrange,
+        fontFace: 'Arial'
+      });
+      slide2.addText(selectedPlan.intentions?.curriculum_standards?.performance_standard || 'Performance standards not specified.', {
+        x: 6.8,
+        y: 4.6,
+        w: 5.7,
+        h: 1.8,
+        fontSize: 12,
+        color: darkText,
+        fontFace: 'Arial',
+        valign: 'top'
+      });
+
+      // Sessions Loop
+      const sessionMatrix = selectedPlan.session_matrix || {};
+      const learningJourney = selectedPlan.learning_experience_journey || {};
+      const sessionsToRender = ['session_1', 'session_2', 'session_3', 'session_4'];
+      const noOfSessions = selectedPlan.header?.no_of_sessions || 4;
+
+      setProgress(60);
+      setStatusText('Processing sessions flow maps...');
+
+      for (let idx = 0; idx < noOfSessions; idx++) {
+        const sKey = sessionsToRender[idx];
+        const sessionLabel = `Session ${idx + 1}`;
+        const sessionData = sessionMatrix[sKey] || {};
+        const journeyData = learningJourney[sKey] || {};
+
+        // Section header slide for the session
+        addSectionHeaderSlide(
+          `${sessionLabel}: Learning Design`,
+          `Topic focus and learning experience flow for the session.`
+        );
+
+        // Slide 3.1: Objectives & Pre-lesson
+        const slideO = pptx.addSlide();
+        slideO.background = { color: lightBg };
+
+        slideO.addText(`${sessionLabel}: Pre-Lesson & Objectives`, {
+          x: 0.8,
+          y: 0.5,
+          w: 11.7,
+          h: 0.6,
+          fontSize: 24,
+          bold: true,
+          color: darkGreen,
+          fontFace: 'Arial'
+        });
+        slideO.addShape('rect', {
+          x: 0.8,
+          y: 1.2,
+          w: 11.7,
+          h: 0.03,
+          fill: { color: emeraldBg }
+        });
+
+        // Left column: Learning Objectives
+        slideO.addText('Session Objectives', {
+          x: 0.8,
+          y: 1.5,
+          w: 5.5,
+          h: 0.4,
+          fontSize: 16,
+          bold: true,
+          color: darkGreen,
+          fontFace: 'Arial'
+        });
+        slideO.addText(sessionData.learning_objectives || 'Objectives not specified.', {
+          x: 0.8,
+          y: 2.0,
+          w: 5.5,
+          h: 4.2,
+          fontSize: 13,
+          color: darkText,
+          fontFace: 'Arial',
+          valign: 'top',
+          lineSpacing: 18
+        });
+
+        // Right column: Learner Context & Pre-lesson activity
+        slideO.addText('Learner Context & Pre-Lesson', {
+          x: 6.8,
+          y: 1.5,
+          w: 5.7,
+          h: 0.4,
+          fontSize: 16,
+          bold: true,
+          color: darkGreen,
+          fontFace: 'Arial'
+        });
+
+        // Learner context summary
+        slideO.addText('Learner Profile / Context:', {
+          x: 6.8,
+          y: 2.0,
+          w: 5.7,
+          h: 0.3,
+          fontSize: 12,
+          bold: true,
+          color: accentOrange,
+          fontFace: 'Arial'
+        });
+        slideO.addText(sessionMatrix.learner_context_summary || 'Learners context not specified.', {
+          x: 6.8,
+          y: 2.3,
+          w: 5.7,
+          h: 1.5,
+          fontSize: 12,
+          color: darkText,
+          fontFace: 'Arial',
+          valign: 'top'
+        });
+
+        // Pre-lesson activities
+        slideO.addText('Pre-Lesson Activity:', {
+          x: 6.8,
+          y: 4.0,
+          w: 5.7,
+          h: 0.3,
+          fontSize: 12,
+          bold: true,
+          color: accentOrange,
+          fontFace: 'Arial'
+        });
+        slideO.addText(journeyData.pre_lesson || 'Pre-lesson activities not specified.', {
+          x: 6.8,
+          y: 4.3,
+          w: 5.7,
+          h: 2.0,
+          fontSize: 12,
+          color: darkText,
+          fontFace: 'Arial',
+          valign: 'top'
+        });
+
+        // Slide 3.2: Lesson Flow (Activities)
+        const slideF = pptx.addSlide();
+        slideF.background = { color: lightBg };
+
+        slideF.addText(`${sessionLabel}: Active Learning Flow`, {
+          x: 0.8,
+          y: 0.5,
+          w: 11.7,
+          h: 0.6,
+          fontSize: 24,
+          bold: true,
+          color: darkGreen,
+          fontFace: 'Arial'
+        });
+        slideF.addShape('rect', {
+          x: 0.8,
+          y: 1.2,
+          w: 11.7,
+          h: 0.03,
+          fill: { color: emeraldBg }
+        });
+
+        // Left Column: Interactive Activities
+        slideF.addText('Instructional Activities & Procedures', {
+          x: 0.8,
+          y: 1.5,
+          w: 6.8,
+          h: 0.4,
+          fontSize: 16,
+          bold: true,
+          color: darkGreen,
+          fontFace: 'Arial'
+        });
+        slideF.addText(journeyData.flow?.activities || 'Flow activities not specified.', {
+          x: 0.8,
+          y: 2.0,
+          w: 6.8,
+          h: 4.2,
+          fontSize: 11,
+          color: darkText,
+          fontFace: 'Arial',
+          valign: 'top',
+          lineSpacing: 16
+        });
+
+        // Right Column: Design Principles & Resources
+        slideF.addText('Design Principles & Resources', {
+          x: 8.0,
+          y: 1.5,
+          w: 4.5,
+          h: 0.4,
+          fontSize: 16,
+          bold: true,
+          color: darkGreen,
+          fontFace: 'Arial'
+        });
+
+        // Design principles note
+        slideF.addText('DepEd Design Principles:', {
+          x: 8.0,
+          y: 2.0,
+          w: 4.5,
+          h: 0.3,
+          fontSize: 12,
+          bold: true,
+          color: accentOrange,
+          fontFace: 'Arial'
+        });
+        slideF.addText(journeyData.flow?.design_principles_notes || 'Design principles notes not specified.', {
+          x: 8.0,
+          y: 2.3,
+          w: 4.5,
+          h: 1.8,
+          fontSize: 11,
+          color: darkText,
+          fontFace: 'Arial',
+          valign: 'top'
+        });
+
+        // Resources Assets
+        const assetsList = journeyData.learning_resources?.assets || [];
+        slideF.addText('Resources & Assets:', {
+          x: 8.0,
+          y: 4.3,
+          w: 4.5,
+          h: 0.3,
+          fontSize: 12,
+          bold: true,
+          color: accentOrange,
+          fontFace: 'Arial'
+        });
+        slideF.addText(assetsList.length > 0 ? assetsList.map((a: string) => `• ${a}`).join('\n') : '• General classroom resources', {
+          x: 8.0,
+          y: 4.6,
+          w: 4.5,
+          h: 1.8,
+          fontSize: 11,
+          color: darkText,
+          fontFace: 'Arial',
+          valign: 'top'
+        });
+
+        // Slide 3.3: Integrations & Extended Learning
+        const slideI = pptx.addSlide();
+        slideI.background = { color: lightBg };
+
+        slideI.addText(`${sessionLabel}: Integrations & Extended Learning`, {
+          x: 0.8,
+          y: 0.5,
+          w: 11.7,
+          h: 0.6,
+          fontSize: 24,
+          bold: true,
+          color: darkGreen,
+          fontFace: 'Arial'
+        });
+        slideI.addShape('rect', {
+          x: 0.8,
+          y: 1.2,
+          w: 11.7,
+          h: 0.03,
+          fill: { color: emeraldBg }
+        });
+
+        // Left Column: Integration Grid
+        slideI.addText('Cross-Curricular Connections', {
+          x: 0.8,
+          y: 1.5,
+          w: 5.5,
+          h: 0.4,
+          fontSize: 16,
+          bold: true,
+          color: darkGreen,
+          fontFace: 'Arial'
+        });
+
+        const intGrid = journeyData.integration_grid || {};
+        const integrations = [];
+        if (intGrid.entrepreneurship && intGrid.entrepreneurship !== 'N/A') integrations.push(`Entrepreneurship: ${intGrid.entrepreneurship}`);
+        if (intGrid.work_immersion && intGrid.work_immersion !== 'N/A') integrations.push(`Work Immersion: ${intGrid.work_immersion}`);
+        if (intGrid.mathematics && intGrid.mathematics !== 'N/A') integrations.push(`Numeracy (Math): ${intGrid.mathematics}`);
+        if (intGrid.science && intGrid.science !== 'N/A') integrations.push(`Science Integration: ${intGrid.science}`);
+        if (intGrid.english && intGrid.english !== 'N/A') integrations.push(`Literacy (English): ${intGrid.english}`);
+
+        slideI.addText(integrations.length > 0 ? integrations.join('\n\n') : 'No specific integrations declared for this session.', {
+          x: 0.8,
+          y: 2.0,
+          w: 5.5,
+          h: 4.2,
+          fontSize: 11,
+          color: darkText,
+          fontFace: 'Arial',
+          valign: 'top',
+          lineSpacing: 14
+        });
+
+        // Right Column: Extended Learning Opportunities (outside class hours)
+        slideI.addText('Extended Learning Opportunities', {
+          x: 6.8,
+          y: 1.5,
+          w: 5.7,
+          h: 0.4,
+          fontSize: 16,
+          bold: true,
+          color: darkGreen,
+          fontFace: 'Arial'
+        });
+        slideI.addText(journeyData.extended_learning_opportunities || 'No out-of-school extension suggestions.', {
+          x: 6.8,
+          y: 2.0,
+          w: 5.7,
+          h: 2.0,
+          fontSize: 12,
+          color: darkText,
+          fontFace: 'Arial',
+          valign: 'top'
+        });
+
+        // Contingency Clause
+        slideI.addText('Contingency / Emergency Plan', {
+          x: 6.8,
+          y: 4.2,
+          w: 5.7,
+          h: 0.4,
+          fontSize: 16,
+          bold: true,
+          color: darkGreen,
+          fontFace: 'Arial'
+        });
+        slideI.addText(journeyData.learning_resources?.contingency_clause || 'General offline backup activity.', {
+          x: 6.8,
+          y: 4.7,
+          w: 5.7,
+          h: 1.5,
+          fontSize: 12,
+          color: darkText,
+          fontFace: 'Arial',
+          valign: 'top'
+        });
+      }
+
+      setProgress(85);
+      setStatusText('Writing reflections and evaluations slides...');
+
+      // Slide 4: Reflections & Evaluations
+      const slideR = pptx.addSlide();
+      slideR.background = { color: lightBg };
+
+      slideR.addText('Continuous Evaluations & Reflections', {
+        x: 0.8,
+        y: 0.5,
+        w: 11.7,
+        h: 0.6,
+        fontSize: 24,
+        bold: true,
+        color: darkGreen,
+        fontFace: 'Arial'
+      });
+      slideR.addShape('rect', {
+        x: 0.8,
+        y: 1.2,
+        w: 11.7,
+        h: 0.03,
+        fill: { color: emeraldBg }
+      });
+
+      // Left Column: Evaluations
+      slideR.addText('Formative Assessments & Feedback', {
+        x: 0.8,
+        y: 1.5,
+        w: 5.5,
+        h: 0.4,
+        fontSize: 16,
+        bold: true,
+        color: darkGreen,
+        fontFace: 'Arial'
+      });
+
+      const evaluations = selectedPlan.continuous_evaluation || {};
+      const evalTextList = [];
+      for (let idx = 0; idx < noOfSessions; idx++) {
+        const sKey = sessionsToRender[idx];
+        const sEval = evaluations[sKey] || {};
+        if (sEval.formative_assessment) {
+          evalTextList.push(`Session ${idx + 1}:\n• Assessment: ${sEval.formative_assessment}\n• Feedback: ${sEval.feedback_system || 'Standard channels'}`);
+        }
+      }
+      slideR.addText(evalTextList.length > 0 ? evalTextList.join('\n\n') : 'Standard continuous formative assessment procedures.', {
+        x: 0.8,
+        y: 2.0,
+        w: 5.5,
+        h: 4.2,
+        fontSize: 11,
+        color: darkText,
+        fontFace: 'Arial',
+        valign: 'top'
+      });
+
+      // Right Column: Teacher Reflections (anwers to the 3 questions)
+      slideR.addText('Ways Forward: Session Reflections', {
+        x: 6.8,
+        y: 1.5,
+        w: 5.7,
+        h: 0.4,
+        fontSize: 16,
+        bold: true,
+        color: darkGreen,
+        fontFace: 'Arial'
+      });
+
+      const refs = selectedPlan.ways_forward?.reflections || {};
+      const refNotes = [];
+      if (refs.session_1) refNotes.push(`Session 1:\n${refs.session_1}`);
+      else if (refs.self_evaluation) refNotes.push(`Session 1 (Self-Evaluation):\n${refs.self_evaluation}`);
+
+      if (refs.session_2) refNotes.push(`Session 2:\n${refs.session_2}`);
+      else if (refs.emerging_interests) refNotes.push(`Session 2 (Interests):\n${refs.emerging_interests}`);
+
+      if (refs.session_3) refNotes.push(`Session 3:\n${refs.session_3}`);
+      else if (refs.coaching_escalation) refNotes.push(`Session 3 (Coaching Help):\n${refs.coaching_escalation}`);
+
+      if (refs.session_4) refNotes.push(`Session 4:\n${refs.session_4}`);
+      else if (selectedPlan.self_check_rubric?.coaching_session_notes) refNotes.push(`Session 4 (Remediation Notes):\n${selectedPlan.self_check_rubric.coaching_session_notes}`);
+
+      slideR.addText(refNotes.length > 0 ? refNotes.join('\n\n') : 'Comprehensive reflections answering self-evaluation, learner interest exploration, and coach guidance requirements are stored in the main lesson design database.', {
+        x: 6.8,
+        y: 2.0,
+        w: 5.7,
+        h: 4.2,
+        fontSize: 10,
+        color: darkText,
+        fontFace: 'Arial',
+        valign: 'top'
+      });
+
+      setProgress(95);
+      setStatusText('Compiling PowerPoint file slides...');
+
+      const fileName = `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_slides.pptx`;
+      await pptx.writeFile({ fileName });
+
+      setProgress(100);
+      setStatusText('PowerPoint Presentation Generated!');
+      setMessage({ type: 'success', text: `Successfully generated and downloaded slides file: ${fileName}` });
+    } catch (err: any) {
+      console.error(err);
+      setMessage({ type: 'error', text: `Failed to generate PowerPoint: ${err.message}` });
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-slate-50 text-gray-900 pb-16">
+      {/* Premium Header Banner */}
+      <div className="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-white shadow-md">
+        <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-between text-xs font-semibold">
+          <div className="flex items-center gap-2">
+            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>DepEd Limay SHS Portal</span>
+          </div>
+          <Link 
+            href="/"
+            className="hover:text-emerald-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-emerald-900/40 hover:bg-emerald-900/80"
+          >
+            ← Back to Dashboard
+          </Link>
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto px-8 py-10 space-y-10">
+        <header className="text-center space-y-3">
+          <h1 className="text-4xl font-extrabold tracking-tight text-[#1E7E34] uppercase drop-shadow-sm sm:text-5xl">
+            Create PowerPoint Deck
+          </h1>
+          <p className="text-sm sm:text-base text-gray-600 font-medium leading-relaxed">
+            Upload a generated ILAW lesson plan JSON file or select a drafted plan from your browser database to auto-generate fully formatted slides.
+          </p>
+          <div className="w-24 h-1 bg-[#1E7E34] mx-auto rounded-full mt-4"></div>
+        </header>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+          {/* Controls Column */}
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-6">
+            <h2 className="text-lg font-bold text-gray-800 border-b pb-2">Select ILAW Lesson Plan</h2>
+
+            {/* Option A: Dropdown from browser database */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+                Option A: Choose from Drafted Plans ({savedPlans.length})
+              </label>
+              <select
+                value={selectedPlanId}
+                onChange={(e) => handleSelectPlan(e.target.value)}
+                className="w-full p-2.5 border border-gray-300 rounded-lg text-sm text-gray-800 font-medium bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none"
+              >
+                <option value="">-- Choose saved plan --</option>
+                {savedPlans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.lesson_title} ({p.subject_name})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* OR Separator */}
+            <div className="flex items-center gap-3">
+              <div className="flex-1 h-px bg-gray-200"></div>
+              <span className="text-[10px] font-bold text-gray-400 uppercase">OR</span>
+              <div className="flex-1 h-px bg-gray-200"></div>
+            </div>
+
+            {/* Option B: File uploader */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+                Option B: Upload Lesson Plan File (.JSON)
+              </label>
+              <input
+                type="file"
+                accept=".json"
+                onChange={handleFileUpload}
+                className="w-full text-xs text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
+              />
+            </div>
+
+            {selectedPlan && (
+              <button
+                onClick={handleGeneratePresentation}
+                disabled={generating}
+                className="w-full bg-[#1E7E34] hover:bg-[#155A24] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-colors active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer disabled:bg-emerald-200 disabled:cursor-not-allowed"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
+                </svg>
+                {generating ? 'Generating Presentation...' : 'Generate PowerPoint (PPTX)'}
+              </button>
+            )}
+
+            {message && (
+              <div className={`p-4 rounded-xl text-xs border ${
+                message.type === 'success' ? 'bg-green-50 border-green-200 text-green-700 font-medium' : 
+                message.type === 'error' ? 'bg-red-50 border-red-200 text-red-700 font-medium' :
+                'bg-blue-50 border-blue-200 text-blue-700 animate-pulse'
+              }`}>
+                {message.text}
+              </div>
+            )}
+          </div>
+
+          {/* Details & List Column */}
+          <div className="space-y-6">
+            {/* selected plan info card */}
+            {selectedPlan && (
+              <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
+                <h3 className="text-lg font-bold text-[#1E7E34] border-b pb-2">Active Plan Details</h3>
+                <div className="text-xs space-y-2 text-gray-700">
+                  <p><strong>Lesson Title:</strong> {selectedPlan.header?.lesson_title || 'Untitled'}</p>
+                  <p><strong>Learning Area:</strong> {selectedPlan.header?.learning_area || 'General'}</p>
+                  <p><strong>Grade Level & Section:</strong> {selectedPlan.header?.grade_level_section || 'N/A'}</p>
+                  <p><strong>No. of Sessions:</strong> {selectedPlan.header?.no_of_sessions || 4} Session(s)</p>
+                  <p><strong>Prepared by:</strong> {selectedPlan.header?.teachers || 'N/A'}</p>
+                </div>
+              </div>
+            )}
+
+            {/* List of saved plans in local storage */}
+            <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
+              <h3 className="text-lg font-bold text-gray-800 border-b pb-2">Drafted ILAW Plans Database</h3>
+              {savedPlans.length === 0 ? (
+                <p className="text-xs text-gray-400 italic py-4 text-center">No lesson plans drafted yet. Go to Lesson Planner page to draft.</p>
+              ) : (
+                <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2">
+                  {savedPlans.map((p) => (
+                    <div
+                      key={p.id}
+                      onClick={() => handleSelectPlan(p.id)}
+                      className={`flex items-center justify-between p-3 rounded-lg border transition-all cursor-pointer ${
+                        selectedPlanId === p.id 
+                          ? 'border-[#1E7E34] bg-emerald-50/50 shadow-sm' 
+                          : 'border-gray-150 bg-gray-50/50 hover:bg-gray-50'
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1 pr-2">
+                        <h4 className="font-bold text-xs text-gray-800 truncate">{p.lesson_title}</h4>
+                        <p className="text-[10px] text-gray-400 font-medium">
+                          {p.subject_name} • {new Date(p.created_at).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <button
+                        onClick={(e) => handleDeletePlan(p.id, e)}
+                        className="text-gray-400 hover:text-red-500 p-1 rounded hover:bg-red-50 transition-colors shrink-0"
+                        title="Delete saved plan"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                        </svg>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Generator Loading Modal */}
+      {generating && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl border border-slate-100 flex flex-col items-center text-center space-y-6">
+            <div className="relative flex items-center justify-center w-24 h-24">
+              <div className="absolute inset-0 rounded-full bg-emerald-500/10 animate-ping"></div>
+              <div className="absolute inset-2 rounded-full border-4 border-emerald-500/20"></div>
+              <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-[#1E7E34] animate-spin"></div>
+              <div className="relative bg-emerald-100 text-emerald-700 p-4 rounded-full shadow-inner animate-pulse">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-xl font-bold text-gray-800">Generating PowerPoint Presentation</h3>
+              <p className="text-sm text-gray-500 min-h-[40px] px-2 leading-relaxed animate-pulse">
+                {statusText}
+              </p>
+            </div>
+
+            <div className="w-full space-y-4">
+              <div className="space-y-2">
+                <div className="flex justify-between text-xs font-bold text-emerald-800">
+                  <span>Progress</span>
+                  <span>{progress}%</span>
+                </div>
+                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div 
+                    className="bg-[#1E7E34] h-full rounded-full transition-all duration-300 ease-out" 
+                    style={{ width: `${progress}%` }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+            
+            <p className="text-[10px] text-gray-400 italic">
+              ILAW Slide Deck Builder • Client-side Generation
+            </p>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
