@@ -1551,7 +1551,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="text-xl font-bold text-gray-850">Generating ILAW Matrix</h3>
+                  <h3 className="text-xl font-bold text-gray-850">Generating ILAW</h3>
                   <p className="text-sm text-gray-500 min-h-[40px] px-2 leading-relaxed animate-pulse">
                     {loadingText}
                   </p>

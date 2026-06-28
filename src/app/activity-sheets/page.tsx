@@ -674,7 +674,21 @@ export default function ActivitySheetsPage() {
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                   </svg>
-                  {generating ? 'Drafting Sheets with AI...' : 'Draft Materials (AI)'}
+                  {generating ? (
+                    sheetType === 'worksheet' ? 'Drafting Student Worksheet...' :
+                    sheetType === 'activity' ? 'Drafting Activity Sheet...' :
+                    sheetType === 'performance' ? 'Drafting Performance Task...' :
+                    sheetType === 'quiz' ? 'Drafting Student Quiz...' :
+                    sheetType === 'summative' ? 'Generating Summative Exam...' :
+                    'Generating Term Exam...'
+                  ) : (
+                    sheetType === 'worksheet' ? 'Draft Student Worksheet' :
+                    sheetType === 'activity' ? 'Draft Activity Sheet' :
+                    sheetType === 'performance' ? 'Draft Performance Task' :
+                    sheetType === 'quiz' ? 'Draft Student Quiz' :
+                    sheetType === 'summative' ? 'Generate Summative Exam' :
+                    'Generate Term Exam'
+                  )}
                 </button>
               </>
             )}
@@ -760,7 +774,14 @@ export default function ActivitySheetsPage() {
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-xl font-bold text-gray-800">Drafting ILAW Sheets</h3>
+              <h3 className="text-xl font-bold text-gray-800">
+                {sheetType === 'worksheet' ? 'Drafting Student Worksheet' :
+                 sheetType === 'activity' ? 'Drafting Activity Sheet' :
+                 sheetType === 'performance' ? 'Drafting Performance Task' :
+                 sheetType === 'quiz' ? 'Drafting Student Quiz' :
+                 sheetType === 'summative' ? 'Generating Summative Exam' :
+                 'Generating Term Exam'}
+              </h3>
               <p className="text-sm text-gray-500 min-h-[40px] px-2 leading-relaxed animate-pulse">
                 {statusText}
               </p>
