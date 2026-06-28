@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 interface SavedLessonPlan {
   id: string;
@@ -15,6 +16,7 @@ export default function PresentationPage() {
   const [savedPlans, setSavedPlans] = useState<SavedLessonPlan[]>([]);
   const [selectedPlanId, setSelectedPlanId] = useState<string>('');
   const [selectedPlan, setSelectedPlan] = useState<any>(null);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -50,16 +52,37 @@ export default function PresentationPage() {
     }
   };
 
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        const base64String = (reader.result as string).split(',')[1];
+        resolve(base64String);
+      };
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (file.name.endsWith('.pdf')) {
+      setPdfFile(file);
+      setSelectedPlan(null);
+      setSelectedPlanId('pdf-uploaded');
+      setMessage({ type: 'success', text: `Loaded PDF file: ${file.name}. Click 'Generate PowerPoint' to convert and build presentation.` });
+      return;
+    }
+
     if (!file.name.endsWith('.json')) {
-      setMessage({ type: 'error', text: 'Please upload a valid lesson plan .json file.' });
+      setMessage({ type: 'error', text: 'Please upload a valid lesson plan .json or .pdf file.' });
       return;
     }
 
     try {
+      setPdfFile(null);
       const text = await file.text();
       const planData = JSON.parse(text);
       if (!planData.header || !planData.session_matrix) {
@@ -95,19 +118,172 @@ export default function PresentationPage() {
   };
 
   const handleGeneratePresentation = async () => {
-    if (!selectedPlan) return;
+    if (!selectedPlan && !pdfFile) return;
 
     setGenerating(true);
-    setProgress(10);
-    setStatusText('Reading ILAW lesson plan schema...');
+    setProgress(5);
+    setStatusText('Reviewing input files...');
+
+    let activePlan = selectedPlan;
 
     try {
+      if (pdfFile) {
+        setProgress(10);
+        setStatusText('Reading PDF file and preparing Gemini API request...');
+        
+        let apiKey = localStorage.getItem('gemini_api_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+        if (apiKey === 'placeholder-key') apiKey = '';
+        if (!apiKey) {
+          throw new Error('Gemini API Key is missing! Please configure it in Settings first.');
+        }
+
+        const pdfBase64 = await fileToBase64(pdfFile);
+        const genAI = new GoogleGenerativeAI(apiKey);
+        const savedModel = localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
+        const modelsToTry = Array.from(new Set([
+          savedModel,
+          'gemini-2.5-flash',
+          'gemini-1.5-flash',
+          'gemini-2.0-flash',
+          'gemini-1.5-pro'
+        ]));
+
+        const promptText = `
+          You are an expert curriculum parser. Analyze the attached PDF lesson plan.
+          Extract the daily lesson plan structure and return it strictly formatted in the following ILAW JSON format.
+          Do not include markdown wrappers, notes, or comments. Output ONLY the JSON.
+          
+          Required JSON structure:
+          {
+            "header": {
+              "lesson_title": "Lesson title from PDF",
+              "learning_area": "Subject name from PDF",
+              "grade_level_section": "Grade / Section from PDF",
+              "teachers": "Teacher name from PDF",
+              "no_of_sessions": 4
+            },
+            "intentions": {
+              "curriculum_standards": {
+                "learning_competency": "Learning competency text",
+                "content_standard": "Content standard text",
+                "performance_standard": "Performance standard text"
+              }
+            },
+            "session_matrix": {
+              "session_1": {
+                "learning_objectives": "Objectives for session 1"
+              },
+              "session_2": { "learning_objectives": "..." },
+              "session_3": { "learning_objectives": "..." },
+              "session_4": { "learning_objectives": "..." }
+            },
+            "learning_experience_journey": {
+              "session_1": {
+                "pre_lesson": "Pre-lesson details",
+                "flow": {
+                  "activities": "Activities details",
+                  "design_principles_notes": "Pedagogical design principles notes"
+                },
+                "learning_resources": {
+                  "assets": ["Resource list item 1", "Resource list item 2"],
+                  "contingency_clause": "Contingency options"
+                },
+                "integration_grid": {
+                  "entrepreneurship": "Business linkage",
+                  "work_immersion": "Industry linkages",
+                  "mathematics": "Math linkage",
+                  "science": "Science linkage",
+                  "english": "English linkage"
+                },
+                "extended_learning_opportunities": "Out of school extensions"
+              },
+              "session_2": { "pre_lesson": "...", "flow": { "activities": "...", "design_principles_notes": "..." }, "learning_resources": { "assets": ["..."], "contingency_clause": "..." }, "integration_grid": { "entrepreneurship": "...", "work_immersion": "...", "mathematics": "...", "science": "...", "english": "..." }, "extended_learning_opportunities": "..." },
+              "session_3": { "pre_lesson": "...", "flow": { "activities": "...", "design_principles_notes": "..." }, "learning_resources": { "assets": ["..."], "contingency_clause": "..." }, "integration_grid": { "entrepreneurship": "...", "work_immersion": "...", "mathematics": "...", "science": "...", "english": "..." }, "extended_learning_opportunities": "..." },
+              "session_4": { "pre_lesson": "...", "flow": { "activities": "...", "design_principles_notes": "..." }, "learning_resources": { "assets": ["..."], "contingency_clause": "..." }, "integration_grid": { "entrepreneurship": "...", "work_immersion": "...", "mathematics": "...", "science": "...", "english": "..." }, "extended_learning_opportunities": "..." }
+            },
+            "continuous_evaluation": {
+              "session_1": { "formative_assessment": "Assessment details", "feedback_system": "Feedback details" },
+              "session_2": { "formative_assessment": "...", "feedback_system": "..." },
+              "session_3": { "formative_assessment": "...", "feedback_system": "..." },
+              "session_4": { "formative_assessment": "...", "feedback_system": "..." }
+            },
+            "ways_forward": {
+              "reflections": {
+                "session_1": "Self-evaluation, learner interest, and coach support reflection notes",
+                "session_2": "...",
+                "session_3": "...",
+                "session_4": "..."
+              }
+            }
+          }
+        `;
+
+        let resultText = '';
+        let lastError = null;
+        
+        for (const mName of modelsToTry) {
+          try {
+            const apiModelName = mName === 'gemini-3-flash' ? 'gemini-3-flash-preview' : mName;
+            const model = genAI.getGenerativeModel({ model: apiModelName });
+            setStatusText(`Converting PDF using ${mName}...`);
+            const res = await model.generateContent([
+              promptText,
+              {
+                inlineData: {
+                  data: pdfBase64,
+                  mimeType: 'application/pdf'
+                }
+              }
+            ]);
+            resultText = res.response.text();
+            break;
+          } catch (err: any) {
+            console.warn(`PDF conversion failed with model ${mName}, trying next...`, err);
+            lastError = err;
+          }
+        }
+
+        if (!resultText) {
+          throw lastError || new Error('All models failed to parse the PDF.');
+        }
+
+        // Parse JSON output
+        const jsonString = resultText.replace(/```json|```/g, '').trim();
+        const parsedPlan = JSON.parse(jsonString);
+        if (!parsedPlan.header || !parsedPlan.session_matrix) {
+          throw new Error('Parsed data is missing required standard lesson plan keys.');
+        }
+        
+        activePlan = parsedPlan;
+        
+        // Auto-cache parsed plan in localStorage!
+        try {
+          const savedPlansStr = localStorage.getItem('drafted_lesson_plans') || '[]';
+          const savedPlans = JSON.parse(savedPlansStr);
+          const newPlan = {
+            id: crypto.randomUUID(),
+            lesson_title: `${parsedPlan.header.lesson_title || 'Imported'} (From PDF)`,
+            subject_name: parsedPlan.header.learning_area || 'General',
+            created_at: new Date().toISOString(),
+            lesson_data: parsedPlan
+          };
+          savedPlans.push(newPlan);
+          localStorage.setItem('drafted_lesson_plans', JSON.stringify(savedPlans));
+          fetchSavedPlans(); // Refresh the list
+        } catch (e) {
+          console.error('Failed to cache parsed PDF plan:', e);
+        }
+      }
+
+      setProgress(20);
+      setStatusText('Reading ILAW lesson plan schema...');
+
       // Import pptxgenjs dynamically to prevent SSR hydration errors
       const pptxgen = (await import('pptxgenjs')).default;
       const pptx = new pptxgen();
       pptx.layout = 'LAYOUT_16x9';
 
-      setProgress(25);
+      setProgress(30);
       setStatusText('Formatting slide layout masters...');
 
       // Color Palette Definition
@@ -164,10 +340,10 @@ export default function PresentationPage() {
       };
 
       // Slide 1: Welcome / Title Slide
-      const title = selectedPlan.header?.lesson_title || 'ILAW Lesson Plan';
-      const subject = selectedPlan.header?.learning_area || 'General Subject';
-      const grade = selectedPlan.header?.grade_level_section || 'SHS';
-      const teacher = selectedPlan.header?.teachers || 'DepEd Teacher';
+      const title = activePlan.header?.lesson_title || 'ILAW Lesson Plan';
+      const subject = activePlan.header?.learning_area || 'General Subject';
+      const grade = activePlan.header?.grade_level_section || 'SHS';
+      const teacher = activePlan.header?.teachers || 'DepEd Teacher';
       
       addSectionHeaderSlide(
         title,
@@ -212,7 +388,7 @@ export default function PresentationPage() {
         color: darkGreen,
         fontFace: 'Arial'
       });
-      slide2.addText(selectedPlan.intentions?.curriculum_standards?.learning_competency || 'Competencies not specified.', {
+      slide2.addText(activePlan.intentions?.curriculum_standards?.learning_competency || 'Competencies not specified.', {
         x: 0.8,
         y: 2.0,
         w: 5.5,
@@ -247,7 +423,7 @@ export default function PresentationPage() {
         color: accentOrange,
         fontFace: 'Arial'
       });
-      slide2.addText(selectedPlan.intentions?.curriculum_standards?.content_standard || 'Content standards not specified.', {
+      slide2.addText(activePlan.intentions?.curriculum_standards?.content_standard || 'Content standards not specified.', {
         x: 6.8,
         y: 2.3,
         w: 5.7,
@@ -269,7 +445,7 @@ export default function PresentationPage() {
         color: accentOrange,
         fontFace: 'Arial'
       });
-      slide2.addText(selectedPlan.intentions?.curriculum_standards?.performance_standard || 'Performance standards not specified.', {
+      slide2.addText(activePlan.intentions?.curriculum_standards?.performance_standard || 'Performance standards not specified.', {
         x: 6.8,
         y: 4.6,
         w: 5.7,
@@ -281,10 +457,10 @@ export default function PresentationPage() {
       });
 
       // Sessions Loop
-      const sessionMatrix = selectedPlan.session_matrix || {};
-      const learningJourney = selectedPlan.learning_experience_journey || {};
+      const sessionMatrix = activePlan.session_matrix || {};
+      const learningJourney = activePlan.learning_experience_journey || {};
       const sessionsToRender = ['session_1', 'session_2', 'session_3', 'session_4'];
-      const noOfSessions = selectedPlan.header?.no_of_sessions || 4;
+      const noOfSessions = activePlan.header?.no_of_sessions || 4;
 
       setProgress(60);
       setStatusText('Processing sessions flow maps...');
@@ -640,7 +816,7 @@ export default function PresentationPage() {
         fontFace: 'Arial'
       });
 
-      const evaluations = selectedPlan.continuous_evaluation || {};
+      const evaluations = activePlan.continuous_evaluation || {};
       const evalTextList = [];
       for (let idx = 0; idx < noOfSessions; idx++) {
         const sKey = sessionsToRender[idx];
@@ -672,7 +848,7 @@ export default function PresentationPage() {
         fontFace: 'Arial'
       });
 
-      const refs = selectedPlan.ways_forward?.reflections || {};
+      const refs = activePlan.ways_forward?.reflections || {};
       const refNotes = [];
       if (refs.session_1) refNotes.push(`Session 1:\n${refs.session_1}`);
       else if (refs.self_evaluation) refNotes.push(`Session 1 (Self-Evaluation):\n${refs.self_evaluation}`);
@@ -684,7 +860,7 @@ export default function PresentationPage() {
       else if (refs.coaching_escalation) refNotes.push(`Session 3 (Coaching Help):\n${refs.coaching_escalation}`);
 
       if (refs.session_4) refNotes.push(`Session 4:\n${refs.session_4}`);
-      else if (selectedPlan.self_check_rubric?.coaching_session_notes) refNotes.push(`Session 4 (Remediation Notes):\n${selectedPlan.self_check_rubric.coaching_session_notes}`);
+      else if (activePlan.self_check_rubric?.coaching_session_notes) refNotes.push(`Session 4 (Remediation Notes):\n${activePlan.self_check_rubric.coaching_session_notes}`);
 
       slideR.addText(refNotes.length > 0 ? refNotes.join('\n\n') : 'Comprehensive reflections answering self-evaluation, learner interest exploration, and coach guidance requirements are stored in the main lesson design database.', {
         x: 6.8,
@@ -781,13 +957,13 @@ export default function PresentationPage() {
               </label>
               <input
                 type="file"
-                accept=".json"
+                accept=".json,.pdf"
                 onChange={handleFileUpload}
                 className="w-full text-xs text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
               />
             </div>
 
-            {selectedPlan && (
+            {(selectedPlan || pdfFile) && (
               <button
                 onClick={handleGeneratePresentation}
                 disabled={generating}
@@ -823,6 +999,17 @@ export default function PresentationPage() {
                   <p><strong>Grade Level & Section:</strong> {selectedPlan.header?.grade_level_section || 'N/A'}</p>
                   <p><strong>No. of Sessions:</strong> {selectedPlan.header?.no_of_sessions || 4} Session(s)</p>
                   <p><strong>Prepared by:</strong> {selectedPlan.header?.teachers || 'N/A'}</p>
+                </div>
+              </div>
+            )}
+
+            {pdfFile && (
+              <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
+                <h3 className="text-lg font-bold text-[#1E7E34] border-b pb-2">Active PDF Details</h3>
+                <div className="text-xs space-y-2 text-gray-700">
+                  <p><strong>File Name:</strong> {pdfFile.name}</p>
+                  <p><strong>File Size:</strong> {(pdfFile.size / 1024 / 1024).toFixed(2)} MB</p>
+                  <p><strong>Status:</strong> Ready to convert & generate slides.</p>
                 </div>
               </div>
             )}

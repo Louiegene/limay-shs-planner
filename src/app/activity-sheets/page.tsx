@@ -16,9 +16,9 @@ export default function ActivitySheetsPage() {
   const [savedPlans, setSavedPlans] = useState<SavedLessonPlan[]>([]);
   const [selectedPlanId, setSelectedPlanId] = useState<string>('');
   const [selectedPlan, setSelectedPlan] = useState<any>(null);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [sheetType, setSheetType] = useState<'worksheet' | 'activity' | 'performance'>('worksheet');
   const [targetSession, setTargetSession] = useState<string>('all');
-  
   const [message, setMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -56,16 +56,37 @@ export default function ActivitySheetsPage() {
     }
   };
 
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        const base64String = (reader.result as string).split(',')[1];
+        resolve(base64String);
+      };
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (file.name.endsWith('.pdf')) {
+      setPdfFile(file);
+      setSelectedPlan(null);
+      setSelectedPlanId('pdf-uploaded');
+      setMessage({ type: 'success', text: `Loaded PDF file: ${file.name}. Ready to draft sheets.` });
+      return;
+    }
+
     if (!file.name.endsWith('.json')) {
-      setMessage({ type: 'error', text: 'Please upload a valid lesson plan .json file.' });
+      setMessage({ type: 'error', text: 'Please upload a valid lesson plan .json or .pdf file.' });
       return;
     }
 
     try {
+      setPdfFile(null);
       const text = await file.text();
       const planData = JSON.parse(text);
       if (!planData.header || !planData.session_matrix) {
@@ -81,7 +102,7 @@ export default function ActivitySheetsPage() {
   };
 
   const handleGenerateSheets = async () => {
-    if (!selectedPlan) return;
+    if (!selectedPlan && !pdfFile) return;
 
     let apiKey = localStorage.getItem('gemini_api_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
     if (apiKey === 'placeholder-key') apiKey = '';
@@ -97,38 +118,78 @@ export default function ActivitySheetsPage() {
     setGeneratedContent('');
 
     try {
+      let promptText = '';
+      const contents: any[] = [];
+      
       const sheetTypeName = 
         sheetType === 'worksheet' ? 'Student Worksheet (Formative Practice)' :
         sheetType === 'activity' ? 'Activity Sheet (Active Learning Exercise)' :
         'Performance Task & Rubric';
 
-      const promptText = `
-        You are an expert Senior High School teacher and learning designer.
-        Attached is the ILAW Daily Lesson Plan details:
+      if (pdfFile) {
+        setProgress(20);
+        setStatusText('Reading PDF file...');
+        const pdfBase64 = await fileToBase64(pdfFile);
+        contents.push({
+          inlineData: {
+            data: pdfBase64,
+            mimeType: 'application/pdf'
+          }
+        });
         
-        Subject: ${selectedPlan.header?.learning_area || 'General'}
-        Lesson Title: ${selectedPlan.header?.lesson_title || 'General Lesson'}
-        Grade Level: ${selectedPlan.header?.grade_level_section || 'SHS'}
-        Learning Competency: ${selectedPlan.intentions?.curriculum_standards?.learning_competency || 'DepEd competencies.'}
-        
-        Task:
-        Draft a highly structured, classroom-ready ${sheetTypeName} for ${targetSession === 'all' ? 'ALL active sessions in the lesson plan sequentially' : `Session ${targetSession} only`}.
-        
-        Academic Instructions context:
-        - For each session sheet, include a student header (Limay SHS logo text header, Subject Name, Title, Student Name and Date fields).
-        - Outline the learning objectives derived from this session's matrix.
-        - Create a "Quick Key Concepts Summary" box detailing core terms/principles.
-        - Define specific, engaging exercises:
-          - If Worksheet: Create multi-level exercises, short quizzes, definition problems, or matching activities.
-          - If Activity Sheet: Detail structured collaborative tasks, discussion prompts, or graphic organizers.
-          - If Performance Task: Specify the hands-on creation steps, safety instructions, required tools, and a clear rating rubric table (Criteria, Points, Description).
-        - Add a brief student "Reflection / Self-Check" (e.g. 'How confident are you with this lesson? What challenges did you face?').
-        
-        Important formatting rule:
-        - Return output using clean, beautiful Markdown.
-        - Separate session sheets with a clear horizontal rule '---'.
-        - Write directly for the students to print and fill out. Do not include markdown code block wrapping around the entire text.
-      `;
+        promptText = `
+          You are an expert Senior High School teacher and learning designer.
+          Attached is the ILAW Daily Lesson Plan PDF.
+          
+          Task:
+          Draft a highly structured, classroom-ready ${sheetTypeName} for ${targetSession === 'all' ? 'ALL active sessions in the lesson plan sequentially' : `Session ${targetSession} only`}.
+          
+          Academic Instructions context:
+          - For each session sheet, include a student header (Limay SHS logo text header, Subject Name, Title, Student Name and Date fields).
+          - Outline the learning objectives derived from this session's matrix in the PDF.
+          - Create a "Quick Key Concepts Summary" box detailing core terms/principles.
+          - Define specific, engaging exercises:
+            - If Worksheet: Create multi-level exercises, short quizzes, definition problems, or matching activities.
+            - If Activity Sheet: Detail structured collaborative tasks, discussion prompts, or graphic organizers.
+            - If Performance Task: Specify the hands-on creation steps, safety instructions, required tools, and a clear rating rubric table (Criteria, Points, Description).
+          - Add a brief student "Reflection / Self-Check" (e.g. 'How confident are you with this lesson? What challenges did you face?').
+          
+          Important formatting rule:
+          - Return output using clean, beautiful Markdown.
+          - Separate session sheets with a clear horizontal rule '---'.
+          - Write directly for the students to print and fill out. Do not include markdown code block wrapping around the entire text.
+        `;
+      } else {
+        promptText = `
+          You are an expert Senior High School teacher and learning designer.
+          Attached is the ILAW Daily Lesson Plan details:
+          
+          Subject: ${selectedPlan.header?.learning_area || 'General'}
+          Lesson Title: ${selectedPlan.header?.lesson_title || 'General Lesson'}
+          Grade Level: ${selectedPlan.header?.grade_level_section || 'SHS'}
+          Learning Competency: ${selectedPlan.intentions?.curriculum_standards?.learning_competency || 'DepEd competencies.'}
+          
+          Task:
+          Draft a highly structured, classroom-ready ${sheetTypeName} for ${targetSession === 'all' ? 'ALL active sessions in the lesson plan sequentially' : `Session ${targetSession} only`}.
+          
+          Academic Instructions context:
+          - For each session sheet, include a student header (Limay SHS logo text header, Subject Name, Title, Student Name and Date fields).
+          - Outline the learning objectives derived from this session's matrix.
+          - Create a "Quick Key Concepts Summary" box detailing core terms/principles.
+          - Define specific, engaging exercises:
+            - If Worksheet: Create multi-level exercises, short quizzes, definition problems, or matching activities.
+            - If Activity Sheet: Detail structured collaborative tasks, discussion prompts, or graphic organizers.
+            - If Performance Task: Specify the hands-on creation steps, safety instructions, required tools, and a clear rating rubric table (Criteria, Points, Description).
+          - Add a brief student "Reflection / Self-Check" (e.g. 'How confident are you with this lesson? What challenges did you face?').
+          
+          Important formatting rule:
+          - Return output using clean, beautiful Markdown.
+          - Separate session sheets with a clear horizontal rule '---'.
+          - Write directly for the students to print and fill out. Do not include markdown code block wrapping around the entire text.
+        `;
+      }
+
+      contents.unshift(promptText);
 
       if (isCancelledRef.current) return;
       setProgress(40);
@@ -153,7 +214,7 @@ export default function ActivitySheetsPage() {
         try {
           const model = genAI.getGenerativeModel({ model: apiModelName });
           setStatusText(`Drafting sheets using ${mName}...`);
-          result = await model.generateContent(promptText);
+          result = await model.generateContent(contents);
           break;
         } catch (err: any) {
           console.warn(`Activity Sheet generation failed with model ${mName}, trying next...`, err);
@@ -352,17 +413,17 @@ export default function ActivitySheetsPage() {
 
             <div className="space-y-2">
               <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
-                Option B: Upload Lesson Plan File (.JSON)
+                Option B: Upload Lesson Plan File (.JSON or .PDF)
               </label>
               <input
                 type="file"
-                accept=".json"
+                accept=".json,.pdf"
                 onChange={handleFileUpload}
                 className="w-full text-xs text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
               />
             </div>
 
-            {selectedPlan && (
+            {(selectedPlan || pdfFile) && (
               <>
                 <div className="space-y-4 border-t pt-4">
                   <h3 className="text-xs font-bold text-gray-700 uppercase tracking-wide">Configure Output Sheets</h3>
@@ -458,6 +519,17 @@ export default function ActivitySheetsPage() {
                   <p><strong>Learning Area:</strong> {selectedPlan.header?.learning_area || 'General'}</p>
                   <p><strong>Grade Level & Section:</strong> {selectedPlan.header?.grade_level_section || 'N/A'}</p>
                   <p><strong>Prepared by:</strong> {selectedPlan.header?.teachers || 'N/A'}</p>
+                </div>
+              </div>
+            )}
+
+            {pdfFile && (
+              <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
+                <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wide border-b pb-2">Active PDF Details</h3>
+                <div className="text-xs space-y-2 text-gray-700">
+                  <p><strong>File Name:</strong> {pdfFile.name}</p>
+                  <p><strong>File Size:</strong> {(pdfFile.size / 1024 / 1024).toFixed(2)} MB</p>
+                  <p><strong>Status:</strong> Ready to generate sheets.</p>
                 </div>
               </div>
             )}
