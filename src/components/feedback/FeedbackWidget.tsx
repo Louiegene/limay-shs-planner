@@ -35,13 +35,13 @@ export default function FeedbackWidget() {
         throw new Error(data.error || 'Failed to submit feedback.');
       }
 
-      setStatus({ type: 'success', text: 'Thank you for your feedback! It has been sent.' });
+      setStatus({ type: 'success', text: data.message || 'Thank you for your feedback!' });
       setComments('');
-      // Keep widget open for 3 seconds then close
+      // Keep widget open for 6 seconds then close
       setTimeout(() => {
         setIsOpen(false);
         setStatus(null);
-      }, 3000);
+      }, 6000);
     } catch (err: any) {
       console.error(err);
       setStatus({ type: 'error', text: err.message || 'An error occurred. Please try again.' });

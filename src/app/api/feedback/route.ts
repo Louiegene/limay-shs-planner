@@ -62,7 +62,7 @@ ${comments}
       console.log('---------------------------------');
       return NextResponse.json({ 
         success: true, 
-        message: 'Feedback received successfully. (Simulated offline; SMTP parameters not configured in env)' 
+        message: 'Feedback logged to server console. To send live emails, configure SMTP credentials in .env.local.' 
       });
     }
   } catch (err: any) {
