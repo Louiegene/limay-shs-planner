@@ -211,6 +211,32 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       detectBestModel(activeKey);
     }
 
+    // Load background-saved form fields
+    const savedName = localStorage.getItem('form_nameOfLesson');
+    if (savedName) setNameOfLesson(savedName);
+    const savedArea = localStorage.getItem('form_learningArea');
+    if (savedArea) setLearningArea(savedArea);
+    const savedTeacher = localStorage.getItem('form_designedByTeacher');
+    if (savedTeacher) setDesignedByTeacher(savedTeacher);
+    const savedGrade = localStorage.getItem('form_gradeLevel');
+    if (savedGrade) setGradeLevel(savedGrade);
+    const savedSessions = localStorage.getItem('form_noOfSessions');
+    if (savedSessions) setNoOfSessions(Number(savedSessions));
+    const savedMedium = localStorage.getItem('form_mediumOfInstruction');
+    if (savedMedium) setMediumOfInstruction(savedMedium);
+    const savedCompetency = localStorage.getItem('form_learningCompetency');
+    if (savedCompetency) setLearningCompetency(savedCompetency);
+    const savedContent = localStorage.getItem('form_contentStandards');
+    if (savedContent) setContentStandards(savedContent);
+    const savedPerf = localStorage.getItem('form_performanceStandards');
+    if (savedPerf) setPerformanceStandards(savedPerf);
+    const savedGenObj = localStorage.getItem('form_generalObjectives');
+    if (savedGenObj) setGeneralObjectives(savedGenObj);
+    const savedContext = localStorage.getItem('form_learnerContext');
+    if (savedContext) setLearnerContext(savedContext);
+    const savedInstructions = localStorage.getItem('form_additionalInstructions');
+    if (savedInstructions) setAdditionalInstructions(savedInstructions);
+
     // Load extracted curriculums from localStorage and migrate legacy Term 4 data if found
     const savedCurriculums = localStorage.getItem('extracted_curriculums');
     if (savedCurriculums) {
@@ -260,6 +286,55 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       }
     }
   }, []);
+
+  // Background save hooks on field state changes
+  useEffect(() => {
+    localStorage.setItem('form_nameOfLesson', nameOfLesson);
+  }, [nameOfLesson]);
+
+  useEffect(() => {
+    localStorage.setItem('form_learningArea', learningArea);
+  }, [learningArea]);
+
+  useEffect(() => {
+    localStorage.setItem('form_designedByTeacher', designedByTeacher);
+  }, [designedByTeacher]);
+
+  useEffect(() => {
+    localStorage.setItem('form_gradeLevel', gradeLevel);
+  }, [gradeLevel]);
+
+  useEffect(() => {
+    localStorage.setItem('form_noOfSessions', String(noOfSessions));
+  }, [noOfSessions]);
+
+  useEffect(() => {
+    localStorage.setItem('form_mediumOfInstruction', mediumOfInstruction);
+  }, [mediumOfInstruction]);
+
+  useEffect(() => {
+    localStorage.setItem('form_learningCompetency', learningCompetency);
+  }, [learningCompetency]);
+
+  useEffect(() => {
+    localStorage.setItem('form_contentStandards', contentStandards);
+  }, [contentStandards]);
+
+  useEffect(() => {
+    localStorage.setItem('form_performanceStandards', performanceStandards);
+  }, [performanceStandards]);
+
+  useEffect(() => {
+    localStorage.setItem('form_generalObjectives', generalObjectives);
+  }, [generalObjectives]);
+
+  useEffect(() => {
+    localStorage.setItem('form_learnerContext', learnerContext);
+  }, [learnerContext]);
+
+  useEffect(() => {
+    localStorage.setItem('form_additionalInstructions', additionalInstructions);
+  }, [additionalInstructions]);
 
   // Save API Key to Local Storage on change
   const handleApiKeyChange = (val: string) => {

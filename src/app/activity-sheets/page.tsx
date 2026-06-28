@@ -1,0 +1,550 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { GoogleGenerativeAI } from '@google/generative-ai';
+
+interface SavedLessonPlan {
+  id: string;
+  lesson_title: string;
+  subject_name: string;
+  created_at: string;
+  lesson_data: any;
+}
+
+export default function ActivitySheetsPage() {
+  const [savedPlans, setSavedPlans] = useState<SavedLessonPlan[]>([]);
+  const [selectedPlanId, setSelectedPlanId] = useState<string>('');
+  const [selectedPlan, setSelectedPlan] = useState<any>(null);
+  const [sheetType, setSheetType] = useState<'worksheet' | 'activity' | 'performance'>('worksheet');
+  const [targetSession, setTargetSession] = useState<string>('all');
+  
+  const [message, setMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [statusText, setStatusText] = useState('');
+  const [generatedContent, setGeneratedContent] = useState<string>('');
+
+  const isCancelledRef = useRef(false);
+
+  // Load saved plans from localStorage on mount
+  useEffect(() => {
+    fetchSavedPlans();
+  }, []);
+
+  const fetchSavedPlans = () => {
+    try {
+      const savedPlansStr = localStorage.getItem('drafted_lesson_plans') || '[]';
+      const plans = JSON.parse(savedPlansStr);
+      plans.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      setSavedPlans(plans);
+    } catch (err) {
+      console.error('Failed to load saved plans:', err);
+    }
+  };
+
+  const handleSelectPlan = (id: string) => {
+    setSelectedPlanId(id);
+    if (!id) {
+      setSelectedPlan(null);
+      return;
+    }
+    const plan = savedPlans.find((p) => p.id === id);
+    if (plan) {
+      setSelectedPlan(plan.lesson_data);
+      setMessage(null);
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.name.endsWith('.json')) {
+      setMessage({ type: 'error', text: 'Please upload a valid lesson plan .json file.' });
+      return;
+    }
+
+    try {
+      const text = await file.text();
+      const planData = JSON.parse(text);
+      if (!planData.header || !planData.session_matrix) {
+        throw new Error('Invalid ILAW lesson plan format. Must contain header and session matrix.');
+      }
+      setSelectedPlan(planData);
+      setSelectedPlanId('uploaded');
+      setMessage({ type: 'success', text: `Successfully loaded uploaded lesson plan: ${planData.header.lesson_title || 'Untitled'}` });
+    } catch (err: any) {
+      console.error(err);
+      setMessage({ type: 'error', text: `Failed to parse uploaded file: ${err.message}` });
+    }
+  };
+
+  const handleGenerateSheets = async () => {
+    if (!selectedPlan) return;
+
+    let apiKey = localStorage.getItem('gemini_api_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    if (apiKey === 'placeholder-key') apiKey = '';
+    if (!apiKey) {
+      setMessage({ type: 'error', text: 'Gemini API Key is missing! Please configure it in Settings first.' });
+      return;
+    }
+
+    setGenerating(true);
+    setProgress(15);
+    setStatusText('Reviewing lesson plan details...');
+    isCancelledRef.current = false;
+    setGeneratedContent('');
+
+    try {
+      const sheetTypeName = 
+        sheetType === 'worksheet' ? 'Student Worksheet (Formative Practice)' :
+        sheetType === 'activity' ? 'Activity Sheet (Active Learning Exercise)' :
+        'Performance Task & Rubric';
+
+      const promptText = `
+        You are an expert Senior High School teacher and learning designer.
+        Attached is the ILAW Daily Lesson Plan details:
+        
+        Subject: ${selectedPlan.header?.learning_area || 'General'}
+        Lesson Title: ${selectedPlan.header?.lesson_title || 'General Lesson'}
+        Grade Level: ${selectedPlan.header?.grade_level_section || 'SHS'}
+        Learning Competency: ${selectedPlan.intentions?.curriculum_standards?.learning_competency || 'DepEd competencies.'}
+        
+        Task:
+        Draft a highly structured, classroom-ready ${sheetTypeName} for ${targetSession === 'all' ? 'ALL active sessions in the lesson plan sequentially' : `Session ${targetSession} only`}.
+        
+        Academic Instructions context:
+        - For each session sheet, include a student header (Limay SHS logo text header, Subject Name, Title, Student Name and Date fields).
+        - Outline the learning objectives derived from this session's matrix.
+        - Create a "Quick Key Concepts Summary" box detailing core terms/principles.
+        - Define specific, engaging exercises:
+          - If Worksheet: Create multi-level exercises, short quizzes, definition problems, or matching activities.
+          - If Activity Sheet: Detail structured collaborative tasks, discussion prompts, or graphic organizers.
+          - If Performance Task: Specify the hands-on creation steps, safety instructions, required tools, and a clear rating rubric table (Criteria, Points, Description).
+        - Add a brief student "Reflection / Self-Check" (e.g. 'How confident are you with this lesson? What challenges did you face?').
+        
+        Important formatting rule:
+        - Return output using clean, beautiful Markdown.
+        - Separate session sheets with a clear horizontal rule '---'.
+        - Write directly for the students to print and fill out. Do not include markdown code block wrapping around the entire text.
+      `;
+
+      if (isCancelledRef.current) return;
+      setProgress(40);
+      setStatusText('Initiating Gemini AI generation...');
+
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const savedModel = localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
+      const modelsToTry = Array.from(new Set([
+        savedModel,
+        'gemini-2.5-flash',
+        'gemini-1.5-flash',
+        'gemini-2.0-flash',
+        'gemini-1.5-pro',
+        'gemini-3-flash-preview'
+      ]));
+
+      let result = null;
+      let lastError = null;
+      for (const mName of modelsToTry) {
+        if (isCancelledRef.current) return;
+        const apiModelName = mName === 'gemini-3-flash' ? 'gemini-3-flash-preview' : mName;
+        try {
+          const model = genAI.getGenerativeModel({ model: apiModelName });
+          setStatusText(`Drafting sheets using ${mName}...`);
+          result = await model.generateContent(promptText);
+          break;
+        } catch (err: any) {
+          console.warn(`Activity Sheet generation failed with model ${mName}, trying next...`, err);
+          lastError = err;
+        }
+      }
+      if (!result) throw lastError || new Error('All models failed');
+
+      if (isCancelledRef.current) return;
+      setProgress(85);
+      setStatusText('Formatting generated sheets...');
+
+      const responseText = result.response.text();
+      setGeneratedContent(responseText);
+      setProgress(100);
+      setStatusText('Activity Sheets Drafted!');
+      setMessage({ type: 'success', text: 'Successfully generated sheets. Preview and print below!' });
+    } catch (err: any) {
+      console.error(err);
+      if (isCancelledRef.current) return;
+      setMessage({ type: 'error', text: `Failed to generate: ${err.message}` });
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const handlePrint = () => {
+    if (!generatedContent) return;
+
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      alert('Pop-up blocked! Please allow pop-ups to print the sheets.');
+      return;
+    }
+
+    // Convert markdown to basic HTML for printing
+    let htmlContent = generatedContent
+      .replace(/^# (.*$)/gim, '<h1 class="print-title">$1</h1>')
+      .replace(/^## (.*$)/gim, '<h2 class="print-section">$1</h2>')
+      .replace(/^### (.*$)/gim, '<h3 class="print-subtitle">$1</h3>')
+      .replace(/^\* (.*$)/gim, '<li>$1</li>')
+      .replace(/^- (.*$)/gim, '<li>$1</li>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+      .replace(/\n\n/g, '<br/><br/>')
+      .replace(/---/g, '<div class="page-break"></div>');
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>ILAW Generated Sheets</title>
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              padding: 20px;
+              color: #333;
+              line-height: 1.5;
+            }
+            .print-title {
+              color: #1E7E34;
+              text-align: center;
+              border-bottom: 2px solid #1E7E34;
+              padding-bottom: 8px;
+              font-size: 20pt;
+              margin-top: 0;
+            }
+            .print-section {
+              color: #22543D;
+              border-bottom: 1px solid #cbd5e0;
+              padding-bottom: 4px;
+              font-size: 14pt;
+              margin-top: 25px;
+            }
+            .print-subtitle {
+              color: #2D3748;
+              font-size: 11pt;
+              margin-top: 15px;
+            }
+            li {
+              margin-bottom: 5px;
+            }
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-top: 10px;
+              font-size: 10pt;
+            }
+            th, td {
+              border: 1px solid #a0aec0;
+              padding: 6px 8px;
+              text-align: left;
+            }
+            th {
+              background-color: #edf2f7;
+            }
+            .page-break {
+              page-break-before: always;
+              margin-top: 30px;
+              border-top: 2px dashed #e2e8f0;
+              padding-top: 30px;
+            }
+            @media print {
+              body {
+                padding: 0;
+                margin: 0;
+              }
+              .page-break {
+                border-top: none;
+                padding-top: 0;
+              }
+              @page {
+                size: 8.5in 13in;
+                margin: 0.5in;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          <p style="text-align: center; font-style: italic; font-size: 9px; margin-bottom: 20px; color: #718096;">
+            Generated via AI ILAW Lesson Planner • Department of Education
+          </p>
+          ${htmlContent}
+          <script>
+            window.addEventListener('load', () => {
+              setTimeout(() => {
+                window.print();
+                window.close();
+              }, 500);
+            });
+          </script>
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+  };
+
+  return (
+    <main className="min-h-screen bg-slate-50 text-gray-900 pb-16">
+      {/* Premium Header Banner */}
+      <div className="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-white shadow-md">
+        <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-between text-xs font-semibold">
+          <div className="flex items-center gap-2">
+            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>DepEd Limay SHS Portal</span>
+          </div>
+          <Link 
+            href="/"
+            className="hover:text-emerald-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-emerald-900/40 hover:bg-emerald-900/80"
+          >
+            ← Back to Dashboard
+          </Link>
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto px-8 py-10 space-y-10">
+        <header className="text-center space-y-3">
+          <h1 className="text-4xl font-extrabold tracking-tight text-[#1E7E34] uppercase drop-shadow-sm sm:text-5xl">
+            Create Activity & Worksheets
+          </h1>
+          <p className="text-sm sm:text-base text-gray-600 font-medium leading-relaxed">
+            Generate student worksheets, classroom active activity sheets, or laboratory performance tasks aligned with your drafted ILAW lesson plan.
+          </p>
+          <div className="w-24 h-1 bg-[#1E7E34] mx-auto rounded-full mt-4"></div>
+        </header>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+          {/* Controls Column */}
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-6">
+            <h2 className="text-lg font-bold text-gray-800 border-b pb-2">Select ILAW Lesson Plan</h2>
+
+            {/* Selection Options */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+                Option A: Choose from Drafted Plans ({savedPlans.length})
+              </label>
+              <select
+                value={selectedPlanId}
+                onChange={(e) => handleSelectPlan(e.target.value)}
+                className="w-full p-2.5 border border-gray-300 rounded-lg text-sm text-gray-800 font-medium bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none"
+              >
+                <option value="">-- Choose saved plan --</option>
+                {savedPlans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.lesson_title} ({p.subject_name})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="flex-1 h-px bg-gray-200"></div>
+              <span className="text-[10px] font-bold text-gray-400 uppercase">OR</span>
+              <div className="flex-1 h-px bg-gray-200"></div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+                Option B: Upload Lesson Plan File (.JSON)
+              </label>
+              <input
+                type="file"
+                accept=".json"
+                onChange={handleFileUpload}
+                className="w-full text-xs text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
+              />
+            </div>
+
+            {selectedPlan && (
+              <>
+                <div className="space-y-4 border-t pt-4">
+                  <h3 className="text-xs font-bold text-gray-700 uppercase tracking-wide">Configure Output Sheets</h3>
+                  
+                  {/* Sheet Type */}
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-semibold text-gray-600">Choose Sheet Format</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSheetType('worksheet')}
+                        className={`p-2 rounded-lg border text-xs font-bold transition-all ${
+                          sheetType === 'worksheet' 
+                            ? 'border-emerald-600 bg-emerald-50 text-emerald-800' 
+                            : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600'
+                        }`}
+                      >
+                        📚 Worksheet
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSheetType('activity')}
+                        className={`p-2 rounded-lg border text-xs font-bold transition-all ${
+                          sheetType === 'activity' 
+                            ? 'border-emerald-600 bg-emerald-50 text-emerald-800' 
+                            : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600'
+                        }`}
+                      >
+                        🧩 Activity Sheet
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSheetType('performance')}
+                        className={`p-2 rounded-lg border text-xs font-bold transition-all ${
+                          sheetType === 'performance' 
+                            ? 'border-emerald-600 bg-emerald-50 text-emerald-800' 
+                            : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600'
+                        }`}
+                      >
+                        ⚡ Perf. Task
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Target Session */}
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-semibold text-gray-600">Target Session Column</label>
+                    <select
+                      value={targetSession}
+                      onChange={(e) => setTargetSession(e.target.value)}
+                      className="w-full p-2 border border-gray-300 rounded-lg text-xs text-gray-800 bg-white"
+                    >
+                      <option value="all">Generate for ALL sessions</option>
+                      <option value="1">Session 1 only</option>
+                      <option value="2">Session 2 only</option>
+                      <option value="3">Session 3 only</option>
+                      <option value="4">Session 4 (Remediation/Enrichment) only</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button
+                  onClick={handleGenerateSheets}
+                  disabled={generating}
+                  className="w-full bg-[#1E7E34] hover:bg-[#155A24] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-colors active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer disabled:bg-emerald-200"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                  </svg>
+                  {generating ? 'Drafting Sheets with AI...' : 'Draft Materials (AI)'}
+                </button>
+              </>
+            )}
+
+            {message && (
+              <div className={`p-4 rounded-xl text-xs border ${
+                message.type === 'success' ? 'bg-green-50 border-green-200 text-green-700 font-medium' : 
+                message.type === 'error' ? 'bg-red-50 border-red-200 text-red-700 font-medium' :
+                'bg-blue-50 border-blue-200 text-blue-700 animate-pulse'
+              }`}>
+                {message.text}
+              </div>
+            )}
+          </div>
+
+          {/* List and Details Column */}
+          <div className="space-y-6">
+            {selectedPlan && (
+              <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
+                <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wide border-b pb-2">Active Plan Details</h3>
+                <div className="text-xs space-y-2 text-gray-700">
+                  <p><strong>Lesson Title:</strong> {selectedPlan.header?.lesson_title || 'Untitled'}</p>
+                  <p><strong>Learning Area:</strong> {selectedPlan.header?.learning_area || 'General'}</p>
+                  <p><strong>Grade Level & Section:</strong> {selectedPlan.header?.grade_level_section || 'N/A'}</p>
+                  <p><strong>Prepared by:</strong> {selectedPlan.header?.teachers || 'N/A'}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Preview Output Section */}
+        {generatedContent && (
+          <div className="bg-white p-8 rounded-xl border border-gray-200 shadow-sm space-y-6">
+            <div className="flex items-center justify-between border-b pb-4">
+              <div>
+                <h3 className="text-xl font-bold text-gray-800">Drafted Materials Preview</h3>
+                <p className="text-xs text-gray-500">Drafted client-side using Gemini AI model</p>
+              </div>
+              <button
+                onClick={handlePrint}
+                className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-4 rounded-lg shadow-sm text-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.72 13.82l-.24-2.128A3.375 3.375 0 0 1 9.8 8.358h4.4a3.375 3.375 0 0 1 3.32 3.334l-.24 2.128M12 18.75V3M8.25 15h7.5M12 18.75c-2.071 0-3.75-1.679-3.75-3.75v0c0-2.071 1.679-3.75 3.75-3.75h0c2.071 0 3.75 1.679 3.75 3.75v0c0 2.071-1.679 3.75-3.75 3.75Z" />
+                </svg>
+                Print / Download PDF
+              </button>
+            </div>
+            
+            {/* Render Preview (Basic text with styles) */}
+            <div className="prose max-w-none text-sm text-gray-800 font-serif leading-relaxed whitespace-pre-wrap max-h-[500px] overflow-y-auto bg-gray-50 p-6 rounded-lg border border-gray-200">
+              {generatedContent}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Loading Modal Overlay */}
+      {generating && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl border border-slate-100 flex flex-col items-center text-center space-y-6">
+            <div className="relative flex items-center justify-center w-24 h-24">
+              <div className="absolute inset-0 rounded-full bg-emerald-500/10 animate-ping"></div>
+              <div className="absolute inset-2 rounded-full border-4 border-emerald-500/20"></div>
+              <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-[#1E7E34] animate-spin"></div>
+              <div className="relative bg-emerald-100 text-emerald-700 p-4 rounded-full shadow-inner animate-pulse">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-xl font-bold text-gray-800">Drafting ILAW Sheets</h3>
+              <p className="text-sm text-gray-500 min-h-[40px] px-2 leading-relaxed animate-pulse">
+                {statusText}
+              </p>
+            </div>
+
+            <div className="w-full space-y-4">
+              <div className="space-y-2">
+                <div className="flex justify-between text-xs font-bold text-emerald-800">
+                  <span>Progress</span>
+                  <span>{progress}%</span>
+                </div>
+                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div 
+                    className="bg-[#1E7E34] h-full rounded-full transition-all duration-300 ease-out" 
+                    style={{ width: `${progress}%` }}
+                  ></div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  isCancelledRef.current = true;
+                  setGenerating(false);
+                  setMessage({ type: 'error', text: 'Generation was cancelled by the user.' });
+                }}
+                className="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-800 border border-rose-200 transition-colors font-bold text-xs py-2.5 px-4 rounded-lg shadow-sm active:scale-95 cursor-pointer"
+              >
+                Cancel Drafting
+              </button>
+            </div>
+            
+            <p className="text-[10px] text-gray-400 italic">
+              ILAW Materials Studio • Client-side Gemini processing
+            </p>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
