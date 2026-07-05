@@ -63,6 +63,8 @@ export default function QuizMakerPage() {
   const [statusText, setStatusText] = useState('');
   const [generatedContent, setGeneratedContent] = useState<string>('');
   const [aikenText, setAikenText] = useState<string>('');
+  const [streamedText, setStreamedText] = useState<string>('');
+  const [activeModelUsed, setActiveModelUsed] = useState<string>('');
 
   // API Config State
   const [apiKey, setApiKey] = useState('');
@@ -457,21 +459,75 @@ export default function QuizMakerPage() {
       contents.unshift(promptText);
 
       if (isCancelledRef.current) return;
-      setProgress(40);
-      setStatusText('Drafting questions & aligning cognitive levels...');
+      setProgress(30);
+      setStatusText('Initializing Gemini AI...');
 
       const genAI = new GoogleGenerativeAI(activeApiKey);
-      const model = genAI.getGenerativeModel({ model: selectedModel });
       
-      setProgress(60);
-      setStatusText('Generating Table of Specifications (TOS) & questions...');
+      const modelsToTry = Array.from(new Set([
+        selectedModel,
+        'gemini-2.5-flash-lite',
+        'gemini-2.5-flash',
+        'gemini-1.5-flash',
+        'gemini-1.5-pro'
+      ]));
 
-      const result = await model.generateContent(contents);
-      const responseText = result.response.text();
+      let responseText = '';
+      let success = false;
+      let errorMsg = '';
+
+      for (let i = 0; i < modelsToTry.length; i++) {
+        const currentModel = modelsToTry[i];
+        if (isCancelledRef.current) return;
+
+        setActiveModelUsed(currentModel);
+        setProgress(35 + i * 5);
+        setStatusText(`Connecting to model ${currentModel}...`);
+
+        try {
+          const model = genAI.getGenerativeModel({ model: currentModel });
+          const resultStream = await model.generateContentStream(contents);
+          
+          let localAccumulated = '';
+          setStreamedText('');
+          
+          for await (const chunk of resultStream.stream) {
+            if (isCancelledRef.current) {
+              break;
+            }
+            const text = chunk.text();
+            localAccumulated += text;
+            setStreamedText(localAccumulated);
+            
+            setProgress((prev) => {
+              if (prev >= 95) return 95;
+              return prev + 1;
+            });
+            setStatusText(`Streaming questions... (${localAccumulated.length} characters generated)`);
+          }
+
+          if (isCancelledRef.current) return;
+
+          responseText = localAccumulated;
+          if (!responseText) {
+            throw new Error('Empty stream response received.');
+          }
+
+          success = true;
+          break;
+        } catch (err: any) {
+          console.warn(`Generation failed using model ${currentModel}:`, err);
+          errorMsg = err.message || err;
+        }
+      }
+
+      if (!success) {
+        throw new Error(`All models failed to generate content. Last error: ${errorMsg}`);
+      }
 
       if (isCancelledRef.current) return;
-      setProgress(90);
-      setStatusText('Formatting exam sheet & extracting LMS exports...');
+      setProgress(98);
+      setStatusText('Finalizing exam format & extracting LMS exports...');
       
       let mainExamContent = responseText;
       let extractedAiken = '';
@@ -1215,20 +1271,7 @@ export default function QuizMakerPage() {
 
           {/* COLUMN 3: PREVIEW PANEL */}
           <div className="lg:col-span-2 space-y-6">
-            {generating && (
-              <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-md text-center space-y-4 animate-pulse">
-                <div className="flex justify-center">
-                  <span className="inline-block h-10 w-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></span>
-                </div>
-                <div className="space-y-1">
-                  <h4 className="text-sm font-bold text-emerald-800 uppercase tracking-wide">{statusText}</h4>
-                  <p className="text-xs text-gray-500 font-medium">Please wait. AI is cross-referencing your lesson goals...</p>
-                </div>
-                <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                  <div className="bg-emerald-600 h-full transition-all duration-300" style={{ width: `${progress}%` }}></div>
-                </div>
-              </div>
-            )}
+
 
             {!generating && !generatedContent && (
               <div className="bg-white rounded-2xl p-16 border-2 border-dashed border-slate-200 shadow-sm flex flex-col items-center justify-center text-center space-y-4 min-h-[500px]">
@@ -1298,6 +1341,71 @@ export default function QuizMakerPage() {
           </div>
         </div>
       </div>
+
+      {/* FULL-SCREEN ANIMATED STREAMING LOADER MODAL */}
+      {generating && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-6 md:p-8 max-w-2xl w-full shadow-2xl border border-slate-100 flex flex-col space-y-5 animate-scaleIn">
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider">Drafting Quiz & Exam Paper</h3>
+                <p className="text-[10px] text-gray-500 font-semibold mt-0.5">HOTS Alignment & Table of Specifications Compliance</p>
+              </div>
+              <span className="text-[9px] bg-emerald-50 text-emerald-800 font-extrabold px-2 py-0.5 rounded border border-emerald-200 uppercase tracking-wider">
+                {activeModelUsed || selectedModel}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex justify-between items-center text-[10px] font-bold">
+                <span className="text-emerald-800 animate-pulse">{statusText}</span>
+                <span className="text-slate-500 font-mono">{progress}%</span>
+              </div>
+              <div className="w-full bg-slate-150 h-2 rounded-full overflow-hidden border border-slate-200/50">
+                <div 
+                  className="bg-[#1E7E34] h-full rounded-full transition-all duration-300 ease-out shadow-sm"
+                  style={{ width: `${progress}%` }}
+                ></div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex justify-between items-center text-[9px] text-slate-500 font-bold uppercase tracking-wider">
+                <span>Real-Time Stream Terminal</span>
+                <span className="animate-pulse flex items-center gap-1 text-emerald-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block"></span>
+                  Active Stream ({streamedText.length} chars)
+                </span>
+              </div>
+              <div className="w-full h-48 bg-slate-950 rounded-xl p-4 font-mono text-[10px] text-emerald-400 overflow-y-auto leading-relaxed border border-slate-900 text-left whitespace-pre-wrap select-text scrollbar-thin">
+                {streamedText ? (
+                  streamedText
+                ) : (
+                  <span className="text-slate-500 italic animate-pulse">Establishing connection to Google Gemini API...</span>
+                )}
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-slate-100 flex justify-between items-center gap-3">
+              <p className="text-[9px] text-slate-450 font-medium">
+                Fallback Path: {selectedModel} → gemini-2.5-flash-lite → gemini-2.5-flash → gemini-1.5-flash
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  isCancelledRef.current = true;
+                  setGenerating(false);
+                  setProgress(0);
+                  setMessage({ type: 'info', text: 'Generation was cancelled by the teacher.' });
+                }}
+                className="bg-red-50 hover:bg-red-100 text-red-650 hover:text-red-750 font-bold text-[10px] py-1.5 px-3 rounded-lg border border-red-200 transition-all cursor-pointer hover:shadow active:scale-95 text-right shrink-0"
+              >
+                Cancel Draft
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
