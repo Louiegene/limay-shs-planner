@@ -1,10 +1,46 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
 export default function Home() {
   const [isTutorialOpen, setIsTutorialOpen] = useState(false);
+  const [savedPlans, setSavedPlans] = useState<any[]>([]);
+  const [savedExams, setSavedExams] = useState<any[]>([]);
+  const [savedCurriculums, setSavedCurriculums] = useState<any[]>([]);
+
+  useEffect(() => {
+    try {
+      const plans = JSON.parse(localStorage.getItem('drafted_lesson_plans') || '[]');
+      setSavedPlans(plans);
+    } catch(e) {}
+    try {
+      const exams = JSON.parse(localStorage.getItem('generated_exams') || '[]');
+      setSavedExams(exams);
+    } catch(e) {}
+    try {
+      const curriculums = JSON.parse(localStorage.getItem('extracted_curriculums') || '[]');
+      setSavedCurriculums(curriculums);
+    } catch(e) {}
+  }, []);
+
+  const handleDeletePlan = (id: string) => {
+    const updated = savedPlans.filter(p => p.id !== id);
+    setSavedPlans(updated);
+    localStorage.setItem('drafted_lesson_plans', JSON.stringify(updated));
+  };
+
+  const handleDeleteExam = (id: string) => {
+    const updated = savedExams.filter(e => e.id !== id);
+    setSavedExams(updated);
+    localStorage.setItem('generated_exams', JSON.stringify(updated));
+  };
+
+  const handleDeleteCurriculum = (idOrLearningArea: string) => {
+    const updated = savedCurriculums.filter(c => (c.id || c.learningArea) !== idOrLearningArea);
+    setSavedCurriculums(updated);
+    localStorage.setItem('extracted_curriculums', JSON.stringify(updated));
+  };
 
   return (
     <main className="min-h-screen bg-slate-50 text-gray-900 pb-16 flex flex-col justify-between">
@@ -24,21 +60,26 @@ export default function Home() {
         {/* Welcome Section */}
         <header className="text-center space-y-4 max-w-3xl mx-auto">
           <h1 className="text-4xl font-extrabold tracking-tight text-[#1E7E34] uppercase drop-shadow-sm sm:text-5xl">
-            ILAW Lesson Planner
+            ILAW Teacher Co-Pilot
           </h1>
           <p className="text-base text-gray-600 font-medium leading-relaxed">
-            Generate, customize, and print fully-compliant DepEd lesson plans (DO 3 s.2026) using Google Gemini AI. Everything is processed client-side in your browser.
+            Reclaim your personal time so you can focus on teaching. Instantly draft fully-aligned DepEd lesson plans (DO 3 s.2026), structured slide decks, and credible exam papers in minutes. All files are securely saved in your browser for easy retrieval at any time.
           </p>
           <div className="flex justify-center gap-3">
             <button
               onClick={() => setIsTutorialOpen(true)}
               className="bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm flex items-center gap-1.5 active:scale-95 cursor-pointer"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" />
-              </svg>
-              How to Use / Platform Tutorial
+              Get Started Guide
             </button>
+            <a 
+              href="https://www.deped.gov.ph/strengthened-shs-program/?_gl=1*wi468w*_ga*MTQ3MzU0NDI2My4xNzgzMjYzNDI1*_ga_W56M66QXKT*czE3ODMyNjM0MjQkbzEkZzAkdDE3ODMyNjM0MjQkajYwJGwwJGgw#/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-250 px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm flex items-center gap-1.5 active:scale-95 cursor-pointer"
+            >
+              Strengthened SHS Program
+            </a>
           </div>
           <div className="w-24 h-1.5 bg-[#1E7E34] mx-auto rounded-full mt-4"></div>
         </header>
@@ -119,6 +160,153 @@ export default function Home() {
               Draft official student quizzes, summative tests, and periodical exams with TOS and Answer Keys.
             </p>
           </Link>
+        </div>
+
+        {/* Saved Files & Retrieval Hub */}
+        <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-4">
+            <div>
+              <h2 className="text-xl font-bold text-gray-800 uppercase tracking-wide">Teacher's Retrieval Hub</h2>
+              <p className="text-xs text-gray-500 font-medium">Quickly retrieve and manage all local lesson plans, exams, and curriculum guides saved in your browser.</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Column 1: Saved Lesson Plans */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-emerald-800 border-b border-emerald-50 pb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+                </svg>
+                <h3 className="text-xs font-bold uppercase tracking-wider">Lesson Plans ({savedPlans.length})</h3>
+              </div>
+              {savedPlans.length === 0 ? (
+                <p className="text-[11px] text-gray-400 italic">No lesson plans generated yet.</p>
+              ) : (
+                <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  {savedPlans.map(plan => (
+                    <div key={plan.id} className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 flex items-center justify-between text-[11px]">
+                      <div className="space-y-0.5 truncate mr-2">
+                        <span className="font-semibold text-gray-800 block truncate">{plan.lesson_title}</span>
+                        <span className="text-[10px] text-gray-500 font-medium">{plan.subject_name} • {new Date(plan.created_at).toLocaleDateString()}</span>
+                      </div>
+                      <div className="flex gap-1 shrink-0">
+                        <Link 
+                          href="/generator" 
+                          className="bg-white hover:bg-slate-100 text-slate-700 font-bold p-1 rounded border border-slate-200 transition-colors flex items-center justify-center w-6 h-6"
+                          title="Open Generator"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                          </svg>
+                        </Link>
+                        <button
+                          onClick={() => handleDeletePlan(plan.id)}
+                          className="bg-red-50 hover:bg-red-100 text-red-650 p-1 rounded border border-red-200 transition-colors cursor-pointer flex items-center justify-center w-6 h-6"
+                          title="Delete Plan"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Column 2: Saved Exams */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-rose-800 border-b border-rose-50 pb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
+                </svg>
+                <h3 className="text-xs font-bold uppercase tracking-wider">Saved Exams ({savedExams.length})</h3>
+              </div>
+              {savedExams.length === 0 ? (
+                <p className="text-[11px] text-gray-400 italic">No exams generated yet.</p>
+              ) : (
+                <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  {savedExams.map(ex => (
+                    <div key={ex.id} className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 flex items-center justify-between text-[11px]">
+                      <div className="space-y-0.5 truncate mr-2">
+                        <span className="font-semibold text-gray-800 block truncate">{ex.title}</span>
+                        <span className="text-[10px] text-gray-500 font-medium">{ex.subject} • {ex.items} items</span>
+                      </div>
+                      <div className="flex gap-1 shrink-0">
+                        <Link 
+                          href="/quiz-maker" 
+                          className="bg-white hover:bg-slate-100 text-slate-700 font-bold p-1 rounded border border-slate-200 transition-colors flex items-center justify-center w-6 h-6"
+                          title="Open Quiz Maker"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                          </svg>
+                        </Link>
+                        <button
+                          onClick={() => handleDeleteExam(ex.id)}
+                          className="bg-red-50 hover:bg-red-100 text-red-650 p-1 rounded border border-red-200 transition-colors cursor-pointer flex items-center justify-center w-6 h-6"
+                          title="Delete Exam"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Column 3: Ingested Curriculums */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-blue-800 border-b border-blue-50 pb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                </svg>
+                <h3 className="text-xs font-bold uppercase tracking-wider">Ingested Curriculum Guides ({savedCurriculums.length})</h3>
+              </div>
+              {savedCurriculums.length === 0 ? (
+                <p className="text-[11px] text-gray-400 italic">No curriculum guides uploaded.</p>
+              ) : (
+                <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  {savedCurriculums.map((curr, idx) => {
+                    const identifier = curr.id || curr.learningArea;
+                    return (
+                      <div key={idx} className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 flex items-center justify-between text-[11px]">
+                        <div className="space-y-0.5 truncate mr-2">
+                          <span className="font-semibold text-gray-800 block truncate">{curr.learningArea || 'Curriculum Guide'}</span>
+                          <span className="text-[10px] text-gray-500 font-medium">Grade {curr.gradeLevel} • {curr.competencies?.length || 0} competencies</span>
+                        </div>
+                        <div className="flex gap-1 shrink-0">
+                          <Link 
+                            href="/settings" 
+                            className="bg-white hover:bg-slate-100 text-slate-700 font-bold p-1 rounded border border-slate-200 transition-colors flex items-center justify-center w-6 h-6"
+                            title="View settings"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                            </svg>
+                          </Link>
+                          <button
+                            onClick={() => handleDeleteCurriculum(identifier)}
+                            className="bg-red-50 hover:bg-red-100 text-red-650 p-1 rounded border border-red-200 transition-colors cursor-pointer flex items-center justify-center w-6 h-6"
+                            title="Delete curriculum"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 

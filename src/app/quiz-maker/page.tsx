@@ -66,6 +66,7 @@ export default function QuizMakerPage() {
   const [streamedText, setStreamedText] = useState<string>('');
   const [activeModelUsed, setActiveModelUsed] = useState<string>('');
   const [activePreviewTab, setActivePreviewTab] = useState<'tos' | 'exam'>('exam');
+  const [savedExams, setSavedExams] = useState<any[]>([]);
 
   // API Config State
   const [apiKey, setApiKey] = useState('');
@@ -77,6 +78,14 @@ export default function QuizMakerPage() {
   // Load saved plans and API config from localStorage on mount
   useEffect(() => {
     fetchSavedPlans();
+    
+    // Fetch saved exams
+    try {
+      const exams = JSON.parse(localStorage.getItem('generated_exams') || '[]');
+      setSavedExams(exams);
+    } catch (e) {
+      console.error('Failed to load saved exams:', e);
+    }
     
     const savedKey = localStorage.getItem('gemini_api_key');
     const defaultKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
@@ -543,6 +552,26 @@ export default function QuizMakerPage() {
       setAikenText(extractedAiken);
       setProgress(100);
       setMessage({ type: 'success', text: `Successfully generated ${quizItems}-item exam: ${quizTitle}!` });
+
+      // Save newly generated exam to localStorage for retrieval
+      try {
+        const newExam = {
+          id: 'exam_' + Date.now(),
+          title: quizTitle || 'Untitled Exam',
+          subject: selectedPlan?.header?.learning_area || 'General Area',
+          items: quizItems,
+          content: mainExamContent,
+          aiken: extractedAiken,
+          created_at: new Date().toISOString()
+        };
+        const savedExamsStr = localStorage.getItem('generated_exams') || '[]';
+        const currentExams = JSON.parse(savedExamsStr);
+        const updatedExams = [newExam, ...currentExams];
+        setSavedExams(updatedExams);
+        localStorage.setItem('generated_exams', JSON.stringify(updatedExams));
+      } catch (err) {
+        console.error('Failed to save exam to browser:', err);
+      }
     } catch (err: any) {
       console.error(err);
       setMessage({ type: 'error', text: `Generation failed: ${err.message || err}` });
@@ -908,6 +937,42 @@ export default function QuizMakerPage() {
                 </div>
               </div>
             </div>
+
+            {/* Retrieve Saved Exams */}
+            {savedExams.length > 0 && (
+              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+                <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
+                  Retrieve Saved Exams
+                </h3>
+                
+                <div className="space-y-2 text-xs">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Select Drafted Exam</label>
+                  <select
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-semibold"
+                    onChange={(e) => {
+                      const selectedId = e.target.value;
+                      if (!selectedId) return;
+                      const found = savedExams.find(ex => ex.id === selectedId);
+                      if (found) {
+                        setGeneratedContent(found.content);
+                        setAikenText(found.aiken);
+                        setQuizTitle(found.title);
+                        setQuizItems(found.items);
+                        setMessage({ type: 'success', text: `Retrieved saved exam: ${found.title}` });
+                      }
+                    }}
+                    value=""
+                  >
+                    <option value="">-- Choose saved exam --</option>
+                    {savedExams.map((ex) => (
+                      <option key={ex.id} value={ex.id}>
+                        [{ex.subject}] {ex.title} ({ex.items} items)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
 
             {/* Learning Competencies Scope Textarea */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
