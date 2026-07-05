@@ -11,6 +11,8 @@ interface LessonPreviewProps {
 
 export default function LessonPreview({ data }: LessonPreviewProps) {
   const [copied, setCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState<'document' | 'reflections'>('document');
+  const [copiedSession, setCopiedSession] = useState<string | null>(null);
 
   if (!data) {
     return (
@@ -196,10 +198,19 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleCopyText = (text: string, sessionId: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedSession(sessionId);
+    setTimeout(() => setCopiedSession(null), 2000);
+  };
+
+  const numSessions = data.header?.no_of_sessions || 4;
+  const sessions = Array.from({ length: numSessions }, (_, i) => `session_${i + 1}`);
+
   return (
     <div className="bg-slate-100 flex flex-col h-full text-xs">
       {/* Header bar */}
-      <div className="bg-[#1E7E34] px-6 py-4 flex justify-between items-center shrink-0 shadow-sm z-10">
+      <div className="bg-[#1E7E34] px-6 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center shrink-0 shadow-sm z-10">
         <div className="flex items-center gap-2">
           <span className="p-1.5 bg-emerald-700 rounded-lg text-emerald-100">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
@@ -208,8 +219,32 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
           </span>
           <div>
             <h2 className="text-sm font-bold text-white uppercase tracking-wider">DepEd ILAW Lesson Plan Preview</h2>
-            <p className="text-[10px] text-emerald-200">Long 8.5" x 13" Landscape Mode</p>
+            <p className="text-[10px] text-emerald-200">Interactive Preview & Quick Copy Tools</p>
           </div>
+        </div>
+
+        {/* Tab selection buttons */}
+        <div className="bg-emerald-900/40 p-1 rounded-xl flex items-center border border-emerald-500/20">
+          <button
+            onClick={() => setActiveTab('document')}
+            className={`px-4 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+              activeTab === 'document' 
+                ? 'bg-white text-emerald-900 shadow-sm' 
+                : 'text-emerald-100 hover:text-white hover:bg-emerald-950/40'
+            }`}
+          >
+            📄 PDF Matrix
+          </button>
+          <button
+            onClick={() => setActiveTab('reflections')}
+            className={`px-4 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+              activeTab === 'reflections' 
+                ? 'bg-white text-emerald-900 shadow-sm' 
+                : 'text-emerald-100 hover:text-white hover:bg-emerald-950/40'
+            }`}
+          >
+            📋 Copy Reflections
+          </button>
         </div>
         
         <div className="flex gap-2">
@@ -236,11 +271,82 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
         </div>
       </div>
 
-      {/* Preview Scroll Area */}
-      <div className="flex-1 overflow-auto bg-slate-200 p-8 flex flex-col items-center">
-        <div className="shrink-0 w-[13in] flex flex-col items-center">
-          <PDFTemplate data={data} />
-        </div>
+      {/* Preview Content Area */}
+      <div className="flex-1 overflow-auto bg-slate-200 p-8 flex flex-col items-center justify-start">
+        {activeTab === 'document' ? (
+          <div className="shrink-0 w-[13in] flex flex-col items-center">
+            <PDFTemplate data={data} />
+          </div>
+        ) : (
+          <div className="w-full max-w-4xl bg-white rounded-2xl shadow-md border border-gray-200/85 p-8 space-y-6 animate-fadeIn">
+            <div className="border-b border-gray-100 pb-4">
+              <h3 className="text-base font-bold text-gray-800 uppercase tracking-wide flex items-center gap-2">
+                <span>📋</span> Teacher's Session-by-Session Reflections
+              </h3>
+              <p className="text-gray-500 text-[11px] mt-1 leading-normal">
+                These pedagogical reflections are written in the first person based on the topic and objectives of each session. Click "Copy Reflection" to easily paste them into your lesson logbooks or DepEd reporting portals.
+              </p>
+            </div>
+
+            <div className="space-y-6">
+              {sessions.map((session, idx) => {
+                let reflectionText = (data.ways_forward?.reflections as any)?.[session] || '';
+                if (!reflectionText) {
+                  if (session === 'session_1') reflectionText = data.ways_forward?.reflections?.self_evaluation || '';
+                  else if (session === 'session_2') reflectionText = data.ways_forward?.reflections?.emerging_interests || '';
+                  else if (session === 'session_3') reflectionText = data.ways_forward?.reflections?.coaching_escalation || '';
+                  else if (session === 'session_4') reflectionText = data.self_check_rubric?.coaching_session_notes || '';
+                }
+
+                const objectives = data.session_matrix?.[session]?.learning_objectives || 'No objectives listed.';
+
+                return (
+                  <div key={session} className="group border-l-4 border-emerald-600 bg-slate-50/50 p-5 rounded-r-xl border border-gray-200/60 hover:border-emerald-300 transition-all flex flex-col md:flex-row gap-4 items-start justify-between">
+                    <div className="space-y-2 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-extrabold text-[10px] text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-100 uppercase tracking-wide">
+                          Session {idx + 1}
+                        </span>
+                        <span className="text-[10px] text-gray-400 font-medium max-w-lg truncate">
+                          Objectives: {objectives.replace(/\*\*|#/g, '')}
+                        </span>
+                      </div>
+                      <p className="text-gray-700 text-xs leading-relaxed font-medium bg-white border border-gray-150 p-3 rounded-lg select-all shadow-sm">
+                        {reflectionText || 'No reflection generated for this session.'}
+                      </p>
+                    </div>
+                    {reflectionText && (
+                      <button
+                        onClick={() => handleCopyText(reflectionText, session)}
+                        className={`shrink-0 px-4 py-2 rounded-lg font-bold text-xs shadow-sm active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer ${
+                          copiedSession === session 
+                            ? 'bg-emerald-600 text-white border border-emerald-600' 
+                            : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
+                        }`}
+                      >
+                        {copiedSession === session ? (
+                          <>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" className="w-3.5 h-3.5">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                            </svg>
+                            Copied!
+                          </>
+                        ) : (
+                          <>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H5.25m11.25 10.5a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9a2.25 2.25 0 0 0-2.25 2.25m11.25-10.5h-.008v.008h.008V7.5Zm.008 3.75h-.008v.008h.008v-.008Z" />
+                            </svg>
+                            Copy Reflection
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

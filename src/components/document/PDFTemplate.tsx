@@ -25,7 +25,9 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
   if (!data) return null;
 
   const sessionMatrix = data.session_matrix || {};
-  const sessionsToRender = ['session_1', 'session_2', 'session_3', 'session_4'];
+  const numSessions = data.header?.no_of_sessions || 4;
+  const sessionsToRender = Array.from({ length: numSessions }, (_, i) => `session_${i + 1}`);
+  const colSpanCount = sessionsToRender.length;
 
   const pageStyle: React.CSSProperties = {
     backgroundColor: 'white',
@@ -90,30 +92,30 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
           <tbody>
             <tr>
               <td style={{ width: '23%', fontWeight: 'bold' }}>Lesson Title</td>
-              <td colSpan={4}>{formatMarkdown(data.header?.lesson_title)}</td>
+              <td colSpan={colSpanCount}>{formatMarkdown(data.header?.lesson_title)}</td>
             </tr>
             <tr>
               <td style={{ fontWeight: 'bold' }}>Learning Area/s</td>
-              <td colSpan={4}>{formatMarkdown(data.header?.learning_area)}</td>
+              <td colSpan={colSpanCount}>{formatMarkdown(data.header?.learning_area)}</td>
             </tr>
             <tr>
               <td style={{ fontWeight: 'bold' }}>Name of Teacher/s</td>
-              <td colSpan={4}>{formatMarkdown(data.header?.teachers)}</td>
+              <td colSpan={colSpanCount}>{formatMarkdown(data.header?.teachers)}</td>
             </tr>
             <tr>
               <td style={{ fontWeight: 'bold' }}>Grade Level and Section</td>
-              <td colSpan={4}>{formatMarkdown(data.header?.grade_level_section)}</td>
+              <td colSpan={colSpanCount}>{formatMarkdown(data.header?.grade_level_section)}</td>
             </tr>
             <tr>
               <td style={{ fontWeight: 'bold' }}>No. of Sessions</td>
-              <td colSpan={4}>{data.header?.no_of_sessions || 4} Session(s)</td>
+              <td colSpan={colSpanCount}>{data.header?.no_of_sessions || 4} Session(s)</td>
             </tr>
             <tr>
               <td style={{ fontWeight: 'bold' }}>
                 References<br/>
                 <span style={{ fontSize: '7pt', color: '#444', fontWeight: 'normal', lineHeight: 1.1 }}>(books, websites, toolkits, etc.)</span>
               </td>
-              <td colSpan={4}>
+              <td colSpan={colSpanCount}>
                 {data.header?.references && data.header.references.length > 0 ? (
                   Array.isArray(data.header.references)
                     ? formatMarkdown(data.header.references.join('; '))
@@ -126,13 +128,13 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 Declaration of AI use<br/>
                 <span style={{ fontSize: '7pt', color: '#444', fontWeight: 'normal', lineHeight: 1.1 }}>Cite how AI was used.</span>
               </td>
-              <td colSpan={4} style={{ fontSize: '7.5pt', color: '#333', lineHeight: 1.2 }}>
+              <td colSpan={colSpanCount} style={{ fontSize: '7.5pt', color: '#333', lineHeight: 1.2 }}>
                 {formatMarkdown(data.header?.declaration_of_ai_use)}
               </td>
             </tr>
             <tr className="section-header-row">
               <td style={{ fontWeight: 'bold' }}>Intentions.</td>
-              <td colSpan={4} style={{ fontSize: '7.5pt', color: '#333', fontWeight: 'normal', lineHeight: 1.2 }}>
+              <td colSpan={colSpanCount} style={{ fontSize: '7.5pt', color: '#333', fontWeight: 'normal', lineHeight: 1.2 }}>
                 Meaningful learning experiences are anchored in how we frame them. Start by deciding what you want learners to master by the end of the lesson - keep it clear and simple.<br/>
                 <strong>Remember:</strong> {formatMarkdown(data.intentions?.learner_centric_context_reminder || 'Understanding your learners\' context ensures lessons connect with them.')}
                 <div style={{ marginTop: '3px', borderTop: '0.5pt dotted #999', paddingTop: '2px', fontSize: '7.5pt' }}>
@@ -145,7 +147,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 Learning Competency and Standards:<br/>
                 <span style={{ fontSize: '7pt', color: '#444', fontWeight: 'normal', lineHeight: 1.1 }}>Write competencies, content standards, performance standards.</span>
               </td>
-              <td colSpan={4}>
+              <td colSpan={colSpanCount}>
                 <p style={{ margin: '0 0 3px 0' }}><strong>Learning Competency:</strong> {formatMarkdown(data.intentions?.curriculum_standards?.learning_competency)}</p>
                 <p style={{ margin: '0 0 3px 0' }}><strong>Content Standard:</strong> {formatMarkdown(data.intentions?.curriculum_standards?.content_standard)}</p>
                 <p style={{ margin: 0 }}><strong>Performance Standard:</strong> {formatMarkdown(data.intentions?.curriculum_standards?.performance_standard)}</p>
@@ -159,10 +161,9 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
           <thead>
             <tr style={{ backgroundColor: '#dbdbdb', fontWeight: 'bold', textAlign: 'center' }}>
               <th style={{ width: '23%' }}>ILAW Matrix</th>
-              <th style={{ width: '19.25%' }}>Session 1</th>
-              <th style={{ width: '19.25%' }}>Session 2</th>
-              <th style={{ width: '19.25%' }}>Session 3</th>
-              <th style={{ width: '19.25%' }}>Session 4</th>
+              {sessionsToRender.map((session, idx) => (
+                <th key={session} style={{ width: `${77 / sessionsToRender.length}%` }}>Session {idx + 1}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -185,7 +186,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 Learner Context:<br/>
                 <span style={{ fontSize: '7pt', color: '#444', fontWeight: 'normal', lineHeight: 1.1 }}>Observations, performance, strengths, barriers.</span>
               </td>
-              <td colSpan={4}>
+              <td colSpan={colSpanCount}>
                 {formatMarkdown(sessionMatrix.learner_context_summary)}
               </td>
             </tr>
@@ -193,7 +194,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
             {/* Row 3: Section Header: Learning Experience */}
             <tr className="section-header-row">
               <td>Learning Experience.</td>
-              <td colSpan={4} style={{ fontSize: '7.5pt', fontWeight: 'normal', lineHeight: 1.2 }}>
+              <td colSpan={colSpanCount} style={{ fontSize: '7.5pt', fontWeight: 'normal', lineHeight: 1.2 }}>
                 A learning experience is like a designed journey. Each activity and interaction builds toward safe, practical, and meaningful understanding of computer servicing, troubleshooting, and network service.
               </td>
             </tr>
@@ -319,7 +320,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
             {/* Row 8: Section Header: Assessment */}
             <tr className="section-header-row">
               <td>Assessment.</td>
-              <td colSpan={4} style={{ fontSize: '7.5pt', fontWeight: 'normal', lineHeight: 1.2 }}>
+              <td colSpan={colSpanCount} style={{ fontSize: '7.5pt', fontWeight: 'normal', lineHeight: 1.2 }}>
                 Assessments reveal what learners have gained and where they need support.
               </td>
             </tr>
@@ -353,7 +354,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
             {/* Row 10: Section Header: Ways Forward */}
             <tr className="section-header-row">
               <td>Ways Forward.</td>
-              <td colSpan={4} style={{ fontSize: '7.5pt', fontWeight: 'normal', lineHeight: 1.2 }}>
+              <td colSpan={colSpanCount} style={{ fontSize: '7.5pt', fontWeight: 'normal', lineHeight: 1.2 }}>
                 Meaningful learning can also happen beyond the classroom - for both the learners and the teacher.
               </td>
             </tr>
@@ -381,15 +382,19 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 <span style={{ fontSize: '7pt', color: '#444', fontWeight: 'normal', lineHeight: 1.1 }}>Self-evaluation, interests, escalations.</span>
               </td>
               {sessionsToRender.map((session) => {
-                let reflectionVal = '';
-                if (session === 'session_1') {
-                  reflectionVal = data.ways_forward?.reflections?.session_1 || data.ways_forward?.reflections?.self_evaluation || '';
-                } else if (session === 'session_2') {
-                  reflectionVal = data.ways_forward?.reflections?.session_2 || data.ways_forward?.reflections?.emerging_interests || '';
-                } else if (session === 'session_3') {
-                  reflectionVal = data.ways_forward?.reflections?.session_3 || data.ways_forward?.reflections?.coaching_escalation || '';
-                } else if (session === 'session_4') {
-                  reflectionVal = data.ways_forward?.reflections?.session_4 || data.self_check_rubric?.coaching_session_notes || '';
+                let reflectionVal = (data.ways_forward?.reflections as any)?.[session] || '';
+                
+                // Fallback for older generated formats
+                if (!reflectionVal) {
+                  if (session === 'session_1') {
+                    reflectionVal = data.ways_forward?.reflections?.self_evaluation || '';
+                  } else if (session === 'session_2') {
+                    reflectionVal = data.ways_forward?.reflections?.emerging_interests || '';
+                  } else if (session === 'session_3') {
+                    reflectionVal = data.ways_forward?.reflections?.coaching_escalation || '';
+                  } else if (session === 'session_4') {
+                    reflectionVal = data.self_check_rubric?.coaching_session_notes || '';
+                  }
                 }
 
                 return (

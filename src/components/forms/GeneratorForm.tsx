@@ -716,10 +716,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
           },
           "ways_forward": {
             "reflections": {
-              "session_1": "Pedagogical reflections on Session 1 addressing: What to change next session based on today? Are there emerging learner interests? What support do you need from the instructional coach?",
-              "session_2": "Pedagogical reflections on Session 2 addressing: What to change next session based on today? Are there emerging learner interests? What support do you need from the instructional coach?",
-              "session_3": "Pedagogical reflections on Session 3 addressing: What to change next session based on today? Are there emerging learner interests? What support do you need from the instructional coach?",
-              "session_4": "Pedagogical reflections on Session 4 (enrichment/remediation) addressing: What to change next session based on today? Are there emerging learner interests? What support do you need from the instructional coach?"
+              ${Array.from({ length: noOfSessions }, (_, idx) => {
+                const s = `session_${idx + 1}`;
+                return `"${s}": "Draft a professional pedagogical reflection for Session ${idx + 1} written in the first person (e.g., 'Most students grasped the concept of subnetting quickly, though a few needed extra guidance during the practice. In the next session, I will start with a quick 5-minute review...'). Ensure it is a complete, ready-to-copy reflection paragraph specific to the topic of Session ${idx + 1}."`;
+              }).join(',\n')}
             }
           },
           "self_check_rubric": {

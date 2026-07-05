@@ -44,7 +44,7 @@ export default function Home() {
         </header>
 
         {/* Action Blocks */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto w-full pt-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto w-full pt-4">
           <Link
             href="/generator"
             className="group p-8 bg-white rounded-2xl shadow-sm border border-gray-200/80 hover:border-emerald-300 hover:shadow-xl transition-all hover:-translate-y-1 text-left space-y-4"
@@ -102,6 +102,21 @@ export default function Home() {
             <h2 className="text-2xl font-bold text-gray-800">Create Activity Sheets</h2>
             <p className="text-gray-500 text-sm leading-relaxed">
               Draft session-by-session student worksheets, performance tasks, and interactive activity sheets.
+            </p>
+          </Link>
+
+          <Link
+            href="/quiz-maker"
+            className="group p-8 bg-white rounded-2xl shadow-sm border border-gray-200/80 hover:border-rose-300 hover:shadow-xl transition-all hover:-translate-y-1 text-left space-y-4"
+          >
+            <div className="h-12 w-12 bg-rose-50 rounded-xl flex items-center justify-center text-rose-600 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.03 0 1.9.693 2.166 1.638m-7.332 0A2.25 2.25 0 0 0 5.25 6v13.5A2.25 2.25 0 0 0 7.5 21.75h9a2.25 2.25 0 0 0 2.25-2.25V6.75m-11.25 0h.008v.008H6.75V6.75Z" />
+              </svg>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-800">Quiz & Exam Maker</h2>
+            <p className="text-gray-500 text-sm leading-relaxed">
+              Draft official student quizzes, summative tests, and periodical exams with TOS and Answer Keys.
             </p>
           </Link>
         </div>
