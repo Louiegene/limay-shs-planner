@@ -12,10 +12,18 @@ export async function POST(req: NextRequest) {
 
     const feedbackSender = isAnonymous ? 'Anonymous User' : email || 'Anonymous User';
     
+    // Check if SMTP environment variables are configured
+    const host = process.env.SMTP_HOST;
+    const port = process.env.SMTP_PORT;
+    const user = process.env.SMTP_USER;
+    const pass = process.env.SMTP_PASS;
+    const recipient = process.env.SMTP_TO || user || 'louiegene.donato@deped.gov.ph';
+
     // Construct email details
     const mailOptions = {
       from: process.env.SMTP_FROM || '"ILAW Feedback System" <noreply@deped.gov.ph>',
-      to: 'louiegene.donato@deped.gov.ph',
+      to: recipient,
+      replyTo: isAnonymous ? undefined : email || undefined,
       subject: `[ILAW Planner Feedback] New ${category} from ${isAnonymous ? 'Anonymous' : email}`,
       text: `
 Category: ${category}
@@ -36,12 +44,6 @@ ${comments}
         </div>
       `
     };
-
-    // Check if SMTP environment variables are configured
-    const host = process.env.SMTP_HOST;
-    const port = process.env.SMTP_PORT;
-    const user = process.env.SMTP_USER;
-    const pass = process.env.SMTP_PASS;
 
     if (host && port && user && pass) {
       const transporter = nodemailer.createTransport({
