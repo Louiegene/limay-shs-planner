@@ -86,6 +86,8 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   });
 
   const [additionalFiles, setAdditionalFiles] = useState<File[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Local Storage Subjects list
   const [subjects, setSubjects] = useState<Curriculum[]>([]);
@@ -539,6 +541,37 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       setStatusMsg({ type: 'error', text: `Extraction failed: ${error.message}. Try changing the Gemini model in Block A.` });
     } finally {
       setExtracting(false);
+    }
+  };
+
+  // Drag and Drop event handlers for learning resources
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      const droppedFiles = Array.from(e.dataTransfer.files);
+      setAdditionalFiles(prev => [...prev, ...droppedFiles]);
+    }
+  };
+
+  const handleZoneClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      const selectedFiles = Array.from(e.target.files);
+      setAdditionalFiles(prev => [...prev, ...selectedFiles]);
     }
   };
 
@@ -1232,123 +1265,88 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
           </div>
 
           {/* Part 3: Learning Resources Matrix (Grid Multi-Checkboxes) */}
-          <div className="space-y-4 pt-4 border-t border-gray-100">
-            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100 pb-1">
-              Part 3: Learning Resources Matrix
-            </h3>
+          <div className="space-y-6 pt-6 border-t border-gray-150">
+            <div className="flex items-center gap-2 border-b border-gray-100 pb-2">
+              <span className="p-1.5 bg-emerald-50 text-emerald-700 rounded-lg text-[10px] font-bold">
+                Part 3
+              </span>
+              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                Learning Resources Matrix
+              </h3>
+            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Array 1: Resources Available */}
-              <div className="space-y-2">
-                <h4 className="text-xs font-bold text-gray-700 bg-gray-50 px-2 py-1 rounded">1. Resources Available</h4>
-                <div className="space-y-1.5 pl-1 max-h-[220px] overflow-y-auto text-[11px] text-gray-700">
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={resources.laptop}
-                      onChange={(e) => setResources({ ...resources, laptop: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Laptop/Computer</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={resources.projector}
-                      onChange={(e) => setResources({ ...resources, projector: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Projector/Smart TV</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={resources.slide}
-                      onChange={(e) => setResources({ ...resources, slide: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Slide Presentation</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={resources.visualAids}
-                      onChange={(e) => setResources({ ...resources, visualAids: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Visual Aids</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={resources.manipulatives}
-                      onChange={(e) => setResources({ ...resources, manipulatives: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Manipulatives/Models</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={resources.worksheets}
-                      onChange={(e) => setResources({ ...resources, worksheets: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Printed Worksheets</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={resources.chalkboard}
-                      onChange={(e) => setResources({ ...resources, chalkboard: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Chalkboard/Whiteboard</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={resources.craftMaterials}
-                      onChange={(e) => setResources({ ...resources, craftMaterials: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Art/Craft Materials</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={resources.audio}
-                      onChange={(e) => setResources({ ...resources, audio: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Audio/Speakers</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={resources.realia}
-                      onChange={(e) => setResources({ ...resources, realia: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Realia (Real objects)</span>
-                  </label>
-                  <div className="pt-1 flex flex-col gap-1">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={resources.other}
-                        onChange={(e) => setResources({ ...resources, other: e.target.checked })}
-                        className="rounded text-emerald-600 focus:ring-emerald-500"
-                      />
-                      <span>Other (Specify):</span>
-                    </label>
+              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4 flex flex-col">
+                <div className="flex justify-between items-center border-b pb-2">
+                  <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
+                    🛠️ 1. Resources Available
+                  </h4>
+                  <span className="text-[9px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded-full">
+                    {Object.values(resources).filter(v => v === true).length} Selected
+                  </span>
+                </div>
+                
+                <div className="flex-1 space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                  <div className="grid grid-cols-1 gap-2">
+                    {[
+                      { key: 'laptop', label: 'Laptop/Computer', emoji: '💻' },
+                      { key: 'projector', label: 'Projector/Smart TV', emoji: '📹' },
+                      { key: 'slide', label: 'Slide Presentation', emoji: '📊' },
+                      { key: 'visualAids', label: 'Visual Aids', emoji: '🖼️' },
+                      { key: 'manipulatives', label: 'Manipulatives/Models', emoji: '🧩' },
+                      { key: 'worksheets', label: 'Printed Worksheets', emoji: '📝' },
+                      { key: 'chalkboard', label: 'Chalkboard/Whiteboard', emoji: '📋' },
+                      { key: 'craftMaterials', label: 'Art/Craft Materials', emoji: '🎨' },
+                      { key: 'audio', label: 'Audio/Speakers', emoji: '🔊' },
+                      { key: 'realia', label: 'Realia (Real objects)', emoji: '📦' },
+                    ].map((item) => {
+                      const isSelected = resources[item.key as keyof typeof resources] === true;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => setResources(prev => ({ ...prev, [item.key as keyof typeof resources]: !prev[item.key as keyof typeof resources] }))}
+                          className={`flex items-center justify-between p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all duration-150 active:scale-[0.98] select-none ${
+                            isSelected
+                              ? 'bg-emerald-50 border-emerald-550 border-emerald-500 text-emerald-800 font-semibold shadow-sm shadow-emerald-50'
+                              : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-650'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <span>{item.emoji}</span>
+                            <span>{item.label}</span>
+                          </span>
+                          {isSelected && <span className="text-emerald-600 font-extrabold text-[10px]">✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Other Specify */}
+                  <div className="border-t border-slate-100 pt-2 space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => setResources(prev => ({ ...prev, other: !prev.other }))}
+                      className={`flex items-center justify-between w-full p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all duration-150 active:scale-[0.98] select-none ${
+                        resources.other
+                          ? 'bg-emerald-50 border-emerald-500 text-emerald-800 font-semibold shadow-sm'
+                          : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-650'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>🔍</span>
+                        <span>Other Resource</span>
+                      </span>
+                      {resources.other && <span className="text-emerald-600 font-extrabold text-[10px]">✓</span>}
+                    </button>
                     {resources.other && (
                       <input
                         type="text"
                         value={resources.otherText}
-                        onChange={(e) => setResources({ ...resources, otherText: e.target.value })}
-                        placeholder="Specify other resource..."
-                        className="w-full text-[10px] p-1 border border-gray-300 rounded"
+                        onChange={(e) => setResources(prev => ({ ...prev, otherText: e.target.value }))}
+                        placeholder="Specify other resources..."
+                        className="w-full text-xs p-2 border border-slate-200 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-lg outline-none font-semibold transition-all bg-slate-50"
                       />
                     )}
                   </div>
@@ -1356,107 +1354,75 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               </div>
 
               {/* Array 2: References Matrix */}
-              <div className="space-y-2">
-                <h4 className="text-xs font-bold text-gray-700 bg-gray-50 px-2 py-1 rounded">2. References Matrix</h4>
-                <div className="space-y-1.5 pl-1 max-h-[220px] overflow-y-auto text-[11px] text-gray-700">
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={references.exemplar}
-                      onChange={(e) => setReferences({ ...references, exemplar: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Lesson Exemplar (LE)</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={references.activitySheets}
-                      onChange={(e) => setReferences({ ...references, activitySheets: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Learning Activity Sheets (LAS)</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={references.matatag}
-                      onChange={(e) => setReferences({ ...references, matatag: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>MATATAG Curriculum Guide</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={references.teachersGuide}
-                      onChange={(e) => setReferences({ ...references, teachersGuide: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Teacher's Guide (TG)</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={references.learnersMaterial}
-                      onChange={(e) => setReferences({ ...references, learnersMaterial: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Learner's Material (LM)</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={references.textbooks}
-                      onChange={(e) => setReferences({ ...references, textbooks: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Approved Textbooks</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={references.lrPortal}
-                      onChange={(e) => setReferences({ ...references, lrPortal: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>DepEd LR Portal / LRMDS</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={references.educationalVideo}
-                      onChange={(e) => setReferences({ ...references, educationalVideo: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Educational Video</span>
-                  </label>
-                  <label className="flex items-center gap-2 hover:bg-gray-50 p-0.5 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={references.interactiveApps}
-                      onChange={(e) => setReferences({ ...references, interactiveApps: e.target.checked })}
-                      className="rounded text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Interactive Web Apps</span>
-                  </label>
-                  <div className="pt-1 flex flex-col gap-1">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={references.other}
-                        onChange={(e) => setReferences({ ...references, other: e.target.checked })}
-                        className="rounded text-emerald-600 focus:ring-emerald-500"
-                      />
-                      <span>Other (Specify):</span>
-                    </label>
+              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4 flex flex-col">
+                <div className="flex justify-between items-center border-b pb-2">
+                  <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
+                    📚 2. References Matrix
+                  </h4>
+                  <span className="text-[9px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded-full">
+                    {Object.values(references).filter(v => v === true).length} Selected
+                  </span>
+                </div>
+                
+                <div className="flex-1 space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                  <div className="grid grid-cols-1 gap-2">
+                    {[
+                      { key: 'exemplar', label: 'Lesson Exemplar (LE)', emoji: '📘' },
+                      { key: 'activitySheets', label: 'Activity Sheets (LAS)', emoji: '📄' },
+                      { key: 'matatag', label: 'MATATAG Curriculum Guide', emoji: '📚' },
+                      { key: 'teachersGuide', label: 'Teacher\'s Guide (TG)', emoji: '🧑‍🏫' },
+                      { key: 'learnersMaterial', label: 'Learner\'s Material (LM)', emoji: '📖' },
+                      { key: 'textbooks', label: 'Approved Textbooks', emoji: '📕' },
+                      { key: 'lrPortal', label: 'DepEd LR Portal / LRMDS', emoji: '🌐' },
+                      { key: 'educationalVideo', label: 'Educational Video', emoji: '🎥' },
+                      { key: 'interactiveApps', label: 'Interactive Web Apps', emoji: '💻' },
+                    ].map((item) => {
+                      const isSelected = references[item.key as keyof typeof references] === true;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => setReferences(prev => ({ ...prev, [item.key as keyof typeof references]: !prev[item.key as keyof typeof references] }))}
+                          className={`flex items-center justify-between p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all duration-150 active:scale-[0.98] select-none ${
+                            isSelected
+                              ? 'bg-emerald-50 border-emerald-550 border-emerald-500 text-emerald-800 font-semibold shadow-sm shadow-emerald-50'
+                              : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-650'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <span>{item.emoji}</span>
+                            <span>{item.label}</span>
+                          </span>
+                          {isSelected && <span className="text-emerald-600 font-extrabold text-[10px]">✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Other Specify */}
+                  <div className="border-t border-slate-100 pt-2 space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => setReferences(prev => ({ ...prev, other: !prev.other }))}
+                      className={`flex items-center justify-between w-full p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all duration-150 active:scale-[0.98] select-none ${
+                        references.other
+                          ? 'bg-emerald-50 border-emerald-550 border-emerald-500 text-emerald-800 font-semibold shadow-sm'
+                          : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-650'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>🔍</span>
+                        <span>Other Reference</span>
+                      </span>
+                      {references.other && <span className="text-emerald-600 font-extrabold text-[10px]">✓</span>}
+                    </button>
                     {references.other && (
                       <input
                         type="text"
                         value={references.otherText}
-                        onChange={(e) => setReferences({ ...references, otherText: e.target.value })}
-                        placeholder="Specify other reference..."
-                        className="w-full text-[10px] p-1 border border-gray-300 rounded"
+                        onChange={(e) => setReferences(prev => ({ ...prev, otherText: e.target.value }))}
+                        placeholder="Specify other reference source..."
+                        className="w-full text-xs p-2 border border-slate-200 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-lg outline-none font-semibold transition-all bg-slate-50"
                       />
                     )}
                   </div>
@@ -1464,43 +1430,122 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               </div>
 
               {/* Array 3: Additional Reference Files */}
-              <div className="space-y-2">
-                <h4 className="text-xs font-bold text-gray-700 bg-gray-50 px-2 py-1 rounded">3. Additional Reference Files</h4>
-                <div className="border-2 border-dashed border-gray-200 rounded-lg p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-emerald-300 transition-colors bg-gray-50">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8 text-gray-400 mb-1">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4 flex flex-col">
+                <div className="flex justify-between items-center border-b pb-2">
+                  <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
+                    📂 3. Additional Reference Files
+                  </h4>
+                  <span className="text-[9px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded-full">
+                    {additionalFiles.length} Loaded
+                  </span>
+                </div>
+
+                {/* HTML5 Drag & Drop zone */}
+                <div
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  onClick={handleZoneClick}
+                  className={`border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 select-none ${
+                    isDragging
+                      ? 'border-emerald-500 bg-emerald-50/70 scale-[1.02] shadow-lg shadow-emerald-100/50'
+                      : 'border-slate-200 bg-slate-50/40 hover:border-emerald-400 hover:bg-slate-50/80'
+                  }`}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2050/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.5}
+                    stroke="currentColor"
+                    className={`w-10 h-10 mb-2 transition-all duration-200 ${
+                      isDragging ? 'text-emerald-600 scale-110 -translate-y-1' : 'text-slate-400'
+                    }`}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"
+                    />
                   </svg>
-                  <span className="text-[10px] text-gray-600 font-medium">Drag & Drop or Choose Files</span>
-                  <p className="text-[8px] text-gray-400 mt-0.5">PDF, DOC, CSV to customize AI generated flow</p>
+                  
+                  <span className={`text-[11px] font-bold transition-colors ${isDragging ? 'text-emerald-800' : 'text-slate-700'}`}>
+                    {isDragging ? 'Release to upload files!' : 'Drag & Drop files here'}
+                  </span>
+                  <p className="text-[9px] text-slate-450 font-semibold mt-1">
+                    or click to browse your computer
+                  </p>
+                  <p className="text-[8px] text-slate-400 font-medium mt-1">
+                    Supports PDF, DOC, CSV, TXT, Images
+                  </p>
+
                   <input
                     type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
                     multiple
-                    accept=".pdf,.csv,.txt,.png,.jpg"
-                    onChange={(e) => {
-                      if (e.target.files) {
-                        setAdditionalFiles(Array.from(e.target.files));
-                      }
-                    }}
-                    className="mt-2 w-full text-[9px] file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-emerald-50 file:text-emerald-700"
+                    accept=".pdf,.csv,.txt,.png,.jpg,.jpeg,.doc,.docx"
+                    className="hidden"
                   />
                 </div>
+
+                {/* Selected Files List with modern cards */}
                 {additionalFiles.length > 0 && (
-                  <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-gray-600">Selected Files:</p>
-                    <ul className="text-[9px] text-gray-500 space-y-0.5 bg-gray-50 p-2 rounded">
-                      {additionalFiles.map((file, idx) => (
-                        <li key={idx} className="flex justify-between items-center">
-                          <span className="truncate max-w-[150px]">{file.name}</span>
-                          <button
-                            type="button"
-                            onClick={() => setAdditionalFiles(prev => prev.filter((_, i) => i !== idx))}
-                            className="text-red-500 hover:text-red-700 ml-1"
+                  <div className="space-y-2 mt-2 flex-1 flex flex-col justify-start">
+                    <div className="flex justify-between items-center text-[10px] text-slate-450 font-bold uppercase tracking-wider px-1">
+                      <span>Files Queue ({additionalFiles.length})</span>
+                      <button
+                        type="button"
+                        onClick={() => setAdditionalFiles([])}
+                        className="text-red-500 hover:text-red-750 hover:underline cursor-pointer"
+                      >
+                        Clear All
+                      </button>
+                    </div>
+                    
+                    <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
+                      {additionalFiles.map((file, idx) => {
+                        let fileIcon = '📁';
+                        if (file.name.endsWith('.pdf')) fileIcon = '📕';
+                        else if (file.name.endsWith('.csv')) fileIcon = '📊';
+                        else if (file.name.endsWith('.txt')) fileIcon = '📄';
+                        else if (file.name.endsWith('.png') || file.name.endsWith('.jpg') || file.name.endsWith('.jpeg')) fileIcon = '🖼️';
+                        else if (file.name.endsWith('.doc') || file.name.endsWith('.docx')) fileIcon = '📘';
+
+                        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+
+                        return (
+                          <div
+                            key={idx}
+                            className="flex items-center justify-between p-2 border border-slate-200/70 rounded-xl bg-white shadow-sm hover:border-red-200 hover:bg-red-50/10 transition-all group"
                           >
-                            Remove
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
+                            <div className="flex items-center gap-2 truncate pr-2">
+                              <span className="text-base shrink-0">{fileIcon}</span>
+                              <div className="truncate text-left">
+                                <p className="text-[10px] font-bold text-slate-700 truncate max-w-[130px]" title={file.name}>
+                                  {file.name}
+                                </p>
+                                <p className="text-[8px] text-slate-400 font-semibold">{sizeMB} MB</p>
+                              </div>
+                            </div>
+                            
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setAdditionalFiles(prev => prev.filter((_, i) => i !== idx));
+                              }}
+                              className="text-slate-400 hover:text-red-650 p-1 rounded-lg hover:bg-red-50 active:scale-95 transition-all cursor-pointer"
+                              title="Delete file"
+                            >
+                              <svg xmlns="http://www.w3.org/2055/white" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5 text-slate-400 hover:text-red-600">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                              </svg>
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
