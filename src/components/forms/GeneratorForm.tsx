@@ -1280,7 +1280,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4 flex flex-col">
                 <div className="flex justify-between items-center border-b pb-2">
                   <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
-                    🛠️ 1. Resources Available
+                    1. Resources Available
                   </h4>
                   <span className="text-[9px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded-full">
                     {Object.values(resources).filter(v => v === true).length} Selected
@@ -1290,16 +1290,16 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 <div className="flex-1 space-y-2 max-h-[300px] overflow-y-auto pr-1">
                   <div className="grid grid-cols-1 gap-2">
                     {[
-                      { key: 'laptop', label: 'Laptop/Computer', emoji: '💻' },
-                      { key: 'projector', label: 'Projector/Smart TV', emoji: '📹' },
-                      { key: 'slide', label: 'Slide Presentation', emoji: '📊' },
-                      { key: 'visualAids', label: 'Visual Aids', emoji: '🖼️' },
-                      { key: 'manipulatives', label: 'Manipulatives/Models', emoji: '🧩' },
-                      { key: 'worksheets', label: 'Printed Worksheets', emoji: '📝' },
-                      { key: 'chalkboard', label: 'Chalkboard/Whiteboard', emoji: '📋' },
-                      { key: 'craftMaterials', label: 'Art/Craft Materials', emoji: '🎨' },
-                      { key: 'audio', label: 'Audio/Speakers', emoji: '🔊' },
-                      { key: 'realia', label: 'Realia (Real objects)', emoji: '📦' },
+                      { key: 'laptop', label: 'Laptop/Computer' },
+                      { key: 'projector', label: 'Projector/Smart TV' },
+                      { key: 'slide', label: 'Slide Presentation' },
+                      { key: 'visualAids', label: 'Visual Aids' },
+                      { key: 'manipulatives', label: 'Manipulatives/Models' },
+                      { key: 'worksheets', label: 'Printed Worksheets' },
+                      { key: 'chalkboard', label: 'Chalkboard/Whiteboard' },
+                      { key: 'craftMaterials', label: 'Art/Craft Materials' },
+                      { key: 'audio', label: 'Audio/Speakers' },
+                      { key: 'realia', label: 'Realia (Real objects)' },
                     ].map((item) => {
                       const isSelected = resources[item.key as keyof typeof resources] === true;
                       return (
@@ -1309,12 +1309,11 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                           onClick={() => setResources(prev => ({ ...prev, [item.key as keyof typeof resources]: !prev[item.key as keyof typeof resources] }))}
                           className={`flex items-center justify-between p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all duration-150 active:scale-[0.98] select-none ${
                             isSelected
-                              ? 'bg-emerald-50 border-emerald-550 border-emerald-500 text-emerald-800 font-semibold shadow-sm shadow-emerald-50'
+                              ? 'bg-emerald-50 border-emerald-500 border-emerald-500 text-emerald-800 font-semibold shadow-sm shadow-emerald-50'
                               : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-650'
                           }`}
                         >
                           <span className="flex items-center gap-2">
-                            <span>{item.emoji}</span>
                             <span>{item.label}</span>
                           </span>
                           {isSelected && <span className="text-emerald-600 font-extrabold text-[10px]">✓</span>}
@@ -1335,7 +1334,6 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                       }`}
                     >
                       <span className="flex items-center gap-2">
-                        <span>🔍</span>
                         <span>Other Resource</span>
                       </span>
                       {resources.other && <span className="text-emerald-600 font-extrabold text-[10px]">✓</span>}
@@ -1357,7 +1355,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4 flex flex-col">
                 <div className="flex justify-between items-center border-b pb-2">
                   <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
-                    📚 2. References Matrix
+                    2. References Matrix
                   </h4>
                   <span className="text-[9px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded-full">
                     {Object.values(references).filter(v => v === true).length} Selected
@@ -1367,15 +1365,15 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 <div className="flex-1 space-y-2 max-h-[300px] overflow-y-auto pr-1">
                   <div className="grid grid-cols-1 gap-2">
                     {[
-                      { key: 'exemplar', label: 'Lesson Exemplar (LE)', emoji: '📘' },
-                      { key: 'activitySheets', label: 'Activity Sheets (LAS)', emoji: '📄' },
-                      { key: 'matatag', label: 'MATATAG Curriculum Guide', emoji: '📚' },
-                      { key: 'teachersGuide', label: 'Teacher\'s Guide (TG)', emoji: '🧑‍🏫' },
-                      { key: 'learnersMaterial', label: 'Learner\'s Material (LM)', emoji: '📖' },
-                      { key: 'textbooks', label: 'Approved Textbooks', emoji: '📕' },
-                      { key: 'lrPortal', label: 'DepEd LR Portal / LRMDS', emoji: '🌐' },
-                      { key: 'educationalVideo', label: 'Educational Video', emoji: '🎥' },
-                      { key: 'interactiveApps', label: 'Interactive Web Apps', emoji: '💻' },
+                      { key: 'exemplar', label: 'Lesson Exemplar (LE)' },
+                      { key: 'activitySheets', label: 'Activity Sheets (LAS)' },
+                      { key: 'matatag', label: 'MATATAG Curriculum Guide' },
+                      { key: 'teachersGuide', label: 'Teacher\'s Guide (TG)' },
+                      { key: 'learnersMaterial', label: 'Learner\'s Material (LM)' },
+                      { key: 'textbooks', label: 'Approved Textbooks' },
+                      { key: 'lrPortal', label: 'DepEd LR Portal / LRMDS' },
+                      { key: 'educationalVideo', label: 'Educational Video' },
+                      { key: 'interactiveApps', label: 'Interactive Web Apps' },
                     ].map((item) => {
                       const isSelected = references[item.key as keyof typeof references] === true;
                       return (
@@ -1390,7 +1388,6 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                           }`}
                         >
                           <span className="flex items-center gap-2">
-                            <span>{item.emoji}</span>
                             <span>{item.label}</span>
                           </span>
                           {isSelected && <span className="text-emerald-600 font-extrabold text-[10px]">✓</span>}
@@ -1411,7 +1408,6 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                       }`}
                     >
                       <span className="flex items-center gap-2">
-                        <span>🔍</span>
                         <span>Other Reference</span>
                       </span>
                       {references.other && <span className="text-emerald-600 font-extrabold text-[10px]">✓</span>}
@@ -1433,7 +1429,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4 flex flex-col">
                 <div className="flex justify-between items-center border-b pb-2">
                   <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
-                    📂 3. Additional Reference Files
+                    3. Additional Reference Files
                   </h4>
                   <span className="text-[9px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded-full">
                     {additionalFiles.length} Loaded
@@ -1453,7 +1449,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   }`}
                 >
                   <svg
-                    xmlns="http://www.w3.org/2050/svg"
+                    xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
                     strokeWidth={1.5}
@@ -1505,12 +1501,12 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                     
                     <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
                       {additionalFiles.map((file, idx) => {
-                        let fileIcon = '📁';
-                        if (file.name.endsWith('.pdf')) fileIcon = '📕';
-                        else if (file.name.endsWith('.csv')) fileIcon = '📊';
-                        else if (file.name.endsWith('.txt')) fileIcon = '📄';
-                        else if (file.name.endsWith('.png') || file.name.endsWith('.jpg') || file.name.endsWith('.jpeg')) fileIcon = '🖼️';
-                        else if (file.name.endsWith('.doc') || file.name.endsWith('.docx')) fileIcon = '📘';
+                        let ext = 'file';
+                        if (file.name.endsWith('.pdf')) ext = 'pdf';
+                        else if (file.name.endsWith('.csv')) ext = 'csv';
+                        else if (file.name.endsWith('.txt')) ext = 'txt';
+                        else if (file.name.endsWith('.png') || file.name.endsWith('.jpg') || file.name.endsWith('.jpeg')) ext = 'img';
+                        else if (file.name.endsWith('.doc') || file.name.endsWith('.docx')) ext = 'doc';
 
                         const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
 
@@ -1520,7 +1516,9 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                             className="flex items-center justify-between p-2 border border-slate-200/70 rounded-xl bg-white shadow-sm hover:border-red-200 hover:bg-red-50/10 transition-all group"
                           >
                             <div className="flex items-center gap-2 truncate pr-2">
-                              <span className="text-base shrink-0">{fileIcon}</span>
+                              <span className="text-[8px] bg-slate-100 text-slate-600 font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 border border-slate-200">
+                                {ext}
+                              </span>
                               <div className="truncate text-left">
                                 <p className="text-[10px] font-bold text-slate-700 truncate max-w-[130px]" title={file.name}>
                                   {file.name}
@@ -1538,7 +1536,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                               className="text-slate-400 hover:text-red-650 p-1 rounded-lg hover:bg-red-50 active:scale-95 transition-all cursor-pointer"
                               title="Delete file"
                             >
-                              <svg xmlns="http://www.w3.org/2055/white" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5 text-slate-400 hover:text-red-600">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5 text-slate-400 hover:text-red-650">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                               </svg>
                             </button>

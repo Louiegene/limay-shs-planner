@@ -758,7 +758,7 @@ export default function QuizMakerPage() {
             {/* Gemini API Configurations */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
               <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
-                ⚙️ API settings
+                API Settings
               </h3>
               
               <div className="space-y-3 text-xs">
@@ -784,7 +784,7 @@ export default function QuizMakerPage() {
 
                 <div className="flex gap-2">
                   <div className="flex-1">
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Model</label>
+                    <label className="block text-[10px] font-bold text-slate-550 uppercase mb-1">Model</label>
                     <select
                       className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-semibold"
                       value={selectedModel}
@@ -808,7 +808,7 @@ export default function QuizMakerPage() {
             {/* Select/Upload Lesson Plan */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
               <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
-                📂 Select Content Source
+                Select Content Source
               </h3>
               
               <div className="space-y-4 text-xs">
@@ -850,11 +850,11 @@ export default function QuizMakerPage() {
             {/* Learning Competencies Scope Textarea */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
               <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
-                📖 Competency Scope
+                Competency Scope
               </h3>
               
               <div className="space-y-2 text-xs">
-                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Target Learning Competencies</label>
+                <label className="block text-[10px] font-bold text-slate-550 uppercase mb-1">Target Learning Competencies</label>
                 <textarea
                   className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2.5 px-3 focus:outline-none focus:border-emerald-500 font-medium text-xs h-28 leading-normal"
                   value={competenciesScope}
@@ -870,14 +870,14 @@ export default function QuizMakerPage() {
             {/* TOS Mode Panel */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
               <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
-                📋 Table of Specifications (TOS) Settings
+                Table of Specifications (TOS) Settings
               </h3>
               
               <div className="space-y-4 text-xs font-semibold">
                 <div>
                   <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">TOS Mode</label>
                   <select
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-bold text-emerald-800"
+                    className="w-full bg-slate-50 border border-slate-250 border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-bold text-emerald-800"
                     value={tosMode}
                     onChange={(e) => {
                       const mode = e.target.value as any;
@@ -887,9 +887,9 @@ export default function QuizMakerPage() {
                       }
                     }}
                   >
-                    <option value="generate">🤖 Auto-Generate TOS via AI</option>
-                    <option value="upload">📤 Upload filled TOS CSV Template</option>
-                    <option value="scratch">✏️ Build Custom TOS (Grid)</option>
+                    <option value="generate">Auto-Generate TOS via AI</option>
+                    <option value="upload">Upload Custom TOS (CSV)</option>
+                    <option value="scratch">Build Custom TOS (Grid)</option>
                   </select>
                 </div>
 
@@ -902,7 +902,7 @@ export default function QuizMakerPage() {
                         onClick={handleDownloadCSVTemplate}
                         className="text-emerald-700 hover:text-emerald-900 text-[10px] font-bold underline"
                       >
-                        📥 Download CSV Template
+                        Download CSV Template
                       </button>
                     </div>
                     
@@ -1038,7 +1038,7 @@ export default function QuizMakerPage() {
                                   onClick={() => handleRemoveScratchRow(idx)}
                                   className="text-red-500 hover:text-red-700 text-xs font-bold"
                                 >
-                                  🗑️
+                                  ✕
                                 </button>
                               </td>
                             </tr>
@@ -1054,15 +1054,15 @@ export default function QuizMakerPage() {
             {/* Exam Parameters settings */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
               <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
-                ✍️ Exam Configuration
+                Exam Configuration
               </h3>
               
               <div className="space-y-4 text-xs font-semibold">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Exam Title</label>
+                  <label className="block text-[10px] font-bold text-slate-550 uppercase mb-1">Exam Title</label>
                   <input
                     type="text"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none font-semibold"
+                    className="w-full bg-slate-550 bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none font-semibold"
                     value={quizTitle}
                     onChange={(e) => setQuizTitle(e.target.value)}
                     placeholder="First Summative Examination"
@@ -1267,21 +1267,21 @@ export default function QuizMakerPage() {
                       onClick={() => handleCopyText(generatedContent)}
                       className="bg-emerald-850 hover:bg-emerald-950 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer border border-emerald-800"
                     >
-                      📋 Copy Markdown
+                      Copy Markdown
                     </button>
                     {aikenText && (
                       <button
                         onClick={handleDownloadAiken}
                         className="bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-lg active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer border border-indigo-650"
                       >
-                        📥 Download AIKEN (.txt)
+                        Download AIKEN (.txt)
                       </button>
                     )}
                     <button
                       onClick={handlePrint}
                       className="bg-white text-emerald-900 font-extrabold text-xs px-3.5 py-1.5 rounded-lg hover:bg-emerald-50 active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer"
                     >
-                      🖨️ Print Exam Paper
+                      Print Exam Paper
                     </button>
                   </div>
                 </div>
