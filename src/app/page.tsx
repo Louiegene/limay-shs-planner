@@ -162,7 +162,7 @@ export default function Home() {
                   </div>
                 </div>
                 <p className="text-[10px] text-gray-500 italic mt-2 border-t border-blue-100/50 pt-2">
-                  💡 <strong>Beginner Tip:</strong> Think of this key as a free "digital pen license." No credit card is required, and usage is completely free.
+                  <strong>Beginner Tip:</strong> Think of this key as a free "digital pen license." No credit card is required, and usage is completely free.
                 </p>
               </div>
 
@@ -187,7 +187,7 @@ export default function Home() {
                   </div>
                 </div>
                 <p className="text-[10px] text-gray-500 italic mt-2 border-t border-emerald-100/50 pt-2">
-                  🛡️ <strong>Seasoned Tip:</strong> This database runs 100% offline in your browser. Your curriculum guide files stay on your device and are never shared.
+                  <strong>Seasoned Tip:</strong> This database runs 100% offline in your browser. Your curriculum guide files stay on your device and are never shared.
                 </p>
               </div>
 
@@ -213,7 +213,7 @@ export default function Home() {
                   </div>
                 </div>
                 <p className="text-[10px] text-gray-500 italic mt-2 border-t border-purple-100/50 pt-2">
-                  📄 <strong>Format Tip:</strong> Plans are perfectly formatted to fit <strong>Long Legal Landscape (8.5 x 13)</strong> paper size.
+                  <strong>Format Tip:</strong> Plans are perfectly formatted to fit <strong>Long Legal Landscape (8.5 x 13)</strong> paper size.
                 </p>
               </div>
             </div>

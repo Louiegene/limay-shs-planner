@@ -105,9 +105,9 @@ export default function FeedbackWidget() {
                         : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-500'
                     }`}
                   >
-                    {cat === 'Bug' ? '🐛 Bug' :
-                     cat === 'Suggestion' ? '💡 Idea' :
-                     cat === 'Compliment' ? '❤️ Love' : '❓ Other'}
+                    {cat === 'Bug' ? 'Bug' :
+                     cat === 'Suggestion' ? 'Idea' :
+                     cat === 'Compliment' ? 'Love' : 'Other'}
                   </button>
                 ))}
               </div>

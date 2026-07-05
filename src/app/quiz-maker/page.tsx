@@ -775,9 +775,9 @@ export default function QuizMakerPage() {
                     <button
                       type="button"
                       onClick={() => setShowApiKey(!showApiKey)}
-                      className="absolute right-2.5 top-2.5 text-gray-450 hover:text-gray-600"
+                      className="absolute right-2.5 top-2.5 text-[10px] font-bold text-slate-500 hover:text-slate-700 uppercase"
                     >
-                      {showApiKey ? '👁️' : '🙈'}
+                      {showApiKey ? 'Hide' : 'Show'}
                     </button>
                   </div>
                 </div>

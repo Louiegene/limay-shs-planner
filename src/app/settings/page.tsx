@@ -326,12 +326,12 @@ export default function SettingsPage() {
               <label className="block text-[9px] font-bold text-blue-800 uppercase mb-1">Gemini Model (Auto-Detected)</label>
               <div className="w-full text-xs p-2 bg-blue-50 border border-blue-200 rounded-lg text-blue-900 font-semibold flex items-center justify-between min-h-[34px]">
                 <span>
-                  {isDetecting ? '🔍 Scanning models...' : 
-                   selectedModel === 'gemini-2.5-flash-lite' ? '⚡ Gemini 2.5 Flash Lite (Fastest Free)' :
-                   selectedModel === 'gemini-2.0-flash-lite' ? '⚡ Gemini 2.0 Flash Lite (Fast Free)' :
-                   selectedModel === 'gemini-2.0-flash' ? '⚙️ Gemini 2.0 Flash (Stable Free)' :
-                   selectedModel === 'gemini-3-flash' || selectedModel === 'gemini-3-flash-preview' ? '✨ Gemini 3 Flash (Preview)' :
-                   '📄 Gemini Flash (Latest)'}
+                  {isDetecting ? 'Scanning models...' : 
+                   selectedModel === 'gemini-2.5-flash-lite' ? 'Gemini 2.5 Flash Lite (Fastest Free)' :
+                   selectedModel === 'gemini-2.0-flash-lite' ? 'Gemini 2.0 Flash Lite (Fast Free)' :
+                   selectedModel === 'gemini-2.0-flash' ? 'Gemini 2.0 Flash (Stable Free)' :
+                   selectedModel === 'gemini-3-flash' || selectedModel === 'gemini-3-flash-preview' ? 'Gemini 3 Flash (Preview)' :
+                   'Gemini Flash (Latest)'}
                 </span>
                 <span className="text-[10px] bg-blue-200 text-blue-800 px-1.5 py-0.5 rounded font-mono">
                   {selectedModel}
