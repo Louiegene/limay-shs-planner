@@ -1447,6 +1447,122 @@ export default function QuizMakerPage() {
           </div>
         </div>
       )}
+
+      {/* SCOPED PREVIEW STYLES TO ENSURE WYSIWYG EXACT ALIGNMENT WITH PRINT OUTPUT */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        .print-sheet {
+          font-family: 'Arial', 'Calibri', sans-serif !important;
+          font-size: 10pt !important;
+          line-height: 1.35 !important;
+          color: #1e293b !important;
+          background-color: #ffffff !important;
+          box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+          border: 1px solid #cbd5e1 !important;
+          box-sizing: border-box !important;
+        }
+        
+        .print-sheet .print-title {
+          font-size: 13pt !important;
+          font-weight: bold !important;
+          text-align: center !important;
+          margin-top: 15px !important;
+          margin-bottom: 5px !important;
+          text-transform: uppercase !important;
+          color: #000000 !important;
+        }
+
+        .print-sheet .print-section {
+          font-size: 11pt !important;
+          font-weight: bold !important;
+          margin-top: 15px !important;
+          margin-bottom: 5px !important;
+          text-transform: uppercase !important;
+          color: #000000 !important;
+        }
+
+        .print-sheet .print-subtitle {
+          font-size: 10.5pt !important;
+          font-weight: bold !important;
+          margin-top: 10px !important;
+          margin-bottom: 3px !important;
+          color: #000000 !important;
+        }
+
+        .print-sheet .print-subsubtitle {
+          font-size: 10pt !important;
+          font-weight: bold !important;
+          margin-top: 8px !important;
+          margin-bottom: 2px !important;
+          color: #000000 !important;
+        }
+
+        .print-sheet .print-p {
+          margin: 0 0 8px 0 !important;
+          line-height: 1.35 !important;
+          font-size: 10pt !important;
+          color: #1e293b !important;
+        }
+
+        .print-sheet .print-list {
+          margin: 0 0 10px 0 !important;
+          padding-left: 20px !important;
+          list-style-type: disc !important;
+          font-size: 10pt !important;
+        }
+
+        .print-sheet .print-list-ordered {
+          margin: 0 0 10px 0 !important;
+          padding-left: 20px !important;
+          list-style-type: decimal !important;
+          font-size: 10pt !important;
+        }
+
+        .print-sheet .list-item-bullet, .print-sheet .list-item-order {
+          margin-bottom: 4px !important;
+        }
+
+        .print-sheet .print-table {
+          width: 100% !important;
+          border-collapse: collapse !important;
+          margin: 15px 0 !important;
+          font-size: 9pt !important;
+        }
+
+        .print-sheet .print-th {
+          background-color: #f1f5f9 !important;
+          font-weight: bold !important;
+          border: 1px solid #475569 !important;
+          padding: 6px !important;
+          text-align: center !important;
+          color: #0f172a !important;
+        }
+
+        .print-sheet .print-td {
+          border: 1px solid #475569 !important;
+          padding: 6px !important;
+          color: #334155 !important;
+        }
+
+        .print-sheet .page-break {
+          border-top: 1px dashed #94a3b8 !important;
+          margin: 30px 0 !important;
+          text-align: center !important;
+          position: relative !important;
+        }
+
+        .print-sheet .page-break::after {
+          content: "PAGE BREAK / CUT HERE" !important;
+          font-size: 8px !important;
+          color: #94a3b8 !important;
+          position: absolute !important;
+          top: -6px !important;
+          left: 50% !important;
+          transform: translateX(-50%) !important;
+          background: #ffffff !important;
+          padding: 0 8px !important;
+          font-weight: bold !important;
+        }
+      ` }} />
     </main>
   );
 }
