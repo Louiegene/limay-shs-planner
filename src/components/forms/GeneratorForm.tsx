@@ -52,7 +52,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const [contentStandards, setContentStandards] = useState('');
   const [performanceStandards, setPerformanceStandards] = useState('');
   const [generalObjectives, setGeneralObjectives] = useState('');
-  const [learnerContext, setLearnerContext] = useState('Mixed readiness levels; visual & hands-on');
+  const [learnerContext, setLearnerContext] = useState("I observe that my students show strong interest in practical hands-on activities, though some face learning barriers due to limited device access. Recently, they respond well to visual coding demonstrations but require guided scaffolding.");
   const [additionalInstructions, setAdditionalInstructions] = useState('');
 
   // Part 3: Learning Resources Matrix (Checkboxes)
@@ -706,7 +706,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             }
           },
           "session_matrix": {
-            "learner_context_summary": "Direct observations of current learner cohorts: recent performance trends, behavioral responses to learning, explicit strengths, cultural or vocational interests, and potential socio-economic or cognitive barriers to learning. Based on user context: ${learnerContext}.",
+            "learner_context_summary": "Write this in the FIRST-PERSON point of view (POV) of the teacher (e.g., 'I observe...', 'My students...', 'I have noticed...'). You must write observations of your learners, how they have been performing or responding to learning experiences recently, including strengths, interests, and possible barriers to learning. Ground it on the user input context: ${learnerContext}.",
             ${Array.from({ length: noOfSessions }, (_, idx) => {
               const s = `session_${idx + 1}`;
               return `"${s}": {
@@ -1235,17 +1235,14 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
                     Learner Context <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <textarea
                     value={learnerContext}
                     onChange={(e) => setLearnerContext(e.target.value)}
-                    className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                    placeholder="Write your observations of your learners, how they have been performing or responding to learning experiences recently, including strengths, interests, and possible barriers to learning."
+                    rows={3}
+                    className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium leading-normal animate-pulse-border"
                     required
-                  >
-                    <option value="Mixed readiness levels; visual & hands-on">Mixed readiness levels; visual & hands-on</option>
-                    <option value="Advanced learners; independent coding">Advanced learners; independent coding</option>
-                    <option value="Low readiness; structured step-by-step">Low readiness; structured step-by-step</option>
-                    <option value="Diverse language profiles; multilingual prompts">Diverse language profiles; multilingual prompts</option>
-                  </select>
+                  />
                 </div>
               </div>
 
