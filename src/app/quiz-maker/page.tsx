@@ -12,29 +12,57 @@ interface SavedLessonPlan {
   lesson_data: any;
 }
 
+interface TOSRow {
+  competency: string;
+  hours: number;
+  weight: number;
+  items: number;
+  remembering: number;
+  understanding: number;
+  applying: number;
+  analyzing: number;
+  evaluating: number;
+  creating: number;
+}
+
 export default function QuizMakerPage() {
   const [savedPlans, setSavedPlans] = useState<SavedLessonPlan[]>([]);
   const [selectedPlanId, setSelectedPlanId] = useState<string>('');
   const [selectedPlan, setSelectedPlan] = useState<any>(null);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   
+  // Scope of competencies input
+  const [competenciesScope, setCompetenciesScope] = useState<string>('');
+
   // Quiz parameters state
   const [quizTitle, setQuizTitle] = useState<string>('First Summative Examination');
   const [quizFormat, setQuizFormat] = useState<string>('multiple_choice');
   const [quizItems, setQuizItems] = useState<number>(15);
   const [targetSession, setTargetSession] = useState<string>('all');
-  const [easyPct, setEasyPct] = useState<number>(60);
-  const [mediumPct, setMediumPct] = useState<number>(30);
-  const [hardPct, setHardPct] = useState<number>(10);
+  const [easyPct, setEasyPct] = useState<number>(30); // Default to less rote-memorization (HOTS alignment)
+  const [mediumPct, setMediumPct] = useState<number>(40);
+  const [hardPct, setHardPct] = useState<number>(30);
   const [includeTOS, setIncludeTOS] = useState<boolean>(true);
   const [includeKey, setIncludeKey] = useState<boolean>(true);
   
+  // TOS Creation Modes: 'generate' | 'upload' | 'scratch'
+  const [tosMode, setTosMode] = useState<'generate' | 'upload' | 'scratch'>('generate');
+  const [uploadedTOSData, setUploadedTOSData] = useState<TOSRow[] | null>(null);
+  const [uploadedTOSFilename, setUploadedTOSFilename] = useState<string>('');
+  
+  // Scratch built TOS rows state
+  const [scratchTOSRows, setScratchTOSRows] = useState<TOSRow[]>([
+    { competency: 'Deploy and test subnet configurations', hours: 4, weight: 50, items: 8, remembering: 1, understanding: 1, applying: 2, analyzing: 2, evaluating: 1, creating: 1 },
+    { competency: 'Troubleshoot physical and data-link layers', hours: 4, weight: 50, items: 7, remembering: 0, understanding: 1, applying: 2, analyzing: 2, evaluating: 2, creating: 0 }
+  ]);
+
   // Operational state
   const [message, setMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [statusText, setStatusText] = useState('');
   const [generatedContent, setGeneratedContent] = useState<string>('');
+  const [aikenText, setAikenText] = useState<string>('');
 
   // API Config State
   const [apiKey, setApiKey] = useState('');
@@ -82,6 +110,12 @@ export default function QuizMakerPage() {
     if (plan) {
       setSelectedPlan(plan.lesson_data);
       setQuizTitle(`Summative Test: ${plan.lesson_title || 'General Lesson'}`);
+      
+      // Auto-populate competencies scope
+      const lc = plan.lesson_data.intentions?.curriculum_standards?.learning_competency || '';
+      if (lc) {
+        setCompetenciesScope(lc.replace(/\n+/g, '\n').trim());
+      }
       setMessage(null);
     }
   };
@@ -124,6 +158,12 @@ export default function QuizMakerPage() {
       }
       setSelectedPlan(planData);
       setQuizTitle(`Summative Test: ${planData.header.lesson_title || 'General Lesson'}`);
+      
+      const lc = planData.intentions?.curriculum_standards?.learning_competency || '';
+      if (lc) {
+        setCompetenciesScope(lc.replace(/\n+/g, '\n').trim());
+      }
+      
       setSelectedPlanId('uploaded');
       setMessage({ type: 'success', text: `Loaded uploaded lesson plan: ${planData.header.lesson_title || 'Untitled'}` });
     } catch (err: any) {
@@ -132,15 +172,115 @@ export default function QuizMakerPage() {
     }
   };
 
+  // CSV TOS Download Template
+  const handleDownloadCSVTemplate = () => {
+    const csvHeader = "Learning Competency,Hours Taught,Weight (%),No. of Items,Remembering,Understanding,Applying,Analyzing,Evaluating,Creating\n";
+    const csvRow1 = "Troubleshoot Local Area Networks (LAN) hardware connections,4,50%,10,1,1,3,3,2,0\n";
+    const csvRow2 = "Configure static routing protocols in edge routers,4,50%,10,0,1,2,3,2,2\n";
+    
+    const blob = new Blob([csvHeader + csvRow1 + csvRow2], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "TOS_CSV_Template.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  // CSV TOS Upload Handler
+  const handleTOSCSVUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadedTOSFilename(file.name);
+    
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const text = event.target?.result as string;
+        const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+        const parsedTOS: TOSRow[] = [];
+        
+        // Skip header at index 0
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+          if (cols.length >= 10) {
+            parsedTOS.push({
+              competency: cols[0],
+              hours: parseFloat(cols[1]) || 0,
+              weight: parseInt(cols[2].replace('%', '')) || 0,
+              items: parseInt(cols[3]) || 0,
+              remembering: parseInt(cols[4]) || 0,
+              understanding: parseInt(cols[5]) || 0,
+              applying: parseInt(cols[6]) || 0,
+              analyzing: parseInt(cols[7]) || 0,
+              evaluating: parseInt(cols[8]) || 0,
+              creating: parseInt(cols[9]) || 0
+            });
+          }
+        }
+        
+        if (parsedTOS.length === 0) {
+          throw new Error('No valid TOS rows found. Ensure the CSV contains at least 10 columns.');
+        }
+        
+        setUploadedTOSData(parsedTOS);
+        
+        // Sum items to set the quiz items length automatically
+        const totalItems = parsedTOS.reduce((sum, row) => sum + row.items, 0);
+        if (totalItems > 0) {
+          setQuizItems(totalItems);
+        }
+        
+        setMessage({ type: 'success', text: `Loaded TOS with ${parsedTOS.length} rows from ${file.name}. Total items: ${totalItems}` });
+      } catch (err: any) {
+        console.error(err);
+        setMessage({ type: 'error', text: `Failed to read CSV: ${err.message}` });
+        setUploadedTOSData(null);
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  // Scratch TOS row adjustments
+  const handleAddScratchRow = () => {
+    setScratchTOSRows([
+      ...scratchTOSRows,
+      { competency: '', hours: 2, weight: 0, items: 5, remembering: 1, understanding: 1, applying: 1, analyzing: 1, evaluating: 1, creating: 0 }
+    ]);
+  };
+
+  const handleRemoveScratchRow = (idx: number) => {
+    setScratchTOSRows(scratchTOSRows.filter((_, i) => i !== idx));
+  };
+
+  const handleUpdateScratchRow = (idx: number, field: keyof TOSRow, value: any) => {
+    const updated = [...scratchTOSRows];
+    updated[idx] = { ...updated[idx], [field]: value } as TOSRow;
+    
+    // Automatically recalculate weights if items are edited
+    if (field === 'items' || field === 'remembering' || field === 'understanding' || field === 'applying' || field === 'analyzing' || field === 'evaluating' || field === 'creating') {
+      const totalItems = updated.reduce((acc, row) => acc + (Number(row.items) || 0), 0);
+      updated.forEach(row => {
+        const rowItems = Number(row.items) || 0;
+        row.weight = totalItems > 0 ? Math.round((rowItems / totalItems) * 100) : 0;
+      });
+      setQuizItems(totalItems);
+    }
+    setScratchTOSRows(updated);
+  };
+
+  // Generation call
   const handleGenerateQuiz = async () => {
-    if (!selectedPlan && !pdfFile) {
-      setMessage({ type: 'error', text: 'Please select a lesson plan or upload a PDF/JSON file first.' });
+    if (!selectedPlan && !pdfFile && !competenciesScope.trim()) {
+      setMessage({ type: 'error', text: 'Please select a lesson plan, upload a file, or enter scope competencies first.' });
       return;
     }
 
-    // Verify percentages sum to 100
-    if (easyPct + mediumPct + hardPct !== 100) {
-      setMessage({ type: 'error', text: `Cognitive level percentages must sum to exactly 100%. Currently: ${easyPct + mediumPct + hardPct}%` });
+    if (easyPct + mediumPct + hardPct !== 100 && tosMode === 'generate') {
+      setMessage({ type: 'error', text: `Difficulty percentages must sum to exactly 100%. Currently: ${easyPct + mediumPct + hardPct}%` });
       return;
     }
 
@@ -156,13 +296,43 @@ export default function QuizMakerPage() {
     setStatusText('Reviewing curriculum alignment objectives...');
     isCancelledRef.current = false;
     setGeneratedContent('');
+    setAikenText('');
 
     try {
       let promptText = '';
       const contents: any[] = [];
+      
+      let tosDescriptionStr = '';
+      if (includeTOS) {
+        if (tosMode === 'upload' && uploadedTOSData && uploadedTOSData.length > 0) {
+          tosDescriptionStr = `
+            The teacher has uploaded a specific Table of Specifications (TOS). You MUST strictly follow the uploaded TOS structure below to generate the questions:
+            ${uploadedTOSData.map((row, idx) => `
+            Competency ${idx + 1}: ${row.competency}
+            - Hours: ${row.hours}, Items: ${row.items}
+            - Cognitive distribution targets: Remembering/Understanding = ${row.remembering + row.understanding} items, Applying/Analyzing = ${row.applying + row.analyzing} items, Evaluating/Creating = ${row.evaluating + row.creating} items
+            `).join('\n')}
+            Please display this exact table in the output as the official Table of Specifications (TOS).
+          `;
+        } else if (tosMode === 'scratch' && scratchTOSRows.length > 0) {
+          tosDescriptionStr = `
+            The teacher has built a custom Table of Specifications (TOS) from scratch. You MUST strictly align the questions with the scratch TOS structure below:
+            ${scratchTOSRows.map((row, idx) => `
+            Competency ${idx + 1}: ${row.competency || 'Custom Competency'}
+            - Hours: ${row.hours}, Items: ${row.items}
+            - Cognitive distribution: Remembering = ${row.remembering}, Understanding = ${row.understanding}, Applying = ${row.applying}, Analyzing = ${row.analyzing}, Evaluating = ${row.evaluating}, Creating = ${row.creating}
+            `).join('\n')}
+            Please render this exact grid as a Markdown table at the top of the test paper.
+          `;
+        } else {
+          tosDescriptionStr = `
+            TOS Mode: Auto-Generate. Create a Table of Specifications (TOS) table mapping the competencies to the item count (${quizItems}) and distribute items among cognitive levels according to difficulty: Easy (Remembering/Understanding): ${easyPct}%, Medium (Applying/Analyzing): ${mediumPct}%, Hard (Evaluating/Creating): ${hardPct}%.
+          `;
+        }
+      }
 
       const promptInstructions = `
-        You are a highly experienced Senior High School master teacher and test designer under the Department of Education (DepEd), division of Bataan, Philippines.
+        You are a highly experienced Senior High School master teacher and examination designer under the Department of Education (DepEd), division of Bataan, Philippines.
         Your task is to draft an official, classroom-ready examination paper.
         
         Exam Details:
@@ -170,14 +340,26 @@ export default function QuizMakerPage() {
         - Exam Title: ${quizTitle}
         - Format: ${
           quizFormat === 'mixed' 
-            ? 'Mixed Format (comprising distinct sections: Part I Multiple Choice, Part II Matching Type, Part III Identification)' 
+            ? 'Mixed Format (comprising Part I Multiple Choice, Part II Matching Type, Part III Identification)' 
             : quizFormat.replace('_', ' ')
         }
         - Number of Items: ${quizItems} items
-        - Difficulty Distribution: Easy (Remembering/Understanding): ${easyPct}%, Medium (Applying/Analyzing): ${mediumPct}%, Hard (Evaluating/Creating): ${hardPct}%
-        - Target Content: Based on the provided lesson plan${targetSession === 'all' ? ' for all sessions' : ` for Session ${targetSession}`}
+        - Scope Competencies: ${competenciesScope || 'General Competencies'}
         
-        Write directly for the students to print and fill out. Output must be in clean, well-formatted Markdown.
+        ${tosDescriptionStr}
+        
+        CRITICAL FOCUS ON HIGHER-ORDER THINKING SKILLS (HOTS):
+        - The exam must prioritize **Higher Order Thinking Skills (HOTS)** rather than rote memorization.
+        - Minimize pure definition questions ("What is the definition of X?").
+        - Emphasize application, analysis, evaluation, and creation.
+        - Create scenario-based questions where the student must troubleshoot, analyze a code/network block, diagnose a configuration failure, compare options, or evaluate a technical architecture to arrive at the solution.
+        - Distribute difficulty so that students are forced to think critically.
+        
+        CRITICAL EXAM CREDIBILITY & PSYCHOMETRIC QUALITY RULES:
+        - **Balanced Answer Distribution:** The correct keys (A, B, C, D) must be distributed evenly and randomly (e.g., approximately equal occurrences of A, B, C, and D). Do NOT bias the answer key toward B or C.
+        - **Length Homogeneity:** The correct option must NOT be noticeably longer, more detailed, or more complex than the distractors. Test-wise students immediately guess long answers. Distractors must be of similar length, grammar, and detail.
+        - **Plausible Distractors:** Distractors must be logical, grammatically correct, and represent common learner misconceptions. Avoid obviously wrong options.
+        - **No clues:** The stem of one question must not hint at the answer to another.
         
         Structure your output precisely in this order:
         
@@ -192,27 +374,37 @@ export default function QuizMakerPage() {
            - A horizontal line divider (---).
            - Title in bold: **${quizTitle}**
            - Table/fields for: Student Name, Grade & Section, Date, Score.
-           - General Directions: Add short, realistic examination instructions.
+           - General Directions: Realistic examination instructions.
            
         ${includeTOS ? `
         2. **TABLE OF SPECIFICATIONS (TOS)** (Rendered as a markdown table):
-           - Columns: | Learning Competency / Objective | Hours/Days Taught | Weight (%) | No. of Items | Remembering/Understanding | Applying/Analyzing | Evaluating/Creating | Item Placement |
-           - Keep it mathematically coherent. The items count must sum to exactly ${quizItems}. The hours column should reflect typical sessions (${targetSession === 'all' ? (selectedPlan?.header?.no_of_sessions || 4) : 1} hour(s)).` : ''}
+           - Columns: | Learning Competency | Hours Taught | Weight (%) | No. of Items | Remembering | Understanding | Applying | Analyzing | Evaluating | Creating | Item Placement |
+           - Ensure rows sum up correctly to the totals.` : ''}
            
         3. **THE QUESTIONS SECTION**:
-           - Print explicit instructions for each question type.
-           - All questions must be numbered sequentially from 1 to ${quizItems}.
+           - Numbered questions sequentially from 1 to ${quizItems}.
            - For Multiple Choice: provide 4 choices labeled A, B, C, D on separate lines.
            - For True/False: clear, curriculum-aligned statements.
-           - For Identification: descriptive sentences with a blank space or a clear question prompt.
-           - For Matching Type: two columns (Column A for descriptions, Column B for terms).
-           - For Mixed format: Divide the ${quizItems} items proportionally among Multiple Choice (Part I), Matching Type (Part II), and Identification (Part III). Ensure numbering is consecutive (1 to ${quizItems}).
+           - For Identification: descriptive sentences with a blank space or clear prompt.
+           - For Matching Type: Column A and Column B.
+           - For Mixed format: Divide the items consecutively (1 to ${quizItems}).
              
         ${includeKey ? `
         4. **ANSWER KEY SECTION**:
            - Separated from the exam by a horizontal rule '---'.
            - Centered title: "ANSWER KEY & EXPLANATIONS"
-           - Provide the correct answer for each item, followed by a brief 1-sentence pedagogical explanation or rationale referencing the lesson plan objectives.` : ''}
+           - Provide the correct answer, followed by a brief 1-sentence pedagogical explanation.` : ''}
+           
+        5. **LMS INTEGRATION (AIKEN FORMAT)**:
+           - At the absolute bottom of the output, insert a dedicated block enclosed precisely between \`---AIKEN_START---\` and \`---AIKEN_END---\`.
+           - Inside this block, output ONLY the multiple-choice questions in strict Aiken format:
+             Question stem on a single line.
+             A. Option 1
+             B. Option 2
+             C. Option 3
+             D. Option 4
+             ANSWER: [Correct Letter]
+           - Use a single blank line between questions. No matching type or identification in this block.
       `;
 
       if (pdfFile) {
@@ -233,9 +425,9 @@ export default function QuizMakerPage() {
           ${promptInstructions}
           
           Formatting Rule:
-          - Do not enclose your entire output in a markdown block code (e.g. \`\`\`markdown ... \`\`\`). Write the raw markdown directly.
+          - Do not wrap the entire output in a markdown block code (e.g. \`\`\`markdown ... \`\`\`). Write the raw markdown directly.
         `;
-      } else {
+      } else if (selectedPlan) {
         promptText = `
           Attached is the ILAW Daily Lesson Plan details:
           
@@ -248,7 +440,17 @@ export default function QuizMakerPage() {
           ${promptInstructions}
           
           Formatting Rule:
-          - Do not enclose your entire output in a markdown block code (e.g. \`\`\`markdown ... \`\`\`). Write the raw markdown directly.
+          - Do not wrap the entire output in a markdown block code (e.g. \`\`\`markdown ... \`\`\`). Write the raw markdown directly.
+        `;
+      } else {
+        promptText = `
+          No document uploaded. Use the scope competencies text input.
+          
+          Task:
+          ${promptInstructions}
+          
+          Formatting Rule:
+          - Do not wrap the entire output in a markdown block code (e.g. \`\`\`markdown ... \`\`\`). Write the raw markdown directly.
         `;
       }
 
@@ -256,7 +458,7 @@ export default function QuizMakerPage() {
 
       if (isCancelledRef.current) return;
       setProgress(40);
-      setStatusText('Drafting items & aligning cognitive levels...');
+      setStatusText('Drafting questions & aligning cognitive levels...');
 
       const genAI = new GoogleGenerativeAI(activeApiKey);
       const model = genAI.getGenerativeModel({ model: selectedModel });
@@ -269,9 +471,19 @@ export default function QuizMakerPage() {
 
       if (isCancelledRef.current) return;
       setProgress(90);
-      setStatusText('Formatting exam sheet...');
+      setStatusText('Formatting exam sheet & extracting LMS exports...');
       
-      setGeneratedContent(responseText);
+      let mainExamContent = responseText;
+      let extractedAiken = '';
+
+      const aikenMatch = responseText.match(/---AIKEN_START---([\s\S]*?)---AIKEN_END---/);
+      if (aikenMatch) {
+        extractedAiken = aikenMatch[1].trim();
+        mainExamContent = responseText.replace(/---AIKEN_START---[\s\S]*?---AIKEN_END---/, '').trim();
+      }
+
+      setGeneratedContent(mainExamContent);
+      setAikenText(extractedAiken);
       setProgress(100);
       setMessage({ type: 'success', text: `Successfully generated ${quizItems}-item exam: ${quizTitle}!` });
     } catch (err: any) {
@@ -475,6 +687,21 @@ export default function QuizMakerPage() {
     setTimeout(() => setMessage(null), 3500);
   };
 
+  const handleDownloadAiken = () => {
+    if (!aikenText) return;
+    const blob = new Blob([aikenText], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${quizTitle.replace(/\s+/g, '_')}_aiken.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    setMessage({ type: 'success', text: 'Aiken text exported and downloaded!' });
+    setTimeout(() => setMessage(null), 3000);
+  };
+
   const saveSettings = () => {
     localStorage.setItem('gemini_api_key', apiKey);
     localStorage.setItem('gemini_model', selectedModel);
@@ -520,7 +747,7 @@ export default function QuizMakerPage() {
             'bg-blue-50 border-blue-200 text-blue-800'
           }`}>
             <span>{message.text}</span>
-            <button onClick={() => setMessage(null)} className="text-gray-400 hover:text-gray-600">×</button>
+            <button onClick={() => setMessage(null)} className="text-gray-400 hover:text-gray-600 text-sm">×</button>
           </div>
         )}
 
@@ -620,6 +847,210 @@ export default function QuizMakerPage() {
               </div>
             </div>
 
+            {/* Learning Competencies Scope Textarea */}
+            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+              <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
+                📖 Competency Scope
+              </h3>
+              
+              <div className="space-y-2 text-xs">
+                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Target Learning Competencies</label>
+                <textarea
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2.5 px-3 focus:outline-none focus:border-emerald-500 font-medium text-xs h-28 leading-normal"
+                  value={competenciesScope}
+                  onChange={(e) => setCompetenciesScope(e.target.value)}
+                  placeholder="Paste the DepEd learning competencies / curriculum codes here. (One per line if multiple)..."
+                />
+                <span className="text-[10px] text-slate-400 block font-medium leading-normal">
+                  Define the exact scope that will be tested. Automatically filled if a lesson plan is loaded.
+                </span>
+              </div>
+            </div>
+
+            {/* TOS Mode Panel */}
+            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+              <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
+                📋 Table of Specifications (TOS) Settings
+              </h3>
+              
+              <div className="space-y-4 text-xs font-semibold">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">TOS Mode</label>
+                  <select
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-bold text-emerald-800"
+                    value={tosMode}
+                    onChange={(e) => {
+                      const mode = e.target.value as any;
+                      setTosMode(mode);
+                      if (mode !== 'generate') {
+                        setIncludeTOS(true);
+                      }
+                    }}
+                  >
+                    <option value="generate">🤖 Auto-Generate TOS via AI</option>
+                    <option value="upload">📤 Upload filled TOS CSV Template</option>
+                    <option value="scratch">✏️ Build Custom TOS (Grid)</option>
+                  </select>
+                </div>
+
+                {tosMode === 'upload' && (
+                  <div className="border border-slate-250 border-emerald-100 p-3.5 rounded-xl bg-slate-50/50 space-y-3">
+                    <div className="flex justify-between items-center border-b border-slate-200 pb-1.5">
+                      <span className="text-[10px] font-extrabold text-slate-500 uppercase">TOS CSV File</span>
+                      <button
+                        type="button"
+                        onClick={handleDownloadCSVTemplate}
+                        className="text-emerald-700 hover:text-emerald-900 text-[10px] font-bold underline"
+                      >
+                        📥 Download CSV Template
+                      </button>
+                    </div>
+                    
+                    <input
+                      type="file"
+                      accept=".csv"
+                      className="w-full text-[10px] text-slate-500 border border-slate-200 rounded bg-white p-1"
+                      onChange={handleTOSCSVUpload}
+                    />
+                    
+                    {uploadedTOSFilename && (
+                      <div className="text-[10.5px] text-slate-650 bg-white border p-2 rounded">
+                        <strong>Loaded File:</strong> {uploadedTOSFilename}
+                        {uploadedTOSData && (
+                          <div className="text-[10px] text-emerald-700 mt-1 font-bold">
+                            ✓ {uploadedTOSData.length} competencies registered
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {tosMode === 'scratch' && (
+                  <div className="border border-slate-150 p-3.5 rounded-xl bg-slate-50/50 space-y-3 overflow-hidden">
+                    <div className="flex justify-between items-center border-b border-slate-200 pb-1.5">
+                      <span className="text-[10px] font-extrabold text-slate-500 uppercase">Scratch Grid Rows</span>
+                      <button
+                        type="button"
+                        onClick={handleAddScratchRow}
+                        className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded text-[10px] font-bold border border-emerald-200 shadow-sm"
+                      >
+                        + Add Row
+                      </button>
+                    </div>
+
+                    <div className="overflow-x-auto w-full max-h-[250px]">
+                      <table className="min-w-[600px] text-[10px] text-left border-collapse">
+                        <thead>
+                          <tr className="bg-slate-150 border-b font-bold">
+                            <th className="p-1 w-[40%]">Competency</th>
+                            <th className="p-1 text-center w-[10%]">Hours</th>
+                            <th className="p-1 text-center w-[10%]">Items</th>
+                            <th className="p-1 text-center w-[7%]">Rem</th>
+                            <th className="p-1 text-center w-[7%]">Und</th>
+                            <th className="p-1 text-center w-[7%]">App</th>
+                            <th className="p-1 text-center w-[7%]">Ana</th>
+                            <th className="p-1 text-center w-[7%]">Eva</th>
+                            <th className="p-1 text-center w-[7%]">Cre</th>
+                            <th className="p-1 text-center w-[5%]"></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {scratchTOSRows.map((row, idx) => (
+                            <tr key={idx} className="border-b hover:bg-white/40">
+                              <td className="p-1">
+                                <input
+                                  type="text"
+                                  className="w-full border p-1 rounded font-medium text-[10px]"
+                                  value={row.competency}
+                                  onChange={(e) => handleUpdateScratchRow(idx, 'competency', e.target.value)}
+                                  placeholder="e.g. Subnet networks"
+                                />
+                              </td>
+                              <td className="p-1">
+                                <input
+                                  type="number"
+                                  className="w-full border p-1 rounded text-center text-[10px]"
+                                  value={row.hours}
+                                  onChange={(e) => handleUpdateScratchRow(idx, 'hours', parseFloat(e.target.value) || 0)}
+                                />
+                              </td>
+                              <td className="p-1">
+                                <input
+                                  type="number"
+                                  className="w-full border p-1 rounded text-center text-[10px] font-bold"
+                                  value={row.items}
+                                  onChange={(e) => handleUpdateScratchRow(idx, 'items', parseInt(e.target.value) || 0)}
+                                />
+                              </td>
+                              {/* Cognitive levels */}
+                              <td className="p-1">
+                                <input
+                                  type="number"
+                                  className="w-full border p-1 rounded text-center"
+                                  value={row.remembering}
+                                  onChange={(e) => handleUpdateScratchRow(idx, 'remembering', parseInt(e.target.value) || 0)}
+                                />
+                              </td>
+                              <td className="p-1">
+                                <input
+                                  type="number"
+                                  className="w-full border p-1 rounded text-center"
+                                  value={row.understanding}
+                                  onChange={(e) => handleUpdateScratchRow(idx, 'understanding', parseInt(e.target.value) || 0)}
+                                />
+                              </td>
+                              <td className="p-1">
+                                <input
+                                  type="number"
+                                  className="w-full border p-1 rounded text-center"
+                                  value={row.applying}
+                                  onChange={(e) => handleUpdateScratchRow(idx, 'applying', parseInt(e.target.value) || 0)}
+                                />
+                              </td>
+                              <td className="p-1">
+                                <input
+                                  type="number"
+                                  className="w-full border p-1 rounded text-center"
+                                  value={row.analyzing}
+                                  onChange={(e) => handleUpdateScratchRow(idx, 'analyzing', parseInt(e.target.value) || 0)}
+                                />
+                              </td>
+                              <td className="p-1">
+                                <input
+                                  type="number"
+                                  className="w-full border p-1 rounded text-center"
+                                  value={row.evaluating}
+                                  onChange={(e) => handleUpdateScratchRow(idx, 'evaluating', parseInt(e.target.value) || 0)}
+                                />
+                              </td>
+                              <td className="p-1">
+                                <input
+                                  type="number"
+                                  className="w-full border p-1 rounded text-center"
+                                  value={row.creating}
+                                  onChange={(e) => handleUpdateScratchRow(idx, 'creating', parseInt(e.target.value) || 0)}
+                                />
+                              </td>
+                              <td className="p-1 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveScratchRow(idx)}
+                                  className="text-red-500 hover:text-red-700 text-xs font-bold"
+                                >
+                                  🗑️
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
             {/* Exam Parameters settings */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
               <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
@@ -659,6 +1090,7 @@ export default function QuizMakerPage() {
                       className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none font-extrabold text-slate-800"
                       value={quizItems}
                       onChange={(e) => setQuizItems(Number(e.target.value))}
+                      disabled={tosMode === 'scratch' || (tosMode === 'upload' && uploadedTOSData !== null)}
                     >
                       <option value="5">5 items</option>
                       <option value="10">10 items</option>
@@ -672,59 +1104,68 @@ export default function QuizMakerPage() {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Target Sessions</label>
-                  <select
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none font-semibold"
-                    value={targetSession}
-                    onChange={(e) => setTargetSession(e.target.value)}
-                  >
-                    <option value="all">All Sessions in Plan</option>
-                    {selectedPlan?.header?.no_of_sessions && Array.from({ length: selectedPlan.header.no_of_sessions }).map((_, i) => (
-                      <option key={i} value={i + 1}>Session {i + 1} Only</option>
-                    ))}
-                  </select>
-                </div>
+                {tosMode === 'generate' && (
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Target Sessions</label>
+                    <select
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none font-semibold"
+                      value={targetSession}
+                      onChange={(e) => setTargetSession(e.target.value)}
+                    >
+                      <option value="all">All Sessions in Plan</option>
+                      {selectedPlan?.header?.no_of_sessions && Array.from({ length: selectedPlan.header.no_of_sessions }).map((_, i) => (
+                        <option key={i} value={i + 1}>Session {i + 1} Only</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
-                <div className="border border-slate-100 p-3 rounded-lg space-y-3 bg-slate-50/50">
-                  <span className="block text-[10px] font-bold text-slate-500 uppercase">DepEd Cognitive Dimensions</span>
-                  
-                  <div className="grid grid-cols-3 gap-2">
-                    <div>
-                      <label className="block text-[9px] text-slate-400 font-semibold mb-0.5">Easy (%)</label>
-                      <input
-                        type="number"
-                        className="w-full border border-slate-200 bg-white rounded p-1.5 focus:outline-none text-center font-bold"
-                        value={easyPct}
-                        onChange={(e) => setEasyPct(Number(e.target.value))}
-                      />
+                {tosMode === 'generate' && (
+                  <div className="border border-slate-100 p-3 rounded-lg space-y-3 bg-slate-50/50">
+                    <div className="flex justify-between items-center">
+                      <span className="block text-[10px] font-bold text-slate-550 uppercase text-slate-500">DepEd Cognitive Dimensions</span>
+                      <span className="text-[9px] bg-emerald-50 text-emerald-800 border border-emerald-100 font-extrabold py-0.5 px-1.5 rounded tracking-wide uppercase">
+                        HOTS Oriented
+                      </span>
                     </div>
-                    <div>
-                      <label className="block text-[9px] text-slate-400 font-semibold mb-0.5">Medium (%)</label>
-                      <input
-                        type="number"
-                        className="w-full border border-slate-200 bg-white rounded p-1.5 focus:outline-none text-center font-bold"
-                        value={mediumPct}
-                        onChange={(e) => setMediumPct(Number(e.target.value))}
-                      />
+                    
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <label className="block text-[9px] text-slate-400 font-semibold mb-0.5" title="Remembering/Understanding">Easy (%)</label>
+                        <input
+                          type="number"
+                          className="w-full border border-slate-200 bg-white rounded p-1.5 focus:outline-none text-center font-bold"
+                          value={easyPct}
+                          onChange={(e) => setEasyPct(Number(e.target.value))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[9px] text-slate-400 font-semibold mb-0.5" title="Applying/Analyzing">Medium (%)</label>
+                        <input
+                          type="number"
+                          className="w-full border border-slate-200 bg-white rounded p-1.5 focus:outline-none text-center font-bold"
+                          value={mediumPct}
+                          onChange={(e) => setMediumPct(Number(e.target.value))}
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[9px] text-slate-400 font-semibold mb-0.5" title="Evaluating/Creating">Hard (%)</label>
+                        <input
+                          type="number"
+                          className="w-full border border-slate-200 bg-white rounded p-1.5 focus:outline-none text-center font-bold"
+                          value={hardPct}
+                          onChange={(e) => setHardPct(Number(e.target.value))}
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-[9px] text-slate-400 font-semibold mb-0.5">Hard (%)</label>
-                      <input
-                        type="number"
-                        className="w-full border border-slate-200 bg-white rounded p-1.5 focus:outline-none text-center font-bold"
-                        value={hardPct}
-                        onChange={(e) => setHardPct(Number(e.target.value))}
-                      />
+                    
+                    <div className="text-[10px] text-center font-semibold text-slate-500">
+                      Total Sum: <span className={easyPct + mediumPct + hardPct === 100 ? 'text-emerald-600' : 'text-red-500'}>
+                        {easyPct + mediumPct + hardPct}%
+                      </span> (must be exactly 100%)
                     </div>
                   </div>
-                  
-                  <div className="text-[10px] text-center font-semibold text-slate-500">
-                    Total Sum: <span className={easyPct + mediumPct + hardPct === 100 ? 'text-emerald-600' : 'text-red-500'}>
-                      {easyPct + mediumPct + hardPct}%
-                    </span> (must be exactly 100%)
-                  </div>
-                </div>
+                )}
 
                 <div className="space-y-2 pt-1 font-bold text-slate-700">
                   <label className="flex items-center gap-2 cursor-pointer">
@@ -799,7 +1240,7 @@ export default function QuizMakerPage() {
                 <div>
                   <h3 className="text-base font-bold text-gray-700">No Exam Document Drafted</h3>
                   <p className="text-xs text-gray-500 max-w-md mx-auto mt-1 leading-normal">
-                    Select a generated lesson plan or upload a PDF/JSON, customize your item counts and format, then hit **Draft Quiz/Exam Paper** to see it aligned here.
+                    Select a generated lesson plan, input competencies, upload a TOS CSV, or customize the grid, then hit **Draft Quiz/Exam Paper** to see it aligned here.
                   </p>
                 </div>
               </div>
@@ -817,17 +1258,25 @@ export default function QuizMakerPage() {
                     </span>
                     <div>
                       <h4 className="text-xs font-bold uppercase tracking-wider">Exam Document Ready</h4>
-                      <p className="text-[9px] text-emerald-200">Aligned with DepEd Cognitive levels</p>
+                      <p className="text-[9px] text-emerald-200">HOTS-Aligned & Psychometrically Credible</p>
                     </div>
                   </div>
                   
-                  <div className="flex gap-2 font-semibold">
+                  <div className="flex flex-wrap gap-2 font-semibold justify-center">
                     <button
                       onClick={() => handleCopyText(generatedContent)}
-                      className="bg-emerald-850 hover:bg-emerald-950 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer"
+                      className="bg-emerald-850 hover:bg-emerald-950 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer border border-emerald-800"
                     >
                       📋 Copy Markdown
                     </button>
+                    {aikenText && (
+                      <button
+                        onClick={handleDownloadAiken}
+                        className="bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-lg active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer border border-indigo-650"
+                      >
+                        📥 Download AIKEN (.txt)
+                      </button>
+                    )}
                     <button
                       onClick={handlePrint}
                       className="bg-white text-emerald-900 font-extrabold text-xs px-3.5 py-1.5 rounded-lg hover:bg-emerald-50 active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer"
