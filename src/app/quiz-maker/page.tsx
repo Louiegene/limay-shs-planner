@@ -65,6 +65,7 @@ export default function QuizMakerPage() {
   const [aikenText, setAikenText] = useState<string>('');
   const [streamedText, setStreamedText] = useState<string>('');
   const [activeModelUsed, setActiveModelUsed] = useState<string>('');
+  const [activePreviewTab, setActivePreviewTab] = useState<'tos' | 'exam'>('exam');
 
   // API Config State
   const [apiKey, setApiKey] = useState('');
@@ -765,6 +766,11 @@ export default function QuizMakerPage() {
     setTimeout(() => setMessage(null), 3000);
   };
 
+  const { tos, exam } = splitTOSAndExam(generatedContent);
+  const showTOSOption = includeTOS && tos.trim().length > 0;
+  const isTOSActive = activePreviewTab === 'tos' && showTOSOption;
+  const contentToDisplay = isTOSActive ? tos : exam;
+
   return (
     <main className="min-h-screen bg-slate-50 text-gray-900 pb-16">
       {/* Top Header Navigation */}
@@ -1329,11 +1335,46 @@ export default function QuizMakerPage() {
                   </div>
                 </div>
 
+                {/* Sub-Header Tab Switcher */}
+                {showTOSOption && (
+                  <div className="bg-slate-50 border-b border-slate-200 px-6 py-2 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 select-none">
+                    <div className="flex items-center gap-1 bg-slate-200/50 p-1 rounded-xl">
+                      <button
+                        type="button"
+                        onClick={() => setActivePreviewTab('exam')}
+                        className={`text-[10px] font-bold px-3 py-1 rounded-lg transition-all active:scale-95 cursor-pointer ${
+                          !isTOSActive
+                            ? 'bg-white text-emerald-800 shadow-sm border border-slate-200/20'
+                            : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                      >
+                        Exam Proper (Portrait)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActivePreviewTab('tos')}
+                        className={`text-[10px] font-bold px-3 py-1 rounded-lg transition-all active:scale-95 cursor-pointer ${
+                          isTOSActive
+                            ? 'bg-white text-emerald-800 shadow-sm border border-slate-200/20'
+                            : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                      >
+                        Table of Specifications (Landscape)
+                      </button>
+                    </div>
+                    <span className="text-[9px] text-slate-450 font-bold uppercase tracking-wider">
+                      {isTOSActive ? 'Landscape View Mode' : 'Portrait View Mode'}
+                    </span>
+                  </div>
+                )}
+
                 {/* Simulated Paper Sheets */}
-                <div className="flex-1 overflow-auto bg-slate-100 p-8 flex justify-center">
+                <div className="flex-1 overflow-auto bg-slate-100 p-6 flex justify-center">
                   <div 
-                    className="w-full max-w-[800px] bg-white border border-slate-300 shadow-xl p-10 font-sans text-xs leading-relaxed text-slate-800 selection:bg-emerald-100 print-sheet"
-                    dangerouslySetInnerHTML={{ __html: parseMarkdownToHtml(generatedContent) }}
+                    className={`bg-white border border-slate-300 shadow-xl p-10 font-sans text-xs leading-relaxed text-slate-800 selection:bg-emerald-100 transition-all duration-350 ease-out print-sheet overflow-x-auto w-full ${
+                      isTOSActive ? 'max-w-[1050px]' : 'max-w-[800px]'
+                    }`}
+                    dangerouslySetInnerHTML={{ __html: parseMarkdownToHtml(contentToDisplay) }}
                   ></div>
                 </div>
               </div>
@@ -1408,6 +1449,72 @@ export default function QuizMakerPage() {
       )}
     </main>
   );
+}
+
+function splitTOSAndExam(content: string): { tos: string; exam: string } {
+  if (!content) return { tos: '', exam: '' };
+  
+  const lines = content.split('\n');
+  const tosLines: string[] = [];
+  const examLines: string[] = [];
+  let inTOS = false;
+  
+  // Extract school header to duplicate at top of TOS
+  const schoolHeader: string[] = [];
+  let collectingHeader = true;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    // Check if we hit the table
+    if (trimmed.startsWith('|') && (trimmed.toLowerCase().includes('learning competency') || trimmed.toLowerCase().includes('competency') || inTOS)) {
+      if (collectingHeader) {
+        collectingHeader = false;
+      }
+      inTOS = true;
+      tosLines.push(line);
+      continue;
+    }
+
+    if (inTOS && !trimmed.startsWith('|') && trimmed !== '') {
+      inTOS = false; // We exited the table
+    }
+
+    if (collectingHeader && (
+      trimmed.startsWith('#') || 
+      trimmed.startsWith('---') || 
+      trimmed.toUpperCase().includes('REPUBLIC') || 
+      trimmed.toUpperCase().includes('DEPARTMENT') || 
+      trimmed.toUpperCase().includes('REGION') || 
+      trimmed.toUpperCase().includes('SCHOOLS DIVISION') || 
+      trimmed.toUpperCase().includes('SENIOR HIGH') || 
+      trimmed.includes('Limay, Bataan')
+    )) {
+      schoolHeader.push(line);
+    }
+
+    if (!inTOS) {
+      examLines.push(line);
+    }
+  }
+
+  // Build TOS Markdown
+  let tosMarkdown = '';
+  if (tosLines.length > 0) {
+    tosMarkdown = [
+      ...schoolHeader,
+      '\n<div class="print-title" style="margin-top: 15px;">TABLE OF SPECIFICATIONS (TOS)</div>\n',
+      ...tosLines
+    ].join('\n');
+  }
+
+  const examMarkdown = examLines.join('\n');
+
+  return {
+    tos: tosMarkdown,
+    exam: examMarkdown
+  };
 }
 
 function parseMarkdownToHtml(markdown: string): string {
