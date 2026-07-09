@@ -213,7 +213,6 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
       <div className="bg-[#004A83] px-6 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center shrink-0 shadow-sm z-10">
         <div className="flex items-center gap-3">
           <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-8 w-8 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm" />
-          <img src="/assets/deped-logo.png" alt="DepEd Logo" className="h-8 w-8 object-contain" />
           <div>
             <h2 className="text-sm font-bold text-white uppercase tracking-wider">DepEd ILAW Lesson Plan Preview</h2>
             <p className="text-[10px] text-emerald-200">Interactive Preview & Quick Copy Tools</p>

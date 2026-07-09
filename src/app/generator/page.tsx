@@ -37,7 +37,6 @@ export default function GeneratorPage() {
         <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-between text-xs font-semibold">
           <div className="flex items-center gap-3">
             <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-7 w-7 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm" />
-            <img src="/assets/deped-logo.png" alt="DepEd Logo" className="h-7 w-7 object-contain" />
             <span className="ml-1">DepEd Limay SHS Portal</span>
           </div>
           <Link 

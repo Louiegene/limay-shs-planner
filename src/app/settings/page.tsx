@@ -274,7 +274,6 @@ export default function SettingsPage() {
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-12 w-12 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm shrink-0" />
-            <img src="/assets/deped-logo.png" alt="DepEd Logo" className="h-12 w-12 object-contain shrink-0" />
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Curriculum Guide Configuration</h1>
               <p className="text-gray-500 text-xs sm:text-sm">Manage and export your curriculum maps without database storage requirements.</p>

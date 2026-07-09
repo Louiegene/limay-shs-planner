@@ -807,7 +807,6 @@ export default function QuizMakerPage() {
         <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-between text-xs font-semibold">
           <div className="flex items-center gap-3">
             <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-7 w-7 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm" />
-            <img src="/assets/deped-logo.png" alt="DepEd Logo" className="h-7 w-7 object-contain" />
             <span className="ml-1">DepEd Limay SHS Portal</span>
           </div>
           <Link 
@@ -853,47 +852,32 @@ export default function QuizMakerPage() {
               <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
                 API Settings
               </h3>
-              
-              <div className="space-y-3 text-xs">
+                          <div className="space-y-3 text-xs">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Gemini API Key</label>
-                  <div className="relative">
-                    <input
-                      type={showApiKey ? 'text' : 'password'}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-mono text-[11px]"
-                      placeholder="Paste AI Studio API Key..."
-                      value={apiKey}
-                      onChange={(e) => setApiKey(e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowApiKey(!showApiKey)}
-                      className="absolute right-2.5 top-2.5 text-[10px] font-bold text-slate-500 hover:text-slate-700 uppercase"
-                    >
-                      {showApiKey ? 'Hide' : 'Show'}
-                    </button>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Gemini API Status</label>
+                  <div className="p-2 border border-gray-200 rounded-lg text-xs font-semibold flex items-center justify-between min-h-[34px] bg-slate-50">
+                    {apiKey ? (
+                      <span className="text-emerald-700">🔑 Configured (Global)</span>
+                    ) : (
+                      <span className="text-red-700">⚠️ Key Missing</span>
+                    )}
                   </div>
                 </div>
 
-                <div className="flex gap-2">
-                  <div className="flex-1">
-                    <label className="block text-[10px] font-bold text-slate-550 uppercase mb-1">Model</label>
-                    <select
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-semibold"
-                      value={selectedModel}
-                      onChange={(e) => setSelectedModel(e.target.value)}
-                    >
-                      <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
-                      <option value="gemini-2.5-flash">Gemini 2.5 Flash (Thorough)</option>
-                      <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
-                    </select>
-                  </div>
-                  <button
-                    onClick={saveSettings}
-                    className="self-end bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold border border-emerald-250 py-2 px-3 rounded-lg cursor-pointer"
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Model</label>
+                  <select
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-semibold"
+                    value={selectedModel}
+                    onChange={(e) => {
+                      setSelectedModel(e.target.value);
+                      localStorage.setItem('gemini_model', e.target.value);
+                    }}
                   >
-                    Save
-                  </button>
+                    <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+                    <option value="gemini-2.5-flash">Gemini 2.5 Flash (Thorough)</option>
+                    <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                  </select>
                 </div>
               </div>
             </div>

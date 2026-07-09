@@ -901,25 +901,15 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="relative">
+            <div>
               <label className="block text-[9px] font-bold text-blue-800 uppercase mb-1">Gemini API Key</label>
-              <input
-                type={showApiKey ? 'text' : 'password'}
-                value={apiKey}
-                onChange={(e) => handleApiKeyChange(e.target.value)}
-                placeholder="Paste your Gemini API Key..."
-                className="w-full text-xs font-mono p-2 bg-white border border-blue-200 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-800 placeholder-gray-400"
-                required
-              />
-              {apiKey && (
-                <button
-                  type="button"
-                  onClick={() => setShowApiKey(!showApiKey)}
-                  className="absolute right-2 top-6 text-gray-500 hover:text-gray-700 text-[10px] font-semibold"
-                >
-                  {showApiKey ? 'Hide' : 'Show'}
-                </button>
-              )}
+              <div className="w-full text-xs p-2 bg-blue-50 border border-blue-200 rounded-lg text-blue-950 font-semibold flex items-center justify-between min-h-[34px]">
+                {apiKey ? (
+                  <span className="text-emerald-700 font-bold">🔑 Configured (Shared globally)</span>
+                ) : (
+                  <span className="text-rose-700 font-bold">⚠️ Key Missing (Set in Dashboard)</span>
+                )}
+              </div>
             </div>
 
             <div>

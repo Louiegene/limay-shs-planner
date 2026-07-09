@@ -8,6 +8,25 @@ export default function Home() {
   const [savedPlans, setSavedPlans] = useState<any[]>([]);
   const [savedExams, setSavedExams] = useState<any[]>([]);
   const [savedCurriculums, setSavedCurriculums] = useState<any[]>([]);
+  const [globalKey, setGlobalKey] = useState('');
+  const [hasKey, setHasKey] = useState(false);
+
+  useEffect(() => {
+    const key = localStorage.getItem('gemini_api_key') || '';
+    setGlobalKey(key);
+    setHasKey(!!key);
+  }, []);
+
+  const handleSaveGlobalKey = (val: string) => {
+    setGlobalKey(val);
+    if (val.trim()) {
+      localStorage.setItem('gemini_api_key', val.trim());
+      setHasKey(true);
+    } else {
+      localStorage.removeItem('gemini_api_key');
+      setHasKey(false);
+    }
+  };
 
   useEffect(() => {
     try {
@@ -49,7 +68,6 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-8 py-3 flex items-center justify-between text-xs font-semibold">
           <div className="flex items-center gap-3">
             <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-8 w-8 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm" />
-            <img src="/assets/deped-logo.png" alt="DepEd Logo" className="h-8 w-8 object-contain" />
             <span className="ml-1">Department of Education • Division of Bataan • Limay SHS</span>
           </div>
           <span className="bg-[#004A83]/30 px-2 py-0.5 rounded border border-white/10">ILAW Planner v2.0</span>
@@ -59,7 +77,8 @@ export default function Home() {
       {/* Main Content Area */}
       <div className="max-w-6xl w-full mx-auto px-6 py-12 space-y-12 flex-1 flex flex-col justify-center">
         {/* Welcome Section */}
-        <header className="text-center space-y-4 max-w-3xl mx-auto">
+        <header className="text-center space-y-4 max-w-3xl mx-auto flex flex-col items-center">
+          <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-24 w-24 object-contain bg-white rounded-full p-1 border-2 border-[#BCB47C] shadow-md mb-2 animate-fadeIn" />
           <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl">
             ILAW Teacher Co-Pilot
           </h1>
@@ -69,7 +88,7 @@ export default function Home() {
           <div className="flex justify-center gap-3">
             <button
               onClick={() => setIsTutorialOpen(true)}
-              className="bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm flex items-center gap-1.5 active:scale-95 cursor-pointer"
+              className="bg-white text-[#004A83] border border-blue-200 hover:bg-blue-50 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm flex items-center gap-1.5 active:scale-95 cursor-pointer"
             >
               Get Started Guide
             </button>
@@ -84,6 +103,45 @@ export default function Home() {
           </div>
           <div className="w-24 h-1.5 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
+
+        {/* Global API Key Setup Card */}
+        <div className="max-w-2xl mx-auto w-full bg-white border border-[#004A83]/20 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="space-y-1 text-left flex-1">
+            <h3 className="text-sm font-bold text-[#004A83] flex items-center gap-1.5">
+              <span>🔑 Global Gemini API Key Setup</span>
+              {hasKey ? (
+                <span className="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-emerald-300">Active</span>
+              ) : (
+                <span className="bg-amber-105 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-amber-300 animate-pulse">Required</span>
+              )}
+            </h3>
+            <p className="text-[11px] text-gray-500 font-medium leading-relaxed">
+              Configure your Google Gemini API Key here once. It will be shared globally across the lesson planner, slides, sheets, and exam makers.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            <input
+              type="password"
+              placeholder="Paste Gemini API Key..."
+              value={globalKey}
+              onChange={(e) => handleSaveGlobalKey(e.target.value)}
+              className="p-2 border border-gray-300 rounded-xl text-xs w-full md:w-60 bg-white focus:ring-1 focus:ring-[#004A83] focus:border-transparent outline-none shadow-inner font-mono"
+            />
+            {hasKey && (
+              <button
+                onClick={() => {
+                  localStorage.removeItem('gemini_api_key');
+                  setGlobalKey('');
+                  setHasKey(false);
+                }}
+                className="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold px-3 py-2 rounded-xl border border-red-200 transition-colors"
+                title="Clear global key"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        </div>
 
         {/* Action Blocks */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto w-full pt-4">

@@ -442,7 +442,6 @@ export default function ActivitySheetsPage() {
         <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-between text-xs font-semibold">
           <div className="flex items-center gap-3">
             <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-7 w-7 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm" />
-            <img src="/assets/deped-logo.png" alt="DepEd Logo" className="h-7 w-7 object-contain" />
             <span className="ml-1">DepEd Limay SHS Portal</span>
           </div>
           <Link 
@@ -530,35 +529,13 @@ export default function ActivitySheetsPage() {
               <h3 className="text-xs font-bold text-gray-700 uppercase tracking-wide border-b pb-2">Gemini API Configuration</h3>
               
               <div className="space-y-1">
-                <div className="flex justify-between items-center">
-                  <label className="block text-[11px] font-semibold text-gray-600">Gemini API Key</label>
-                  <a
-                    href="https://aistudio.google.com/app/apikey"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[9px] font-bold text-emerald-600 hover:text-emerald-700 underline"
-                  >
-                    Get Free Key
-                  </a>
-                </div>
-                <div className="relative">
-                  <input
-                    type={showApiKey ? 'text' : 'password'}
-                    value={apiKey}
-                    onChange={(e) => {
-                      setApiKey(e.target.value);
-                      localStorage.setItem('gemini_api_key', e.target.value);
-                    }}
-                    placeholder="Enter your Gemini API Key"
-                    className="w-full p-2 border border-gray-300 rounded-lg text-xs bg-white pr-10 outline-none focus:ring-1 focus:ring-emerald-500 focus:border-transparent font-medium"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowApiKey(!showApiKey)}
-                    className="absolute right-2 top-2 text-gray-400 hover:text-gray-600 text-[10px] font-bold cursor-pointer"
-                  >
-                    {showApiKey ? 'Hide' : 'Show'}
-                  </button>
+                <label className="block text-[11px] font-semibold text-gray-600">Gemini API Status</label>
+                <div className="p-2 border border-gray-200 rounded-lg text-xs font-semibold flex items-center justify-between min-h-[34px] bg-slate-50">
+                  {apiKey ? (
+                    <span className="text-emerald-700">🔑 Configured (Global)</span>
+                  ) : (
+                    <span className="text-red-700">⚠️ Key Missing</span>
+                  )}
                 </div>
               </div>
 
