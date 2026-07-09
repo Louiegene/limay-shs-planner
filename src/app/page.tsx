@@ -84,7 +84,7 @@ export default function Home() {
         <header className="text-center space-y-4 max-w-3xl mx-auto flex flex-col items-center">
           <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-24 w-24 object-contain mb-2 animate-fadeIn" />
           <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl">
-            Project L.I.G.H.T.
+            Limay SHS Project L.I.G.H.T.
           </h1>
           <p className="text-xs font-bold text-gray-500 uppercase tracking-widest -mt-1">
             Lesson Innovation and Generative Hub for Teachers
@@ -129,11 +129,11 @@ export default function Home() {
         </header>
 
         {/* Localized Greeting Banner */}
-        <div className="text-center max-w-2xl mx-auto w-full space-y-1 bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
-          <p className="text-xs sm:text-sm font-bold text-[#004A83]">
+        <div className="text-center max-w-3xl mx-auto w-full space-y-2 bg-white border border-slate-100 rounded-3xl p-6 md:p-8 shadow-sm animate-fadeIn">
+          <p className="text-base sm:text-lg md:text-2xl font-extrabold text-[#004A83] tracking-wide">
             Good day, Teacher! Welcome back to Project L.I.G.H.T.
           </p>
-          <p className="text-[11px] text-gray-500 font-medium">
+          <p className="text-[11px] sm:text-xs md:text-sm text-gray-500 font-semibold leading-relaxed max-w-xl mx-auto">
             What are we shifting off your plate today? Let's get you back to doing what you love.
           </p>
         </div>
