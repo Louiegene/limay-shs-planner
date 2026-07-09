@@ -884,63 +884,6 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-8">
-        {/* [BLOCK A] API Configuration */}
-        <div className="bg-[#EBF8FF] border border-[#BEE3F8] rounded-xl p-5 shadow-sm space-y-3">
-          <div className="flex items-start gap-3">
-            <div className="p-2 bg-blue-100 rounded-lg text-blue-700 mt-0.5">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25z" />
-              </svg>
-            </div>
-            <div className="space-y-1">
-              <h3 className="font-bold text-blue-900 text-sm">Gemini API Configuration</h3>
-              <p className="text-xs text-blue-800 leading-relaxed">
-                To use this generator, please provide your own Google Gemini API Key. Your key is stored securely in your browser's local storage and is never sent to our servers.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[9px] font-bold text-blue-800 uppercase mb-1">Gemini API Key</label>
-              <div className="w-full text-xs p-2 bg-blue-50 border border-blue-200 rounded-lg text-blue-950 font-semibold flex items-center justify-between min-h-[34px]">
-                {apiKey ? (
-                  <span className="text-emerald-700 font-bold">🔑 Configured (Shared globally)</span>
-                ) : (
-                  <span className="text-rose-700 font-bold">⚠️ Key Missing (Set in Dashboard)</span>
-                )}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[9px] font-bold text-blue-800 uppercase mb-1">Gemini Model (Auto-Detected)</label>
-              <div className="w-full text-xs p-2 bg-blue-50 border border-blue-200 rounded-lg text-blue-900 font-semibold flex items-center justify-between min-h-[34px]">
-                <span>
-                  {isDetecting ? '🔍 Scanning models...' : 
-                   selectedModel === 'gemini-2.5-flash-lite' ? '⚡ Gemini 2.5 Flash Lite (Fastest Free)' :
-                   selectedModel === 'gemini-2.0-flash-lite' ? '⚡ Gemini 2.0 Flash Lite (Fast Free)' :
-                   selectedModel === 'gemini-2.0-flash' ? '⚙️ Gemini 2.0 Flash (Stable Free)' :
-                   selectedModel === 'gemini-3-flash' || selectedModel === 'gemini-3-flash-preview' ? '✨ Gemini 3 Flash (Preview)' :
-                   '📄 Gemini Flash (Latest)'}
-                </span>
-                <span className="text-[10px] bg-blue-200 text-blue-800 px-1.5 py-0.5 rounded font-mono">
-                  {selectedModel}
-                </span>
-              </div>
-            </div>
-          </div>
-          
-          <div className="pt-1">
-            <a
-              href="https://aistudio.google.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[10px] text-blue-600 hover:underline hover:text-blue-800 leading-tight font-medium"
-            >
-              Need a key? Get a free API key from <span className="font-bold">Google AI Studio</span>
-            </a>
-          </div>
-        </div>
 
         {/* [BLOCK B] Weekly Lesson Details & Intentions */}
         <div className="bg-white border-l-4 border-l-[#22543D] border border-gray-200 rounded-xl shadow-sm p-6 space-y-6">

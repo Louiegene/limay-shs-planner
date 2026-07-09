@@ -10,11 +10,15 @@ export default function Home() {
   const [savedCurriculums, setSavedCurriculums] = useState<any[]>([]);
   const [globalKey, setGlobalKey] = useState('');
   const [hasKey, setHasKey] = useState(false);
+  const [showApiKeyModal, setShowApiKeyModal] = useState(false);
 
   useEffect(() => {
     const key = localStorage.getItem('gemini_api_key') || '';
     setGlobalKey(key);
     setHasKey(!!key);
+    if (!key) {
+      setShowApiKeyModal(true);
+    }
   }, []);
 
   const handleSaveGlobalKey = (val: string) => {
@@ -116,17 +120,16 @@ export default function Home() {
               )}
             </h3>
             <p className="text-[11px] text-gray-500 font-medium leading-relaxed">
-              Configure your Google Gemini API Key here once. It will be shared globally across the lesson planner, slides, sheets, and exam makers.
+              Your Google Gemini API Key is configured and shared across all generators. You can view or change it here anytime.
             </p>
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
-            <input
-              type="password"
-              placeholder="Paste Gemini API Key..."
-              value={globalKey}
-              onChange={(e) => handleSaveGlobalKey(e.target.value)}
-              className="p-2 border border-gray-300 rounded-xl text-xs w-full md:w-60 bg-white focus:ring-1 focus:ring-[#004A83] focus:border-transparent outline-none shadow-inner font-mono"
-            />
+            <button
+              onClick={() => setShowApiKeyModal(true)}
+              className="bg-[#004A83] hover:bg-[#003762] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer active:scale-95 flex items-center justify-center min-h-[34px]"
+            >
+              Configure / Change Key
+            </button>
             {hasKey && (
               <button
                 onClick={() => {
@@ -134,7 +137,7 @@ export default function Home() {
                   setGlobalKey('');
                   setHasKey(false);
                 }}
-                className="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold px-3 py-2 rounded-xl border border-red-200 transition-colors"
+                className="bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold px-3 py-2 rounded-xl border border-red-200 transition-colors flex items-center justify-center min-h-[34px]"
                 title="Clear global key"
               >
                 Clear
@@ -498,6 +501,77 @@ export default function Home() {
               >
                 Ok, Understood!
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Global API Key Onboarding Modal */}
+      {showApiKeyModal && (
+        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl border border-slate-100 flex flex-col items-center text-center space-y-6 relative">
+            {/* Close button (only visible if a key is already saved) */}
+            {hasKey && (
+              <button
+                type="button"
+                onClick={() => setShowApiKeyModal(false)}
+                className="absolute right-4 top-4 p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            )}
+
+            <div className="bg-blue-50 p-4 rounded-full shadow-inner text-[#004A83]">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-12 h-12">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25z" />
+              </svg>
+            </div>
+
+            <div className="space-y-2">
+              <h2 className="text-xl font-bold text-gray-800 uppercase tracking-wide">Enter Gemini API Key</h2>
+              <p className="text-xs text-gray-500 font-medium leading-relaxed">
+                Welcome to Limay SHS ILAW Teacher Co-Pilot. Please provide your Google Gemini API Key to unlock all lesson planning, presentation slides, student sheets, and exam makers.
+              </p>
+              <p className="text-[10px] text-gray-400">
+                Your key is saved 100% locally in your browser storage and is never sent to external servers.
+              </p>
+            </div>
+
+            <div className="w-full space-y-4">
+              <input
+                type="password"
+                placeholder="Paste Gemini API Key..."
+                value={globalKey}
+                onChange={(e) => handleSaveGlobalKey(e.target.value)}
+                className="w-full p-3 border border-gray-300 rounded-xl text-xs font-mono bg-slate-50 focus:ring-2 focus:ring-[#004A83] focus:border-transparent outline-none shadow-inner"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (globalKey.trim()) {
+                    localStorage.setItem('gemini_api_key', globalKey.trim());
+                    setHasKey(true);
+                    setShowApiKeyModal(false);
+                  }
+                }}
+                disabled={!globalKey.trim()}
+                className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-colors active:scale-95 text-xs flex items-center justify-center gap-1.5 disabled:bg-slate-300 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <span>Unlock Platform</span>
+              </button>
+              <div className="text-[10.5px] text-gray-500 font-semibold">
+                Don't have a key?{' '}
+                <a
+                  href="https://aistudio.google.com/app/apikey"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-amber-805 hover:underline font-bold text-[#004A83]"
+                >
+                  Get a free key from Google AI Studio
+                </a>
+              </div>
             </div>
           </div>
         </div>
