@@ -203,6 +203,23 @@ export default function Home() {
                       <div className="flex gap-1 shrink-0">
                         <Link 
                           href="/generator" 
+                          onClick={() => {
+                            const data = plan.lesson_data;
+                            if (data) {
+                              localStorage.setItem('form_nameOfLesson', data.header?.lesson_title || '');
+                              localStorage.setItem('form_learningArea', data.header?.learning_area || '');
+                              localStorage.setItem('form_designedByTeacher', data.header?.teachers || '');
+                              localStorage.setItem('form_gradeLevel', data.header?.grade_level_section || '');
+                              localStorage.setItem('form_noOfSessions', String(data.header?.no_of_sessions || 4));
+                              localStorage.setItem('form_mediumOfInstruction', data.header?.medium_of_instruction || '');
+                              localStorage.setItem('form_learningCompetency', data.header?.learning_competency || '');
+                              localStorage.setItem('form_contentStandards', data.header?.content_standards || '');
+                              localStorage.setItem('form_performanceStandards', data.header?.performance_standards || '');
+                              localStorage.setItem('form_generalObjectives', data.header?.general_objectives || '');
+                              localStorage.setItem('form_learnerContext', data.header?.learner_context || '');
+                              localStorage.setItem('form_additionalInstructions', data.header?.additional_instructions || '');
+                            }
+                          }}
                           className="bg-white hover:bg-slate-100 text-slate-700 font-bold p-1 rounded border border-slate-200 transition-colors flex items-center justify-center w-6 h-6"
                           title="Open Generator"
                         >

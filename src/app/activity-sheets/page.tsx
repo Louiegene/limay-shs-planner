@@ -454,7 +454,7 @@ export default function ActivitySheetsPage() {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-8 py-10 space-y-10">
+      <div className="max-w-[1600px] mx-auto px-6 py-10 space-y-10">
         <header className="text-center space-y-3">
           <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl flex items-center justify-center gap-3">
             Create Activity & Worksheets
@@ -471,7 +471,7 @@ export default function ActivitySheetsPage() {
           <div className="flex items-center gap-2 text-[#004A83] font-bold uppercase tracking-wider text-[11px]">
             <span className="flex h-2 w-2 relative">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-505"></span>
             </span>
             🚀 New Feature: Direct PDF Processing & Live Document Previews
           </div>
@@ -483,9 +483,9 @@ export default function ActivitySheetsPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           {/* Controls Column */}
-          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-6">
+          <div className="lg:col-span-1 bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-6">
             <h2 className="text-lg font-bold text-gray-800 border-b pb-2">Select ILAW Lesson Plan</h2>
 
             {/* Selection Options */}
@@ -754,7 +754,7 @@ export default function ActivitySheetsPage() {
           </div>
 
           {/* List and Details Column */}
-          <div className="space-y-6">
+          <div className="lg:col-span-2 space-y-6">
             {selectedPlan && (
               <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
                 <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wide border-b pb-2">Active Plan Details</h3>
@@ -777,8 +777,22 @@ export default function ActivitySheetsPage() {
                 </div>
               </div>
             )}
-          </div>
-        </div>
+
+            {!generatedContent && (
+              <div className="bg-white rounded-xl p-16 border-2 border-dashed border-slate-200 shadow-sm flex flex-col items-center justify-center text-center space-y-4 min-h-[400px]">
+                <div className="bg-blue-50 p-4 rounded-full shadow-sm text-[#004A83]">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-10 h-10">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-gray-700">No Activity Sheets Drafted</h3>
+                  <p className="text-xs text-gray-500 max-w-sm mx-auto mt-1 leading-normal">
+                    Select a generated lesson plan, choose a worksheet/activity type, and hit **Draft Worksheet** to see the interactive student material loaded here.
+                  </p>
+                </div>
+              </div>
+            )}
 
         {/* Preview Output Section */}
         {generatedContent && (
@@ -894,7 +908,9 @@ export default function ActivitySheetsPage() {
             </div>
           </div>
         )}
-      </div>
+      </div> {/* Closes right column lg:col-span-2 */}
+    </div> {/* Closes grid grid-cols-1 lg:grid-cols-3 */}
+  </div> {/* Closes main container max-w-[1600px] */}
 
       {/* Loading Modal Overlay */}
       {generating && (

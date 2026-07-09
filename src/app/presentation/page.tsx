@@ -1205,7 +1205,7 @@ export default function PresentationPage() {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-8 py-10 space-y-10">
+      <div className="max-w-[1600px] mx-auto px-6 py-10 space-y-10">
         <header className="text-center space-y-3">
           <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl flex items-center justify-center gap-3">
             Create PowerPoint Deck
@@ -1234,9 +1234,9 @@ export default function PresentationPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           {/* Controls Column */}
-          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-6">
+          <div className="lg:col-span-1 bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-6">
             <h2 className="text-lg font-bold text-gray-800 border-b pb-2">Generate Presentation</h2>
 
             {/* Entry Mode Toggle */}
@@ -1435,7 +1435,7 @@ export default function PresentationPage() {
           </div>
 
           {/* Details & List Column */}
-          <div className="space-y-6">
+          <div className="lg:col-span-2 space-y-6">
             {/* selected plan info card */}
             {selectedPlan && (
               <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
@@ -1498,8 +1498,6 @@ export default function PresentationPage() {
                 </div>
               )}
             </div>
-        </div>
-      </div>
 
         {/* Widescreen Interactive Slide Preview Pane */}
         {generatedSlides.length > 0 && (
@@ -1606,7 +1604,9 @@ export default function PresentationPage() {
             </div>
           </div>
         )}
-      </div>
+      </div> {/* Closes right column lg:col-span-2 */}
+    </div> {/* Closes grid grid-cols-1 lg:grid-cols-3 */}
+  </div> {/* Closes main container max-w-[1600px] */}
 
       {/* Generator Loading Modal */}
       {generating && (
