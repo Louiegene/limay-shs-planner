@@ -821,11 +821,12 @@ export default function QuizMakerPage() {
       <div className="max-w-[1600px] mx-auto px-6 py-10 space-y-8">
         {/* Page Title */}
         <header className="text-center space-y-2">
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-4xl">
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-4xl flex items-center justify-center gap-3">
             Quiz & Exam Maker
+            <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-250 normal-case tracking-normal">Preview</span>
           </h1>
           <p className="text-xs sm:text-sm text-gray-600 font-medium max-w-2xl mx-auto">
-            Design highly aligned, curriculum-based student quizzes, summative exams, and term examinations from ILAW lesson plans using Gemini AI.
+            Design highly aligned, curriculum-based student quizzes, summative exams, and term examinations from ILAW lesson plans using Gemini AI. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development: this feature may generate inaccurate output)</span>
           </p>
           <div className="w-20 h-1 bg-[#004A83] mx-auto rounded-full mt-3"></div>
         </header>

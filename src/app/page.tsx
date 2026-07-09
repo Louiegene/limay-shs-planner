@@ -125,9 +125,12 @@ export default function Home() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-800">Create Presentation</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-gray-800">Create Presentation</h2>
+              <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-250">Preview</span>
+            </div>
             <p className="text-gray-500 text-sm leading-relaxed">
-              Generate formatted presentation slides and lecture decks tailored to your lesson plan's objectives.
+              Generate formatted presentation slides and lecture decks. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development; may generate inaccurate output)</span>
             </p>
           </Link>
 
@@ -140,9 +143,12 @@ export default function Home() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-800">Create Activity Sheets</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-gray-800">Create Activity Sheets</h2>
+              <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-250">Preview</span>
+            </div>
             <p className="text-gray-500 text-sm leading-relaxed">
-              Draft session-by-session student worksheets, performance tasks, and interactive activity sheets.
+              Draft session-by-session student worksheets, performance tasks, and active activity sheets. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development; may generate inaccurate output)</span>
             </p>
           </Link>
 
@@ -155,9 +161,12 @@ export default function Home() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.03 0 1.9.693 2.166 1.638m-7.332 0A2.25 2.25 0 0 0 5.25 6v13.5A2.25 2.25 0 0 0 7.5 21.75h9a2.25 2.25 0 0 0 2.25-2.25V6.75m-11.25 0h.008v.008H6.75V6.75Z" />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-800">Quiz & Exam Maker</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-gray-800">Quiz & Exam Maker</h2>
+              <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-250">Preview</span>
+            </div>
             <p className="text-gray-500 text-sm leading-relaxed">
-              Draft official student quizzes, summative tests, and periodical exams with TOS and Answer Keys.
+              Draft official student quizzes, summative tests, and periodical exams with TOS and Answer Keys. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development; may generate inaccurate output)</span>
             </p>
           </Link>
         </div>

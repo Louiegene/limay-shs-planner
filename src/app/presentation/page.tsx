@@ -1206,11 +1206,12 @@ export default function PresentationPage() {
 
       <div className="max-w-4xl mx-auto px-8 py-10 space-y-10">
         <header className="text-center space-y-3">
-          <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl">
+          <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl flex items-center justify-center gap-3">
             Create PowerPoint Deck
+            <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-250 normal-case tracking-normal">Preview</span>
           </h1>
           <p className="text-sm sm:text-base text-gray-600 font-medium leading-relaxed">
-            Upload a generated ILAW lesson plan JSON file or select a drafted plan from your browser database to auto-generate fully formatted slides.
+            Upload a generated ILAW lesson plan JSON file or select a drafted plan from your browser database to auto-generate fully formatted slides. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development: this feature may generate inaccurate output)</span>
           </p>
           <div className="w-24 h-1 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
