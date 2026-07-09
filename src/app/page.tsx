@@ -92,18 +92,10 @@ export default function Home() {
           <div className="flex justify-center gap-3">
             <button
               onClick={() => setIsTutorialOpen(true)}
-              className="bg-white text-[#004A83] border border-blue-200 hover:bg-blue-50 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm flex items-center gap-1.5 active:scale-95 cursor-pointer"
+              className="bg-white text-[#004A83] border border-blue-200 hover:bg-blue-50 px-6 py-3 rounded-xl text-sm font-bold transition-all shadow-md flex items-center gap-1.5 active:scale-95 cursor-pointer"
             >
-              Get Started Guide
+              🚀 Get Started Guide
             </button>
-            <a 
-              href="https://www.deped.gov.ph/strengthened-shs-program/?_gl=1*wi468w*_ga*MTQ3MzU0NDI2My4xNzgzMjYzNDI1*_ga_W56M66QXKT*czE3ODMyNjM0MjQkbzEkZzAkdDE3ODMyNjM0MjQkajYwJGwwJGgw#/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm flex items-center gap-1.5 active:scale-95 cursor-pointer"
-            >
-              Strengthened SHS Program
-            </a>
           </div>
           <div className="w-24 h-1.5 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
@@ -242,7 +234,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             {/* Column 1: Saved Lesson Plans */}
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-emerald-800 border-b border-emerald-50 pb-2">
@@ -394,6 +386,34 @@ export default function Home() {
                 </div>
               )}
             </div>
+
+            {/* Column 4: Quick Links */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-blue-800 border-b border-blue-50 pb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 text-[#004A83]">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
+                </svg>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#004A83]">Quick Links</h3>
+              </div>
+              <div className="space-y-2">
+                <a 
+                  href="https://www.deped.gov.ph/strengthened-shs-program/?_gl=1*wi468w*_ga*MTQ3MzU0NDI2My4xNzgzMjYzNDI1*_ga_W56M66QXKT*czE3ODMyNjM0MjQkbzEkZzAkdDE3ODMyNjM0MjQkajYwJGwwJGgw#/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-2 rounded-xl text-[11px] font-bold transition-all shadow-sm flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer text-center w-full min-h-[34px]"
+                >
+                  Strengthened SHS Program
+                </a>
+                <a 
+                  href="https://aistudio.google.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 px-3 py-2 rounded-xl text-[11px] font-bold transition-all shadow-sm flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer text-center w-full min-h-[34px]"
+                >
+                  Google AI Studio Portal
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -404,18 +424,17 @@ export default function Home() {
         <div className="font-semibold text-gray-500">Developed by Louiegene T. Donato, ICT Coordinator</div>
       </footer>
 
-      {/* Tutorial Modal */}
       {isTutorialOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full p-8 overflow-y-auto max-h-[90vh] flex flex-col">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-6xl w-full p-8 overflow-y-auto max-h-[95vh] flex flex-col">
             <div className="border-b border-gray-100 pb-4 text-center">
-              <h2 className="text-2xl font-extrabold text-emerald-850 uppercase tracking-wide text-emerald-800">
-                ILAW Planner Setup & User Guide
+              <h2 className="text-2xl font-extrabold uppercase tracking-wide text-[#004A83]">
+                ILAW Planner Setup & Complete User Guide
               </h2>
-              <p className="text-xs text-gray-500 mt-1">Get your digital assistant ready and draft official lesson plans in three simple steps.</p>
+              <p className="text-xs text-gray-500 mt-1">Get your digital assistant ready and draft official lesson plans and classroom assets in four simple steps.</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-6 overflow-y-auto flex-1">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 py-6 overflow-y-auto flex-1">
               {/* Step 1 */}
               <div className="space-y-3 bg-blue-50/40 p-5 rounded-2xl border border-blue-100 text-xs flex flex-col justify-between">
                 <div className="space-y-3">
@@ -433,7 +452,7 @@ export default function Home() {
                       <li>Sign in using your Google (Gmail) account.</li>
                       <li>Click <strong>Get API key</strong> in the sidebar.</li>
                       <li>Select <strong>Create API key</strong>, then copy the key.</li>
-                      <li>Paste this key into the <strong>Gemini API Key</strong> field on Settings or Generator.</li>
+                      <li>Click **Configure / Change Key** on the dashboard and paste this key.</li>
                     </ol>
                   </div>
                 </div>
@@ -472,24 +491,48 @@ export default function Home() {
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
                     <span className="h-6 w-6 rounded-full bg-purple-100 text-purple-800 font-bold text-xs flex items-center justify-center">3</span>
-                    <h3 className="font-bold uppercase text-purple-900 tracking-wide">Draft & Print Plans</h3>
+                    <h3 className="font-bold uppercase text-purple-900 tracking-wide">Draft ILAW Lesson Plans</h3>
                   </div>
                   <p className="text-[11px] text-gray-650 leading-normal">
-                    Generate multi-session daily lesson plans aligned with DepEd DO 3 s.2026 guidelines using the interactive generation form.
+                    Generate daily lesson plans aligned with DepEd DO 3 s.2026 guidelines using the interactive generation form.
                   </p>
                   <div className="bg-white/80 p-2.5 rounded-lg border border-purple-200/50 space-y-1.5 text-[10.5px]">
-                    <span className="font-semibold text-purple-950 block">Quick Steps:</span>
+                    <span className="font-semibold text-purple-955 block">Quick Steps:</span>
                     <ol className="list-decimal pl-4 text-gray-600 space-y-1 text-[10px]">
                       <li>Open the <Link href="/generator" className="text-purple-600 hover:underline font-semibold" onClick={() => setIsTutorialOpen(false)}>Lesson Planner</Link> form.</li>
                       <li>Select your saved subject, week, and quarter—the correct competencies will load automatically.</li>
-                      <li>Set options (Learner Context summary, cross-curricular integrations, reference matrix).</li>
-                      <li>Click <strong>Draft ILAW Matrix (AI)</strong>.</li>
-                      <li>Check the preview, edit if needed, and hit <strong>Print</strong> (top right).</li>
+                      <li>Choose options (Learner Context context cohort options, cross-curricular integrations, reference matrix).</li>
+                      <li>Click <strong>Draft ILAW Matrix (AI)</strong>. Check the preview modal, edit if needed, and hit <strong>Print</strong>.</li>
                     </ol>
                   </div>
                 </div>
                 <p className="text-[10px] text-gray-500 italic mt-2 border-t border-purple-100/50 pt-2">
-                  <strong>Format Tip:</strong> Plans are perfectly formatted to fit <strong>Long Legal Landscape (8.5 x 13)</strong> paper size.
+                  <strong>Format Tip:</strong> Daily lesson plans are perfectly formatted to fit <strong>Long Legal Landscape (8.5 x 13)</strong> paper size for official submission.
+                </p>
+              </div>
+
+              {/* Step 4 */}
+              <div className="space-y-3 bg-rose-50/40 p-5 rounded-2xl border border-rose-100 text-xs flex flex-col justify-between">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <span className="h-6 w-6 rounded-full bg-rose-100 text-rose-800 font-bold text-xs flex items-center justify-center">4</span>
+                    <h3 className="font-bold uppercase text-rose-900 tracking-wide">Classroom Assets</h3>
+                  </div>
+                  <p className="text-[11px] text-gray-650 leading-normal">
+                    Generate PowerPoint slides, activity worksheets, and summative quizzes/exams with TOS, using the plans you already created.
+                  </p>
+                  <div className="bg-white/80 p-2.5 rounded-lg border border-rose-200/50 space-y-1.5 text-[10.5px]">
+                    <span className="font-semibold text-rose-955 block">Quick Steps:</span>
+                    <ol className="list-decimal pl-4 text-gray-600 space-y-1 text-[10px]">
+                      <li>From the dashboard, choose **Create Presentation**, **Create Activity Sheets**, or **Quiz & Exam Maker**.</li>
+                      <li>Select your active lesson draft from the dropdown.</li>
+                      <li>For quizzes, specify number of questions and cognitive levels.</li>
+                      <li>Click **Generate Preview** to view the live rendering, then print or download instantly.</li>
+                    </ol>
+                  </div>
+                </div>
+                <p className="text-[10px] text-gray-500 italic mt-2 border-t border-rose-100/50 pt-2">
+                  <strong>Efficiency Tip:</strong> Reuse your drafted lesson plan data to generate all classroom assets in seconds without typing anything twice!
                 </p>
               </div>
             </div>
