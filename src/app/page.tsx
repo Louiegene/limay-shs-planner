@@ -97,13 +97,33 @@ export default function Home() {
               Less time prepping, more time teaching.
             </span>
           </div>
-          <div className="flex justify-center gap-3">
+          <div className="flex flex-col items-center gap-3">
             <button
               onClick={() => setIsTutorialOpen(true)}
               className="bg-white text-[#004A83] border border-blue-200 hover:bg-blue-50 px-6 py-3 rounded-xl text-sm font-bold transition-all shadow-md flex items-center gap-1.5 active:scale-95 cursor-pointer"
             >
               🚀 Get Started Guide
             </button>
+            
+            {/* Quick Links Section under the Guide */}
+            <div className="flex flex-wrap justify-center gap-3 mt-1.5">
+              <a 
+                href="https://www.deped.gov.ph/strengthened-shs-program/?_gl=1*wi468w*_ga*MTQ3MzU0NDI2My4xNzgzMjYzNDI1*_ga_W56M66QXKT*czE3ODMyNjM0MjQkbzEkZzAkdDE3ODMyNjM0MjQkajYwJGwwJGgw#/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1 cursor-pointer"
+              >
+                🔗 Strengthened SHS Program
+              </a>
+              <a 
+                href="https://aistudio.google.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1 cursor-pointer"
+              >
+                🔑 Google AI Studio Portal
+              </a>
+            </div>
           </div>
           <div className="w-24 h-1.5 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
@@ -252,7 +272,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Column 1: Saved Lesson Plans */}
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-emerald-800 border-b border-emerald-50 pb-2">
@@ -403,34 +423,6 @@ export default function Home() {
                   })}
                 </div>
               )}
-            </div>
-
-            {/* Column 4: Quick Links */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 text-blue-800 border-b border-blue-50 pb-2">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 text-[#004A83]">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
-                </svg>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#004A83]">Quick Links</h3>
-              </div>
-              <div className="space-y-2">
-                <a 
-                  href="https://www.deped.gov.ph/strengthened-shs-program/?_gl=1*wi468w*_ga*MTQ3MzU0NDI2My4xNzgzMjYzNDI1*_ga_W56M66QXKT*czE3ODMyNjM0MjQkbzEkZzAkdDE3ODMyNjM0MjQkajYwJGwwJGgw#/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-2 rounded-xl text-[11px] font-bold transition-all shadow-sm flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer text-center w-full min-h-[34px]"
-                >
-                  Strengthened SHS Program
-                </a>
-                <a 
-                  href="https://aistudio.google.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 px-3 py-2 rounded-xl text-[11px] font-bold transition-all shadow-sm flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer text-center w-full min-h-[34px]"
-                >
-                  Google AI Studio Portal
-                </a>
-              </div>
             </div>
           </div>
         </div>
