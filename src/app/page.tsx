@@ -82,7 +82,7 @@ export default function Home() {
       <div className="max-w-6xl w-full mx-auto px-6 py-12 space-y-12 flex-1 flex flex-col justify-center">
         {/* Welcome Section */}
         <header className="text-center space-y-4 max-w-3xl mx-auto flex flex-col items-center">
-          <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-24 w-24 object-contain bg-white rounded-full p-1 border-2 border-[#BCB47C] shadow-md mb-2 animate-fadeIn" />
+          <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-24 w-24 object-contain mb-2 animate-fadeIn" />
           <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl">
             ILAW Teacher Co-Pilot
           </h1>
