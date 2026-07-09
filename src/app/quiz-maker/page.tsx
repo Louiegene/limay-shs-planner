@@ -803,15 +803,15 @@ export default function QuizMakerPage() {
   return (
     <main className="min-h-screen bg-slate-50 text-gray-900 pb-16">
       {/* Top Header Navigation */}
-      <div className="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-white shadow-md">
+      <div className="bg-gradient-to-r from-[#004A83] via-[#003762] to-[#BCB47C] text-white shadow-md">
         <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-between text-xs font-semibold">
           <div className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span className="inline-block h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span>DepEd Limay SHS Portal</span>
           </div>
           <Link 
             href="/"
-            className="hover:text-emerald-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-emerald-900/40 hover:bg-emerald-900/80"
+            className="hover:text-amber-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-[#004A83]/40 hover:bg-[#004A83]/80"
           >
             ← Back to Dashboard
           </Link>
@@ -821,13 +821,13 @@ export default function QuizMakerPage() {
       <div className="max-w-[1600px] mx-auto px-6 py-10 space-y-8">
         {/* Page Title */}
         <header className="text-center space-y-2">
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#1E7E34] uppercase drop-shadow-sm sm:text-4xl">
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-4xl">
             Quiz & Exam Maker
           </h1>
           <p className="text-xs sm:text-sm text-gray-600 font-medium max-w-2xl mx-auto">
             Design highly aligned, curriculum-based student quizzes, summative exams, and term examinations from ILAW lesson plans using Gemini AI.
           </p>
-          <div className="w-20 h-1 bg-[#1E7E34] mx-auto rounded-full mt-3"></div>
+          <div className="w-20 h-1 bg-[#004A83] mx-auto rounded-full mt-3"></div>
         </header>
 
         {/* Global Notifications */}
@@ -1320,7 +1320,7 @@ export default function QuizMakerPage() {
                   type="button"
                   disabled={generating}
                   onClick={handleGenerateQuiz}
-                  className="w-full bg-[#1E7E34] text-white hover:bg-emerald-800 py-3 rounded-xl font-bold shadow-md transition-all active:scale-98 disabled:bg-slate-300 cursor-pointer flex items-center justify-center gap-2 text-sm"
+                  className="w-full bg-[#004A83] text-white hover:bg-emerald-700 py-3 rounded-xl font-bold shadow-md transition-all active:scale-98 disabled:bg-slate-300 cursor-pointer flex items-center justify-center gap-2 text-sm"
                 >
                   {generating ? (
                     <>
@@ -1363,7 +1363,7 @@ export default function QuizMakerPage() {
             {!generating && generatedContent && (
               <div className="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden flex flex-col min-h-[500px]">
                 {/* Header Action Toolbar */}
-                <div className="bg-[#1E7E34] px-6 py-4 flex flex-col sm:flex-row gap-3 justify-between items-center shrink-0 border-b border-emerald-800">
+                <div className="bg-[#004A83] px-6 py-4 flex flex-col sm:flex-row gap-3 justify-between items-center shrink-0 border-b border-emerald-800">
                   <div className="flex items-center gap-2 text-white">
                     <span className="p-1 bg-emerald-700 rounded text-emerald-100">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
@@ -1469,7 +1469,7 @@ export default function QuizMakerPage() {
               </div>
               <div className="w-full bg-slate-150 h-2 rounded-full overflow-hidden border border-slate-200/50">
                 <div 
-                  className="bg-[#1E7E34] h-full rounded-full transition-all duration-300 ease-out shadow-sm"
+                  className="bg-[#004A83] h-full rounded-full transition-all duration-300 ease-out shadow-sm"
                   style={{ width: `${progress}%` }}
                 ></div>
               </div>

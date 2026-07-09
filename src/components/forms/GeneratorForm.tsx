@@ -52,7 +52,9 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const [contentStandards, setContentStandards] = useState('');
   const [performanceStandards, setPerformanceStandards] = useState('');
   const [generalObjectives, setGeneralObjectives] = useState('');
-  const [learnerContext, setLearnerContext] = useState("I observe that my students show strong interest in practical hands-on activities, though some face learning barriers due to limited device access. Recently, they respond well to visual coding demonstrations but require guided scaffolding.");
+  const [learnerContext, setLearnerContext] = useState("Mixed readiness levels; visual & hands-on");
+  const [contextSelection, setContextSelection] = useState("Mixed readiness levels; visual & hands-on");
+  const [customContext, setCustomContext] = useState("");
   const [additionalInstructions, setAdditionalInstructions] = useState('');
 
   // Part 3: Learning Resources Matrix (Checkboxes)
@@ -235,7 +237,26 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
     const savedGenObj = localStorage.getItem('form_generalObjectives');
     if (savedGenObj) setGeneralObjectives(savedGenObj);
     const savedContext = localStorage.getItem('form_learnerContext');
-    if (savedContext) setLearnerContext(savedContext);
+    if (savedContext) {
+      setLearnerContext(savedContext);
+      const predefined = [
+        "Mixed readiness levels; visual & hands-on",
+        "Highly engaged/Fast learners",
+        "Requires scaffolding/Struggles with reading",
+        "Active/Social learners (Group-oriented)",
+        "Inclusive/Diverse learning needs",
+        "Short attention spans (Needs chunking)",
+        "Tech-savvy/Motivated by multimedia",
+        "Quiet/Reserved (Needs encouragement)"
+      ];
+      if (predefined.includes(savedContext)) {
+        setContextSelection(savedContext);
+        setCustomContext("");
+      } else {
+        setContextSelection("other");
+        setCustomContext(savedContext);
+      }
+    }
     const savedInstructions = localStorage.getItem('form_additionalInstructions');
     if (savedInstructions) setAdditionalInstructions(savedInstructions);
 
@@ -329,6 +350,14 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   useEffect(() => {
     localStorage.setItem('form_generalObjectives', generalObjectives);
   }, [generalObjectives]);
+
+  useEffect(() => {
+    if (contextSelection === 'other') {
+      setLearnerContext(customContext);
+    } else {
+      setLearnerContext(contextSelection);
+    }
+  }, [contextSelection, customContext]);
 
   useEffect(() => {
     localStorage.setItem('form_learnerContext', learnerContext);
@@ -1231,18 +1260,44 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
-                    Learner Context <span className="text-red-500">*</span>
-                  </label>
-                  <textarea
-                    value={learnerContext}
-                    onChange={(e) => setLearnerContext(e.target.value)}
-                    placeholder="Write your observations of your learners, how they have been performing or responding to learning experiences recently, including strengths, interests, and possible barriers to learning."
-                    rows={3}
-                    className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium leading-normal animate-pulse-border"
-                    required
-                  />
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                      Learner Context <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={contextSelection}
+                      onChange={(e) => setContextSelection(e.target.value)}
+                      className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium cursor-pointer"
+                      required
+                    >
+                      <option value="Mixed readiness levels; visual & hands-on">Mixed readiness levels; visual & hands-on</option>
+                      <option value="Highly engaged/Fast learners">Highly engaged/Fast learners</option>
+                      <option value="Requires scaffolding/Struggles with reading">Requires scaffolding/Struggles with reading</option>
+                      <option value="Active/Social learners (Group-oriented)">Active/Social learners (Group-oriented)</option>
+                      <option value="Inclusive/Diverse learning needs">Inclusive/Diverse learning needs</option>
+                      <option value="Short attention spans (Needs chunking)">Short attention spans (Needs chunking)</option>
+                      <option value="Tech-savvy/Motivated by multimedia">Tech-savvy/Motivated by multimedia</option>
+                      <option value="Quiet/Reserved (Needs encouragement)">Quiet/Reserved (Needs encouragement)</option>
+                      <option value="other">Other (Please specify)</option>
+                    </select>
+                  </div>
+
+                  {contextSelection === 'other' && (
+                    <div className="animate-fadeIn">
+                      <label className="block text-[9px] font-bold text-emerald-800 uppercase mb-1">
+                        Custom Learner Context
+                      </label>
+                      <textarea
+                        value={customContext}
+                        onChange={(e) => setCustomContext(e.target.value)}
+                        placeholder="Write your custom observations of your learners (POV teacher: performance, strengths, interests, barriers)..."
+                        rows={2}
+                        className="w-full text-xs p-2 bg-gray-50 border border-emerald-350 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium leading-normal"
+                        required
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1552,7 +1607,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         <button
           type="submit"
           disabled={loading || !apiKey}
-          className="w-full bg-[#1E7E34] hover:bg-[#155A24] text-white font-bold py-4 px-6 rounded-xl transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2 hover:shadow-lg disabled:bg-emerald-300 disabled:cursor-not-allowed text-base tracking-wide"
+          className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-bold py-4 px-6 rounded-xl transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2 hover:shadow-lg disabled:bg-slate-350 disabled:cursor-not-allowed text-base tracking-wide"
         >
           {loading ? (
             <>
@@ -1648,7 +1703,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                     }
                     setGeneratorModalState('idle');
                   }}
-                  className="w-full bg-[#1E7E34] hover:bg-emerald-800 text-white transition-all font-bold text-sm py-3 px-6 rounded-xl shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full bg-[#004A83] hover:bg-emerald-600 text-white transition-all font-bold text-sm py-3 px-6 rounded-xl shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />

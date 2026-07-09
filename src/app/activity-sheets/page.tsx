@@ -319,9 +319,9 @@ export default function ActivitySheetsPage() {
               font-size: 11pt;
             }
             .print-title {
-              color: #1E7E34;
+              color: #004A83;
               text-align: center;
-              border-bottom: 2.5px solid #1E7E34;
+              border-bottom: 2.5px solid #004A83;
               padding-bottom: 6px;
               font-size: 18pt;
               font-weight: 800;
@@ -438,15 +438,15 @@ export default function ActivitySheetsPage() {
   return (
     <main className="min-h-screen bg-slate-50 text-gray-900 pb-16">
       {/* Premium Header Banner */}
-      <div className="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-white shadow-md">
+      <div className="bg-gradient-to-r from-[#004A83] via-[#003762] to-[#BCB47C] text-white shadow-md">
         <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-between text-xs font-semibold">
           <div className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span className="inline-block h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span>DepEd Limay SHS Portal</span>
           </div>
           <Link 
             href="/"
-            className="hover:text-emerald-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-emerald-900/40 hover:bg-emerald-900/80"
+            className="hover:text-amber-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-[#004A83]/40 hover:bg-[#004A83]/80"
           >
             ← Back to Dashboard
           </Link>
@@ -455,21 +455,21 @@ export default function ActivitySheetsPage() {
 
       <div className="max-w-4xl mx-auto px-8 py-10 space-y-10">
         <header className="text-center space-y-3">
-          <h1 className="text-4xl font-extrabold tracking-tight text-[#1E7E34] uppercase drop-shadow-sm sm:text-5xl">
+          <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl">
             Create Activity & Worksheets
           </h1>
           <p className="text-sm sm:text-base text-gray-600 font-medium leading-relaxed">
             Generate student worksheets, classroom active activity sheets, or laboratory performance tasks aligned with your drafted ILAW lesson plan.
           </p>
-          <div className="w-24 h-1 bg-[#1E7E34] mx-auto rounded-full mt-4"></div>
+          <div className="w-24 h-1 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
 
         {/* New Features & Disclaimer Alert Box */}
-        <div className="bg-[#1E7E34]/5 border border-[#1E7E34]/20 rounded-xl p-5 space-y-2 text-xs text-gray-700 animate-fadeIn">
-          <div className="flex items-center gap-2 text-[#1E7E34] font-bold uppercase tracking-wider text-[11px]">
+        <div className="bg-[#004A83]/5 border border-[#004A83]/20 rounded-xl p-5 space-y-2 text-xs text-gray-700 animate-fadeIn">
+          <div className="flex items-center gap-2 text-[#004A83] font-bold uppercase tracking-wider text-[11px]">
             <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
             </span>
             🚀 New Feature: Direct PDF Processing & Live Document Previews
           </div>
@@ -716,7 +716,7 @@ export default function ActivitySheetsPage() {
                 <button
                   onClick={handleGenerateSheets}
                   disabled={generating}
-                  className="w-full bg-[#1E7E34] hover:bg-[#155A24] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-colors active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer disabled:bg-emerald-200"
+                  className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-colors active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer disabled:bg-slate-300"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
@@ -801,9 +801,9 @@ export default function ActivitySheetsPage() {
             <div>
               <style dangerouslySetInnerHTML={{ __html: `
                 .print-preview-container .print-title {
-                  color: #1E7E34;
+                  color: #004A83;
                   text-align: center;
-                  border-bottom: 2px solid #1E7E34;
+                  border-bottom: 2px solid #004A83;
                   padding-bottom: 8px;
                   font-size: 16pt;
                   font-weight: 850;
@@ -901,7 +901,7 @@ export default function ActivitySheetsPage() {
             <div className="relative flex items-center justify-center w-24 h-24">
               <div className="absolute inset-0 rounded-full bg-emerald-500/10 animate-ping"></div>
               <div className="absolute inset-2 rounded-full border-4 border-emerald-500/20"></div>
-              <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-[#1E7E34] animate-spin"></div>
+              <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
               <div className="relative bg-emerald-100 text-emerald-700 p-4 rounded-full shadow-inner animate-pulse">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
@@ -931,7 +931,7 @@ export default function ActivitySheetsPage() {
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                   <div 
-                    className="bg-[#1E7E34] h-full rounded-full transition-all duration-300 ease-out" 
+                    className="bg-[#004A83] h-full rounded-full transition-all duration-300 ease-out" 
                     style={{ width: `${progress}%` }}
                   ></div>
                 </div>

@@ -45,13 +45,13 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-slate-50 text-gray-900 pb-16 flex flex-col justify-between">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-white shadow-md">
+      <div className="bg-gradient-to-r from-[#004A83] via-[#003762] to-[#BCB47C] text-white shadow-md">
         <div className="max-w-6xl mx-auto px-8 py-3 flex items-center justify-between text-xs font-semibold">
           <div className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span className="inline-block h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span>Department of Education • Division of Bataan • Limay SHS</span>
           </div>
-          <span className="bg-emerald-900/50 px-2 py-0.5 rounded border border-emerald-500/20">ILAW Planner v2.0</span>
+          <span className="bg-[#004A83]/30 px-2 py-0.5 rounded border border-white/10">ILAW Planner v2.0</span>
         </div>
       </div>
 
@@ -59,7 +59,7 @@ export default function Home() {
       <div className="max-w-6xl w-full mx-auto px-6 py-12 space-y-12 flex-1 flex flex-col justify-center">
         {/* Welcome Section */}
         <header className="text-center space-y-4 max-w-3xl mx-auto">
-          <h1 className="text-4xl font-extrabold tracking-tight text-[#1E7E34] uppercase drop-shadow-sm sm:text-5xl">
+          <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl">
             ILAW Teacher Co-Pilot
           </h1>
           <p className="text-base text-gray-600 font-medium leading-relaxed">
@@ -76,21 +76,21 @@ export default function Home() {
               href="https://www.deped.gov.ph/strengthened-shs-program/?_gl=1*wi468w*_ga*MTQ3MzU0NDI2My4xNzgzMjYzNDI1*_ga_W56M66QXKT*czE3ODMyNjM0MjQkbzEkZzAkdDE3ODMyNjM0MjQkajYwJGwwJGgw#/"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-250 px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm flex items-center gap-1.5 active:scale-95 cursor-pointer"
+              className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm flex items-center gap-1.5 active:scale-95 cursor-pointer"
             >
               Strengthened SHS Program
             </a>
           </div>
-          <div className="w-24 h-1.5 bg-[#1E7E34] mx-auto rounded-full mt-4"></div>
+          <div className="w-24 h-1.5 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
 
         {/* Action Blocks */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto w-full pt-4">
           <Link
             href="/generator"
-            className="group p-8 bg-white rounded-2xl shadow-sm border border-gray-200/80 hover:border-emerald-300 hover:shadow-xl transition-all hover:-translate-y-1 text-left space-y-4"
+            className="group p-8 bg-white rounded-2xl shadow-sm border border-gray-200/80 hover:border-emerald-350 hover:shadow-xl transition-all hover:-translate-y-1 text-left space-y-4"
           >
-            <div className="h-12 w-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 group-hover:bg-[#1E7E34] group-hover:text-white transition-colors">
+            <div className="h-12 w-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 group-hover:bg-[#004A83] group-hover:text-white transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
               </svg>
@@ -409,7 +409,7 @@ export default function Home() {
             <div className="border-t border-gray-100 pt-4 flex justify-end shrink-0">
               <button
                 onClick={() => setIsTutorialOpen(false)}
-                className="bg-[#1E7E34] hover:bg-emerald-800 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-md transition-all active:scale-95 cursor-pointer animate-pulse"
+                className="bg-[#004A83] hover:bg-emerald-600 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-md transition-all active:scale-95 cursor-pointer animate-pulse"
               >
                 Ok, Understood!
               </button>

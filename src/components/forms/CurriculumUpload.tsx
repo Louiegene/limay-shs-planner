@@ -534,12 +534,12 @@ export default function CurriculumUploader({
               print-color-adjust: exact;
             }
             h1 {
-              color: #1E7E34;
+              color: #004A83;
               font-size: 24px;
               font-weight: 800;
               margin: 0;
               text-align: center;
-              border-bottom: 2px solid #1E7E34;
+              border-bottom: 2px solid #004A83;
               padding-bottom: 10px;
             }
             h2 {
@@ -770,7 +770,7 @@ export default function CurriculumUploader({
         <button
           type="submit"
           disabled={loading || !file}
-          className="w-full bg-[#1E7E34] hover:bg-[#155A24] text-white font-semibold py-2 px-4 rounded-md transition-colors disabled:bg-emerald-200 disabled:cursor-not-allowed text-sm"
+          className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-semibold py-2 px-4 rounded-md transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed text-sm"
         >
           {loading ? 'Processing File...' : file?.name?.endsWith('.json') ? 'Import Curriculum JSON' : 'Extract Curriculum Guide'}
         </button>
@@ -821,7 +821,7 @@ export default function CurriculumUploader({
                 <div className="relative flex items-center justify-center w-24 h-24">
                   <div className="absolute inset-0 rounded-full bg-emerald-500/10 animate-ping"></div>
                   <div className="absolute inset-2 rounded-full border-4 border-emerald-500/20"></div>
-                  <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-[#1E7E34] animate-spin"></div>
+                  <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
                   <div className="relative bg-emerald-100 text-emerald-700 p-4 rounded-full shadow-inner animate-pulse">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707-.707M12 5a7 7 0 00-7 7c0 2.9 1.76 5.39 4.3 6.51A1 1 0 0110 19.4V20a2 2 0 002 2h0a2 2 0 002-2v-.6a1 1 0 01.7-1c2.54-1.12 4.3-3.61 4.3-6.51a7 7 0 00-7-7z" />
@@ -844,7 +844,7 @@ export default function CurriculumUploader({
                     </div>
                     <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                       <div 
-                        className="bg-[#1E7E34] h-full rounded-full transition-all duration-300 ease-out" 
+                        className="bg-[#004A83] h-full rounded-full transition-all duration-300 ease-out" 
                         style={{ width: `${progressPercentage}%` }}
                       ></div>
                     </div>
@@ -897,7 +897,7 @@ export default function CurriculumUploader({
                       onClick={() => {
                         handleExportJSON();
                       }}
-                      className="flex-1 bg-[#1E7E34] hover:bg-[#155A24] text-white font-bold py-2.5 px-3 rounded-lg transition-colors text-xs flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+                      className="flex-1 bg-[#004A83] hover:bg-[#003762] text-white font-bold py-2.5 px-3 rounded-lg transition-colors text-xs flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 9.75v6.75m0 0-3-3m3 3 3-3m-8.25 6a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />

@@ -55,7 +55,7 @@ export default function FeedbackWidget() {
       {/* Floating Action Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="h-14 w-14 rounded-full bg-[#1E7E34] text-white flex items-center justify-center shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer relative group"
+        className="h-14 w-14 rounded-full bg-[#004A83] text-white flex items-center justify-center shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer relative group"
         title="Send Comments & Feedback"
       >
         {isOpen ? (
@@ -73,7 +73,7 @@ export default function FeedbackWidget() {
       {isOpen && (
         <div className="absolute bottom-16 right-0 w-[360px] bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-200 overflow-hidden animate-slideUp">
           {/* Header */}
-          <div className="bg-[#1E7E34] text-white px-5 py-4 flex items-center justify-between">
+          <div className="bg-[#004A83] text-white px-5 py-4 flex items-center justify-between">
             <div>
               <h3 className="font-bold text-sm">Send Comments & Feedback</h3>
               <p className="text-[10px] text-emerald-100">Send suggestions directly to developer's inbox</p>
@@ -165,7 +165,7 @@ export default function FeedbackWidget() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-[#1E7E34] hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl shadow-md transition-colors active:scale-95 text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:bg-emerald-200 disabled:cursor-not-allowed"
+              className="w-full bg-[#004A83] hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow-md transition-colors active:scale-95 text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:bg-slate-350 disabled:cursor-not-allowed"
             >
               {submitting ? (
                 <>

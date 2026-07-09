@@ -177,12 +177,12 @@ export default function SettingsPage() {
               print-color-adjust: exact;
             }
             h1 {
-              color: #1E7E34;
+              color: #004A83;
               font-size: 24px;
               font-weight: 800;
               margin: 0;
               text-align: center;
-              border-bottom: 2px solid #1E7E34;
+              border-bottom: 2px solid #004A83;
               padding-bottom: 10px;
             }
             h2 {

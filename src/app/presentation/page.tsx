@@ -1189,15 +1189,15 @@ export default function PresentationPage() {
   return (
     <main className="min-h-screen bg-slate-50 text-gray-900 pb-16">
       {/* Premium Header Banner */}
-      <div className="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-white shadow-md">
+      <div className="bg-gradient-to-r from-[#004A83] via-[#003762] to-[#BCB47C] text-white shadow-md">
         <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-between text-xs font-semibold">
           <div className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span className="inline-block h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span>DepEd Limay SHS Portal</span>
           </div>
           <Link 
             href="/"
-            className="hover:text-emerald-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-emerald-900/40 hover:bg-emerald-900/80"
+            className="hover:text-amber-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-[#004A83]/40 hover:bg-[#004A83]/80"
           >
             ← Back to Dashboard
           </Link>
@@ -1206,21 +1206,21 @@ export default function PresentationPage() {
 
       <div className="max-w-4xl mx-auto px-8 py-10 space-y-10">
         <header className="text-center space-y-3">
-          <h1 className="text-4xl font-extrabold tracking-tight text-[#1E7E34] uppercase drop-shadow-sm sm:text-5xl">
+          <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl">
             Create PowerPoint Deck
           </h1>
           <p className="text-sm sm:text-base text-gray-600 font-medium leading-relaxed">
             Upload a generated ILAW lesson plan JSON file or select a drafted plan from your browser database to auto-generate fully formatted slides.
           </p>
-          <div className="w-24 h-1 bg-[#1E7E34] mx-auto rounded-full mt-4"></div>
+          <div className="w-24 h-1 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
 
         {/* New Features & Disclaimer Alert Box */}
-        <div className="bg-[#1E7E34]/5 border border-[#1E7E34]/20 rounded-xl p-5 space-y-2 text-xs text-gray-700 animate-fadeIn">
-          <div className="flex items-center gap-2 text-[#1E7E34] font-bold uppercase tracking-wider text-[11px]">
+        <div className="bg-[#004A83]/5 border border-[#004A83]/20 rounded-xl p-5 space-y-2 text-xs text-gray-700 animate-fadeIn">
+          <div className="flex items-center gap-2 text-[#004A83] font-bold uppercase tracking-wider text-[11px]">
             <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
             </span>
             🚀 New Feature: Direct PDF Processing & Live Slide Previews
           </div>
@@ -1412,7 +1412,7 @@ export default function PresentationPage() {
                 type="button"
                 onClick={handleGeneratePresentation}
                 disabled={generating}
-                className="w-full bg-[#1E7E34] hover:bg-[#155A24] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-colors active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer disabled:bg-emerald-200 disabled:cursor-not-allowed"
+                className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-colors active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer disabled:bg-slate-300 disabled:cursor-not-allowed"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
@@ -1437,7 +1437,7 @@ export default function PresentationPage() {
             {/* selected plan info card */}
             {selectedPlan && (
               <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
-                <h3 className="text-lg font-bold text-[#1E7E34] border-b pb-2">Active Plan Details</h3>
+                <h3 className="text-lg font-bold text-[#004A83] border-b pb-2">Active Plan Details</h3>
                 <div className="text-xs space-y-2 text-gray-700">
                   <p><strong>Lesson Title:</strong> {selectedPlan.header?.lesson_title || 'Untitled'}</p>
                   <p><strong>Learning Area:</strong> {selectedPlan.header?.learning_area || 'General'}</p>
@@ -1450,7 +1450,7 @@ export default function PresentationPage() {
 
             {pdfFile && (
               <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
-                <h3 className="text-lg font-bold text-[#1E7E34] border-b pb-2">Active PDF Details</h3>
+                <h3 className="text-lg font-bold text-[#004A83] border-b pb-2">Active PDF Details</h3>
                 <div className="text-xs space-y-2 text-gray-700">
                   <p><strong>File Name:</strong> {pdfFile.name}</p>
                   <p><strong>File Size:</strong> {(pdfFile.size / 1024 / 1024).toFixed(2)} MB</p>
@@ -1472,7 +1472,7 @@ export default function PresentationPage() {
                       onClick={() => handleSelectPlan(p.id)}
                       className={`flex items-center justify-between p-3 rounded-lg border transition-all cursor-pointer ${
                         selectedPlanId === p.id 
-                          ? 'border-[#1E7E34] bg-emerald-50/50 shadow-sm' 
+                          ? 'border-[#004A83] bg-emerald-50/50 shadow-sm' 
                           : 'border-gray-150 bg-gray-50/50 hover:bg-gray-50'
                       }`}
                     >
@@ -1522,7 +1522,7 @@ export default function PresentationPage() {
             <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-gray-300 shadow-lg flex flex-col font-sans select-none transition-all duration-300">
               {generatedSlides[currentSlideIndex].bg === 'emerald' ? (
                 // Emerald/Section slide
-                <div className="absolute inset-0 bg-[#1E7E34] text-white p-12 flex flex-col justify-between">
+                <div className="absolute inset-0 bg-[#004A83] text-white p-12 flex flex-col justify-between">
                   <div className="space-y-4 my-auto">
                     <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
                       {generatedSlides[currentSlideIndex].title}
@@ -1541,17 +1541,17 @@ export default function PresentationPage() {
                   <div className="space-y-3 flex-1 flex flex-col">
                     {/* Header */}
                     <div className="space-y-1">
-                      <h2 className="text-lg font-bold text-[#1A5235] tracking-tight">
+                      <h2 className="text-lg font-bold text-[#004A83] tracking-tight">
                         {generatedSlides[currentSlideIndex].title}
                       </h2>
-                      <div className="h-0.5 bg-[#1E7E34] w-full rounded-full"></div>
+                      <div className="h-0.5 bg-[#004A83] w-full rounded-full"></div>
                     </div>
 
                     {/* Columns */}
                     <div className="grid grid-cols-2 gap-6 flex-1 items-start mt-2">
                       {/* Left Column */}
                       <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
-                        <h3 className="text-[10px] font-bold text-[#1A5235] uppercase tracking-wider">
+                        <h3 className="text-[10px] font-bold text-[#004A83] uppercase tracking-wider">
                           {generatedSlides[currentSlideIndex].leftTitle}
                         </h3>
                         <p className="text-[11px] text-slate-650 font-medium whitespace-pre-line leading-relaxed">
@@ -1561,7 +1561,7 @@ export default function PresentationPage() {
 
                       {/* Right Column */}
                       <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
-                        <h3 className="text-[10px] font-bold text-[#1A5235] uppercase tracking-wider">
+                        <h3 className="text-[10px] font-bold text-[#004A83] uppercase tracking-wider">
                           {generatedSlides[currentSlideIndex].rightTitle}
                         </h3>
                         <p className="text-[11px] text-slate-650 font-medium whitespace-pre-line leading-relaxed">
@@ -1613,7 +1613,7 @@ export default function PresentationPage() {
             <div className="relative flex items-center justify-center w-24 h-24">
               <div className="absolute inset-0 rounded-full bg-emerald-500/10 animate-ping"></div>
               <div className="absolute inset-2 rounded-full border-4 border-emerald-500/20"></div>
-              <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-[#1E7E34] animate-spin"></div>
+              <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
               <div className="relative bg-emerald-100 text-emerald-700 p-4 rounded-full shadow-inner animate-pulse">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
@@ -1636,7 +1636,7 @@ export default function PresentationPage() {
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                   <div 
-                    className="bg-[#1E7E34] h-full rounded-full transition-all duration-300 ease-out" 
+                    className="bg-[#004A83] h-full rounded-full transition-all duration-300 ease-out" 
                     style={{ width: `${progress}%` }}
                   ></div>
                 </div>

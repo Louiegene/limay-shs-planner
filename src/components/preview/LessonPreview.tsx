@@ -210,7 +210,7 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
   return (
     <div className="bg-slate-100 flex flex-col h-full text-xs">
       {/* Header bar */}
-      <div className="bg-[#1E7E34] px-6 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center shrink-0 shadow-sm z-10">
+      <div className="bg-[#004A83] px-6 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center shrink-0 shadow-sm z-10">
         <div className="flex items-center gap-2">
           <span className="p-1.5 bg-emerald-700 rounded-lg text-emerald-100">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">

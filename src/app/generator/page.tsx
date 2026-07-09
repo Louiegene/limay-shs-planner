@@ -35,15 +35,15 @@ export default function GeneratorPage() {
   return (
     <main className="min-h-screen bg-slate-50 text-gray-900 pb-16">
       {/* Premium Gradient Top Banner */}
-      <div className="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-white shadow-md">
+      <div className="bg-gradient-to-r from-[#004A83] via-[#003762] to-[#BCB47C] text-white shadow-md">
         <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-between text-xs font-semibold">
           <div className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span className="inline-block h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
             <span>DepEd Limay SHS Portal</span>
           </div>
           <Link 
             href="/"
-            className="hover:text-emerald-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-emerald-900/40 hover:bg-emerald-900/80"
+            className="hover:text-amber-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-[#004A83]/40 hover:bg-[#004A83]/80"
           >
             ← Back to Dashboard
           </Link>
@@ -53,13 +53,13 @@ export default function GeneratorPage() {
       <div className="max-w-4xl mx-auto px-8 py-10 space-y-10">
         {/* Global Page Header Configuration */}
         <header className="text-center space-y-3">
-          <h1 className="text-4xl font-extrabold tracking-tight text-[#1E7E34] uppercase drop-shadow-sm sm:text-5xl">
+          <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl">
             ILAW Lesson Planner
           </h1>
           <p className="text-sm sm:text-base text-gray-600 font-medium leading-relaxed">
             "Generate a 2, 3, 4, or 5-session DepEd learning design using AI based on the ILAW Matrix template."
           </p>
-          <div className="w-24 h-1 bg-[#1E7E34] mx-auto rounded-full mt-4"></div>
+          <div className="w-24 h-1 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
 
         {lessonPlan && (
@@ -70,7 +70,7 @@ export default function GeneratorPage() {
             </div>
             <button
               onClick={() => setIsModalOpen(true)}
-              className="bg-[#1E7E34] text-white hover:bg-emerald-800 transition-all font-bold text-xs px-4 py-2 rounded-lg shadow-sm"
+              className="bg-[#004A83] text-white hover:bg-emerald-700 transition-all font-bold text-xs px-4 py-2 rounded-lg shadow-sm"
             >
               View Lesson Plan
             </button>
