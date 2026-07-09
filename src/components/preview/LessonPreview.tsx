@@ -211,12 +211,9 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
     <div className="bg-slate-100 flex flex-col h-full text-xs">
       {/* Header bar */}
       <div className="bg-[#004A83] px-6 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center shrink-0 shadow-sm z-10">
-        <div className="flex items-center gap-2">
-          <span className="p-1.5 bg-emerald-700 rounded-lg text-emerald-100">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9z" />
-            </svg>
-          </span>
+        <div className="flex items-center gap-3">
+          <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-8 w-8 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm" />
+          <img src="/assets/deped-logo.png" alt="DepEd Logo" className="h-8 w-8 object-contain" />
           <div>
             <h2 className="text-sm font-bold text-white uppercase tracking-wider">DepEd ILAW Lesson Plan Preview</h2>
             <p className="text-[10px] text-emerald-200">Interactive Preview & Quick Copy Tools</p>

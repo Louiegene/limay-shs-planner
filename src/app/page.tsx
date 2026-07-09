@@ -47,9 +47,10 @@ export default function Home() {
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-[#004A83] via-[#003762] to-[#BCB47C] text-white shadow-md">
         <div className="max-w-6xl mx-auto px-8 py-3 flex items-center justify-between text-xs font-semibold">
-          <div className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span>Department of Education • Division of Bataan • Limay SHS</span>
+          <div className="flex items-center gap-3">
+            <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-8 w-8 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm" />
+            <img src="/assets/deped-logo.png" alt="DepEd Logo" className="h-8 w-8 object-contain" />
+            <span className="ml-1">Department of Education • Division of Bataan • Limay SHS</span>
           </div>
           <span className="bg-[#004A83]/30 px-2 py-0.5 rounded border border-white/10">ILAW Planner v2.0</span>
         </div>
