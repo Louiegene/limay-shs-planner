@@ -822,11 +822,22 @@ export default function QuizMakerPage() {
         {/* Page Title */}
         <header className="text-center space-y-2">
           <h1 className="text-3xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-4xl flex items-center justify-center gap-3">
-            Quiz & Exam Maker
+            Project L.I.G.H.T. Assessment Maker
             <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-250 normal-case tracking-normal">Preview</span>
           </h1>
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider -mt-1">
+            Lesson Innovation and Generative Hub for Teachers
+          </p>
+          <h2 className="text-sm font-semibold text-gray-700 max-w-2xl mx-auto leading-relaxed">
+            An Automated Workflow Co-Pilot for Limay SHS Educators
+          </h2>
+          <div className="py-1">
+            <span className="text-xs font-bold italic text-amber-800 bg-amber-50 border border-amber-250 px-3 py-1 rounded-full shadow-sm">
+              Less time prepping, more time teaching.
+            </span>
+          </div>
           <p className="text-xs sm:text-sm text-gray-600 font-medium max-w-2xl mx-auto">
-            Design highly aligned, curriculum-based student quizzes, summative exams, and term examinations from ILAW lesson plans using Gemini AI. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development: this feature may generate inaccurate output)</span>
+            Creating assessments tailored for your students. Draft quizzes, exams, and matching TOS tables from your lessons. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development: this feature may generate inaccurate output)</span>
           </p>
           <div className="w-20 h-1 bg-[#004A83] mx-auto rounded-full mt-3"></div>
         </header>
@@ -1440,8 +1451,8 @@ export default function QuizMakerPage() {
           <div className="bg-white rounded-2xl p-6 md:p-8 max-w-2xl w-full shadow-2xl border border-slate-100 flex flex-col space-y-5 animate-scaleIn">
             <div className="flex items-center justify-between border-b pb-3">
               <div>
-                <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider">Drafting Quiz & Exam Paper</h3>
-                <p className="text-[10px] text-gray-500 font-semibold mt-0.5">HOTS Alignment & Table of Specifications Compliance</p>
+                <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider">Drafting with Project L.I.G.H.T.</h3>
+                <p className="text-[10px] text-[#004A83] font-extrabold mt-0.5 animate-pulse">Less time prepping, more time teaching.</p>
               </div>
               <span className="text-[9px] bg-emerald-50 text-emerald-800 font-extrabold px-2 py-0.5 rounded border border-emerald-200 uppercase tracking-wider">
                 {activeModelUsed || selectedModel}

@@ -54,10 +54,13 @@ export default function GeneratorPage() {
         {/* Global Page Header Configuration */}
         <header className="text-center space-y-3">
           <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl">
-            ILAW Lesson Planner
+            Project L.I.G.H.T. Planner
           </h1>
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider -mt-1">
+            Lesson Innovation and Generative Hub for Teachers
+          </p>
           <p className="text-sm sm:text-base text-gray-600 font-medium leading-relaxed">
-            "Generate a 2, 3, 4, or 5-session DepEd learning design using AI based on the ILAW Matrix template."
+            Co-piloting your next lesson. Input your details below, and L.I.G.H.T. will handle the alignment and structural layout.
           </p>
           <div className="w-24 h-1 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>

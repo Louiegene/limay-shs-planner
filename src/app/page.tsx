@@ -74,7 +74,7 @@ export default function Home() {
             <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-8 w-8 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm" />
             <span className="ml-1">Department of Education • Division of Bataan • Limay SHS</span>
           </div>
-          <span className="bg-[#004A83]/30 px-2 py-0.5 rounded border border-white/10">ILAW Planner v2.0</span>
+          <span className="bg-[#004A83]/30 px-2 py-0.5 rounded border border-white/10">Project L.I.G.H.T. v2.0</span>
         </div>
       </div>
 
@@ -84,11 +84,19 @@ export default function Home() {
         <header className="text-center space-y-4 max-w-3xl mx-auto flex flex-col items-center">
           <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-24 w-24 object-contain mb-2 animate-fadeIn" />
           <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl">
-            ILAW Teacher Co-Pilot
+            Project L.I.G.H.T.
           </h1>
-          <p className="text-base text-gray-600 font-medium leading-relaxed">
-            Reclaim your personal time so you can focus on teaching. Instantly draft fully-aligned DepEd lesson plans (DO 3 s.2026), structured slide decks, and credible exam papers in minutes. All files are securely saved in your browser for easy retrieval at any time.
+          <p className="text-xs font-bold text-gray-500 uppercase tracking-widest -mt-1">
+            Lesson Innovation and Generative Hub for Teachers
           </p>
+          <h2 className="text-sm font-semibold text-gray-700 max-w-md mx-auto leading-relaxed">
+            An Automated Workflow Co-Pilot for Limay SHS Educators
+          </h2>
+          <div className="py-2">
+            <span className="text-xs font-bold italic text-amber-800 bg-amber-50 border border-amber-250 px-3 py-1 rounded-full shadow-sm">
+              Less time prepping, more time teaching.
+            </span>
+          </div>
           <div className="flex justify-center gap-3">
             <button
               onClick={() => setIsTutorialOpen(true)}
@@ -99,6 +107,16 @@ export default function Home() {
           </div>
           <div className="w-24 h-1.5 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
+
+        {/* Localized Greeting Banner */}
+        <div className="text-center max-w-2xl mx-auto w-full space-y-1 bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
+          <p className="text-xs sm:text-sm font-bold text-[#004A83]">
+            Good day, Teacher! Welcome back to Project L.I.G.H.T.
+          </p>
+          <p className="text-[11px] text-gray-500 font-medium">
+            What are we shifting off your plate today? Let's get you back to doing what you love.
+          </p>
+        </div>
 
         {/* Global API Key Setup Card */}
         <div className="max-w-2xl mx-auto w-full bg-white border border-[#004A83]/20 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
@@ -151,7 +169,7 @@ export default function Home() {
             </div>
             <h2 className="text-2xl font-bold text-gray-800">Draft Lesson Plan</h2>
             <p className="text-gray-500 text-sm leading-relaxed">
-              Create a new 2, 3, 4, or 5-session lesson plan using the ILAW framework. Map objectives, flows, integrations, and reflections instantly.
+              Co-piloting your next lesson. Input your subject, and L.I.G.H.T. will handle the alignment and layout structure.
             </p>
           </Link>
 
@@ -166,7 +184,7 @@ export default function Home() {
             </div>
             <h2 className="text-2xl font-bold text-gray-800">Curriculum Settings</h2>
             <p className="text-gray-500 text-sm leading-relaxed">
-              Extract and ingest competencies from your Budget of Work (BOW) guides to store them offline in your browser database.
+              Mapping your curriculum targets to give you back your weekends. Ingest and extract Budget of Work (BOW) guides.
             </p>
           </Link>
 
@@ -184,7 +202,7 @@ export default function Home() {
               <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-250">Preview</span>
             </div>
             <p className="text-gray-500 text-sm leading-relaxed">
-              Generate formatted presentation slides and lecture decks. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development; may generate inaccurate output)</span>
+              Draft structured slide decks and presentation guides from your lessons to minimize preparation stress. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development; may generate inaccurate output)</span>
             </p>
           </Link>
 
@@ -202,7 +220,7 @@ export default function Home() {
               <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-250">Preview</span>
             </div>
             <p className="text-gray-500 text-sm leading-relaxed">
-              Draft session-by-session student worksheets, performance tasks, and active activity sheets. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development; may generate inaccurate output)</span>
+              Co-piloting student activities. Focus on interaction while L.I.G.H.T. structures activity sheets and tasks. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development; may generate inaccurate output)</span>
             </p>
           </Link>
 
@@ -220,7 +238,7 @@ export default function Home() {
               <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-250">Preview</span>
             </div>
             <p className="text-gray-500 text-sm leading-relaxed">
-              Draft official student quizzes, summative tests, and periodical exams with TOS and Answer Keys. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development; may generate inaccurate output)</span>
+              Creating assessments tailored for your students. Draft tests, exams, and matching TOS tables. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development; may generate inaccurate output)</span>
             </p>
           </Link>
         </div>

@@ -456,11 +456,22 @@ export default function ActivitySheetsPage() {
       <div className="max-w-[1600px] mx-auto px-6 py-10 space-y-10">
         <header className="text-center space-y-3">
           <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl flex items-center justify-center gap-3">
-            Create Activity & Worksheets
+            Project L.I.G.H.T. Worksheet Maker
             <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-250 normal-case tracking-normal">Preview</span>
           </h1>
-          <p className="text-sm sm:text-base text-gray-600 font-medium leading-relaxed">
-            Generate student worksheets, classroom active activity sheets, or laboratory performance tasks aligned with your drafted ILAW lesson plan. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development: this feature may generate inaccurate output)</span>
+          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider -mt-1">
+            Lesson Innovation and Generative Hub for Teachers
+          </p>
+          <h2 className="text-sm font-semibold text-gray-700 max-w-2xl mx-auto leading-relaxed">
+            An Automated Workflow Co-Pilot for Limay SHS Educators
+          </h2>
+          <div className="py-1">
+            <span className="text-xs font-bold italic text-amber-800 bg-amber-50 border border-amber-250 px-3 py-1 rounded-full shadow-sm">
+              Less time prepping, more time teaching.
+            </span>
+          </div>
+          <p className="text-sm text-gray-600 font-medium leading-relaxed max-w-2xl mx-auto">
+            Co-piloting student activities. Select your lesson to draft structured worksheets and performance tasks. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development: this feature may generate inaccurate output)</span>
           </p>
           <div className="w-24 h-1 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
@@ -905,15 +916,11 @@ export default function ActivitySheetsPage() {
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-xl font-bold text-gray-800">
-                {sheetType === 'worksheet' ? 'Drafting Student Worksheet' :
-                 sheetType === 'activity' ? 'Drafting Activity Sheet' :
-                 sheetType === 'performance' ? 'Drafting Performance Task' :
-                 sheetType === 'quiz' ? 'Drafting Student Quiz' :
-                 sheetType === 'summative' ? 'Generating Summative Exam' :
-                 'Generating Term Exam'}
-              </h3>
-              <p className="text-sm text-gray-500 min-h-[40px] px-2 leading-relaxed animate-pulse">
+              <h3 className="text-xl font-bold text-gray-800">Drafting with Project L.I.G.H.T.</h3>
+              <p className="text-[11px] font-semibold text-[#004A83] animate-pulse">
+                Less time prepping, more time teaching.
+              </p>
+              <p className="text-xs text-gray-500 min-h-[40px] px-2 leading-relaxed">
                 {statusText}
               </p>
             </div>

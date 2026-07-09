@@ -1579,8 +1579,11 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="text-xl font-bold text-gray-850">Generating ILAW</h3>
-                  <p className="text-sm text-gray-500 min-h-[40px] px-2 leading-relaxed animate-pulse">
+                  <h3 className="text-xl font-bold text-gray-800">Drafting with Project L.I.G.H.T.</h3>
+                  <p className="text-[11px] font-semibold text-[#004A83] animate-pulse">
+                    Less time prepping, more time teaching.
+                  </p>
+                  <p className="text-xs text-gray-500 min-h-[40px] px-2 leading-relaxed">
                     {loadingText}
                   </p>
                 </div>
