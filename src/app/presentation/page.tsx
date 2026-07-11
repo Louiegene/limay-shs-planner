@@ -145,107 +145,7 @@ export default function PresentationPage() {
     }
   };
 
-  const buildSlidesList = (activePlan: any) => {
-    const title = activePlan.header?.lesson_title || 'ILAW Lesson Plan';
-    const subject = activePlan.header?.learning_area || 'General Subject';
-    const grade = activePlan.header?.grade_level_section || 'SHS';
-    const teacher = activePlan.header?.teachers || 'DepEd Teacher';
-    
-    const list: any[] = [];
-    
-    list.push({
-      bg: 'emerald',
-      title: title,
-      subtitle: `Subject: ${subject} | Grade Level & Section: ${grade}\nPrepared by: ${teacher}`
-    });
 
-    list.push({
-      bg: 'light',
-      title: 'Curriculum Intentions & Standards',
-      leftTitle: 'Learning Competency',
-      leftContent: activePlan.intentions?.curriculum_standards?.learning_competency || 'Competencies not specified.',
-      rightTitle: 'Content & Performance Standards',
-      rightContent: `Content Standard:\n${activePlan.intentions?.curriculum_standards?.content_standard || 'N/A'}\n\nPerformance Standard:\n${activePlan.intentions?.curriculum_standards?.performance_standard || 'N/A'}`
-    });
-
-    const sessionMatrix = activePlan.session_matrix || {};
-    const learningJourney = activePlan.learning_experience_journey || {};
-    const sessionsToRender = ['session_1', 'session_2', 'session_3', 'session_4'];
-    const noOfSessions = activePlan.header?.no_of_sessions || 4;
-
-    for (let idx = 0; idx < noOfSessions; idx++) {
-      const sKey = sessionsToRender[idx];
-      const sessionLabel = `Session ${idx + 1}`;
-      const sessionData = sessionMatrix[sKey] || {};
-      const journeyData = learningJourney[sKey] || {};
-
-      list.push({
-        bg: 'light',
-        title: `${sessionLabel}: Pre-Lesson & Objectives`,
-        leftTitle: 'Learning Objectives',
-        leftContent: sessionData.learning_objectives || 'Objectives not specified.',
-        rightTitle: 'Pre-Lesson Tasks',
-        rightContent: journeyData.pre_lesson || 'No pre-lesson tasks.'
-      });
-
-      list.push({
-        bg: 'light',
-        title: `${sessionLabel}: Activities Flow`,
-        leftTitle: 'Instructional Activities & Steps',
-        leftContent: journeyData.flow?.activities || 'No activities detailed.',
-        rightTitle: 'Design Principles & Notes',
-        rightContent: journeyData.flow?.design_principles_notes || 'No design notes.'
-      });
-
-      list.push({
-        bg: 'light',
-        title: `${sessionLabel}: Learning Resources & Contingency`,
-        leftTitle: 'Materials & Assets',
-        leftContent: Array.isArray(journeyData.learning_resources?.assets)
-          ? journeyData.learning_resources.assets.join('\n')
-          : journeyData.learning_resources?.assets || 'No resources specified.',
-        rightTitle: 'Contingency Clause',
-        rightContent: journeyData.learning_resources?.contingency_clause || 'No contingency clause.'
-      });
-
-      list.push({
-        bg: 'light',
-        title: `${sessionLabel}: Interdisciplinary Integrations`,
-        leftTitle: 'DepEd Linkages',
-        leftContent: `Entrepreneurship Link:\n${journeyData.integration_grid?.entrepreneurship || 'N/A'}\n\nWork Immersion Link:\n${journeyData.integration_grid?.work_immersion || 'N/A'}`,
-        rightTitle: 'Academic Integrations',
-        rightContent: `English Link:\n${journeyData.integration_grid?.english || 'N/A'}\n\nMath Link:\n${journeyData.integration_grid?.mathematics || 'N/A'}\n\nScience Link:\n${journeyData.integration_grid?.science || 'N/A'}`
-      });
-
-      list.push({
-        bg: 'light',
-        title: `${sessionLabel}: Extended Learning & Assessment`,
-        leftTitle: 'Extended Opportunities',
-        leftContent: journeyData.extended_learning_opportunities || 'No extended opportunities.',
-        rightTitle: 'Formative Assessment',
-        rightContent: activePlan.continuous_evaluation?.[sKey]?.formative_assessment || 'No formative assessment.'
-      });
-    }
-
-    const refs = activePlan.ways_forward?.reflections || {};
-    const refNotes: string[] = [];
-    if (refs.session_1) refNotes.push(`Session 1:\n${refs.session_1}`);
-    if (refs.session_2) refNotes.push(`Session 2:\n${refs.session_2}`);
-    if (refs.session_3) refNotes.push(`Session 3:\n${refs.session_3}`);
-    if (refs.session_4) refNotes.push(`Session 4:\n${refs.session_4}`);
-    else if (activePlan.self_check_rubric?.coaching_session_notes) refNotes.push(`Session 4 (Remediation Notes):\n${activePlan.self_check_rubric.coaching_session_notes}`);
-
-    list.push({
-      bg: 'light',
-      title: 'ILAW Continuous Evaluation & Reflections',
-      leftTitle: 'Feedback Systems',
-      leftContent: activePlan.continuous_evaluation?.session_1?.feedback_system || 'Feedback systems not specified.',
-      rightTitle: 'Self-Check & Coaching Notes',
-      rightContent: refNotes.join('\n\n') || 'No coaching notes.'
-    });
-
-    return list;
-  };
 
   const handleGeneratePresentation = async () => {
     if (entryMode === 'file' && !selectedPlan && !pdfFile) return;
@@ -280,279 +180,251 @@ export default function PresentationPage() {
         'gemini-1.5-pro'
       ]));
 
+      let topic = '';
+      let contentStandard = 'Understand and apply the core concepts of the topic.';
+      let performanceStandard = 'Demonstrate proficiency in practical applications of the topic.';
+      let competency = '';
+      let sessionObjectivesText = '';
+
       if (entryMode === 'manual') {
         setProgress(20);
-        setStatusText('Drafting lesson slides layout using Gemini AI...');
+        setStatusText('Reviewing manual entry fields...');
+        topic = manualTitle;
+        competency = manualObjectives;
+        sessionObjectivesText = `Session 1: Introduction, fundamental concepts and objectives:\n${manualObjectives}\n\nSession 2: Mastering and applying the concepts:\n${manualSubtopics || 'Application and case-studies.'}`;
+      } else {
+        setProgress(15);
+        setStatusText('Loading lesson plan details...');
+        let activePlan = selectedPlan;
 
-        const promptText = `
-          You are an expert learning designer. Based on the following presentation outline, create a detailed, highly structured slide deck.
-          Outline Details:
-          - Lesson Title: ${manualTitle}
-          - Learning Objectives: ${manualObjectives}
-          - Subtopics/Core Concepts: ${manualSubtopics || 'Not specified'}
+        if (pdfFile) {
+          const pdfBase64 = await fileToBase64(pdfFile);
+          const genAI = new GoogleGenerativeAI(activeApiKey || '');
+          const activeModelName = selectedModel || localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
+          const modelsToTry = Array.from(new Set([
+            activeModelName,
+            'gemini-2.5-flash',
+            'gemini-1.5-flash',
+            'gemini-2.0-flash',
+            'gemini-1.5-pro'
+          ]));
 
-          Generate a structured presentation outline in JSON format.
-          Required JSON format:
-          {
-            "header": {
-              "lesson_title": "${manualTitle}",
-              "learning_area": "General",
-              "grade_level_section": "Senior High School",
-              "teachers": "Teacher",
-              "no_of_sessions": 2
-            },
-            "intentions": {
-              "curriculum_standards": {
-                "learning_competency": "${manualObjectives}",
-                "content_standard": "Understand and demonstrate the core competencies of ${manualTitle}.",
-                "performance_standard": "Apply the principles of ${manualTitle} in practical contexts."
-              }
-            },
-            "session_matrix": {
-              "session_1": {
-                "learning_objectives": "${manualObjectives}"
+          const promptText = `
+            You are an expert curriculum parser. Analyze the attached PDF lesson plan.
+            Extract the daily lesson plan structure and return it strictly formatted in the following ILAW JSON format.
+            Do not include markdown wrappers, notes, or comments. Output ONLY the JSON.
+            
+            Required JSON structure:
+            {
+              "header": {
+                "lesson_title": "Lesson title from PDF",
+                "learning_area": "Subject name from PDF",
+                "grade_level_section": "Grade / Section from PDF",
+                "teachers": "Teacher name from PDF",
+                "no_of_sessions": 4
               },
-              "session_2": {
-                "learning_objectives": "Apply and master: ${manualSubtopics || 'related concepts'}"
-              }
-            },
-            "learning_experience_journey": {
-              "session_1": {
-                "pre_lesson": "Review background notes about the lesson topic.",
-                "flow": {
-                  "activities": "1. Direct instruction introducing key terms.\\n2. Guided group discussion and core brainstorming.",
-                  "design_principles_notes": "Promote active learning and constructivist learning theory."
-                },
-                "learning_resources": {
-                  "assets": ["Lesson handouts", "Presentation slides"],
-                  "contingency_clause": "Use printed handouts if slide viewing is unavailable."
-                },
-                "integration_grid": {
-                  "entrepreneurship": "Understand the value of this topic in commercial/business operations.",
-                  "work_immersion": "Link to direct tasks observed in industrial workspaces.",
-                  "english": "Incorporate key descriptive vocabulary during peer presentations.",
-                  "mathematics": "Analyze and structure quantitative ratios where appropriate.",
-                  "science": "Utilize empirical observation and logical deduction methods."
-                },
-                "extended_learning_opportunities": "Draft a summary or home application project."
+              "intentions": {
+                "curriculum_standards": {
+                  "learning_competency": "Learning competency text",
+                  "content_standard": "Content standard text",
+                  "performance_standard": "Performance standard text"
+                }
               },
-              "session_2": {
-                "pre_lesson": "Review session 1 slides and notes.",
-                "flow": {
-                  "activities": "1. Review subtopics: ${manualSubtopics || 'Core concepts'}.\\n2. Direct hands-on task and application exercises.",
-                  "design_principles_notes": "Experiential learning through practical execution."
+              "session_matrix": {
+                "session_1": {
+                  "learning_objectives": "Objectives for session 1"
                 },
-                "learning_resources": {
-                  "assets": ["Handouts", "Practice exercises sheet"],
-                  "contingency_clause": "Provide alternative paper worksheets."
-                },
-                "integration_grid": {
-                  "entrepreneurship": "Identify potential commercial opportunities of the subtopics.",
-                  "work_immersion": "Link practice steps directly to professional task procedures.",
-                  "english": "Formulate a cohesive concluding argument or presentation summary.",
-                  "mathematics": "Construct logical frameworks.",
-                  "science": "Conduct systematic troubleshooting."
-                },
-                "extended_learning_opportunities": "Share findings or practice questions with peers."
-              }
-            },
-            "continuous_evaluation": {
-              "session_1": {
-                "formative_assessment": "Short quiz or concept check questions.",
-                "feedback_system": "Peer sharing and collective review of student responses."
-              },
-              "session_2": {
-                "formative_assessment": "Application exercise rubrics and summary checks.",
-                "feedback_system": "One-on-one guide and teacher-led diagnostics."
-              }
-            },
-            "ways_forward": {
-              "reflections": {
-                "session_1": "Self-evaluate the delivery and response rate of student activities.",
-                "session_2": "Note coaching opportunities and adjust instruction speed."
+                "session_2": { "learning_objectives": "..." },
+                "session_3": { "learning_objectives": "..." },
+                "session_4": { "learning_objectives": "..." }
               }
             }
-          }
+          `;
 
-          Important constraints:
-          - Return ONLY valid JSON representation matching this schema.
-          - Do not include markdown code block wrappers (like \`\`\`json) or note text.
-          - Do not copy-paste the lesson plan directly onto the slides. Summarize the content, outline key bullet points, and structure the layout professionally across slides.
-        `;
-
-        let resultText = '';
-        let lastError = null;
-        
-        if (genAI) {
+          let resultText = '';
+          let lastError = null;
+          
           for (const mName of modelsToTry) {
             try {
               const apiModelName = mName === 'gemini-3-flash' ? 'gemini-3-flash-preview' : mName;
               const model = genAI.getGenerativeModel({ model: apiModelName });
-              setStatusText(`Drafting slides structure using ${mName}...`);
-              const res = await model.generateContent(promptText);
+              setStatusText(`Converting PDF using ${mName}...`);
+              const res = await model.generateContent([
+                promptText,
+                {
+                  inlineData: {
+                    data: pdfBase64,
+                    mimeType: 'application/pdf'
+                  }
+                }
+              ]);
               resultText = res.response.text();
               break;
             } catch (err: any) {
-              console.warn(`Drafting failed with model ${mName}, trying next...`, err);
+              console.warn(`PDF conversion failed with model ${mName}, trying next...`, err);
               lastError = err;
             }
           }
-        }
 
-        if (!resultText) {
-          throw lastError || new Error('All models failed to generate manual presentation.');
-        }
+          if (!resultText) {
+            throw lastError || new Error('All models failed to parse the PDF.');
+          }
 
-        const jsonString = resultText.replace(/```json|```/g, '').trim();
-        const parsedPlan = JSON.parse(jsonString);
-        activePlan = parsedPlan;
-        setSelectedPlan(parsedPlan);
-      } else if (pdfFile) {
-        setProgress(15);
-        setStatusText('Reading PDF file and preparing Gemini API request...');
-        
-        const pdfBase64 = await fileToBase64(pdfFile);
-        const genAI = new GoogleGenerativeAI(activeApiKey || '');
-        const activeModelName = selectedModel || localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
-        const modelsToTry = Array.from(new Set([
-          activeModelName,
-          'gemini-2.5-flash',
-          'gemini-1.5-flash',
-          'gemini-2.0-flash',
-          'gemini-1.5-pro'
-        ]));
-
-        const promptText = `
-          You are an expert curriculum parser. Analyze the attached PDF lesson plan.
-          Extract the daily lesson plan structure and return it strictly formatted in the following ILAW JSON format.
-          Do not include markdown wrappers, notes, or comments. Output ONLY the JSON.
+          const jsonString = resultText.replace(/```json|```/g, '').trim();
+          const parsedPlan = JSON.parse(jsonString);
+          if (!parsedPlan.header || !parsedPlan.session_matrix) {
+            throw new Error('Parsed data is missing required standard lesson plan keys.');
+          }
           
-          Required JSON structure:
-          {
-            "header": {
-              "lesson_title": "Lesson title from PDF",
-              "learning_area": "Subject name from PDF",
-              "grade_level_section": "Grade / Section from PDF",
-              "teachers": "Teacher name from PDF",
-              "no_of_sessions": 4
-            },
-            "intentions": {
-              "curriculum_standards": {
-                "learning_competency": "Learning competency text",
-                "content_standard": "Content standard text",
-                "performance_standard": "Performance standard text"
-              }
-            },
-            "session_matrix": {
-              "session_1": {
-                "learning_objectives": "Objectives for session 1"
-              },
-              "session_2": { "learning_objectives": "..." },
-              "session_3": { "learning_objectives": "..." },
-              "session_4": { "learning_objectives": "..." }
-            },
-            "learning_experience_journey": {
-              "session_1": {
-                "pre_lesson": "Pre-lesson details",
-                "flow": {
-                  "activities": "Activities details",
-                  "design_principles_notes": "Pedagogical design principles notes"
-                },
-                "learning_resources": {
-                  "assets": ["Resource list item 1", "Resource list item 2"],
-                  "contingency_clause": "Contingency options"
-                },
-                "integration_grid": {
-                  "entrepreneurship": "Business linkage",
-                  "work_immersion": "Industry linkages",
-                  "mathematics": "Math linkage",
-                  "science": "Science linkage",
-                  "english": "English linkage"
-                },
-                "extended_learning_opportunities": "Out of school extensions"
-              },
-              "session_2": { "pre_lesson": "...", "flow": { "activities": "...", "design_principles_notes": "..." }, "learning_resources": { "assets": ["..."], "contingency_clause": "..." }, "integration_grid": { "entrepreneurship": "...", "work_immersion": "...", "mathematics": "...", "science": "...", "english": "..." }, "extended_learning_opportunities": "..." },
-              "session_3": { "pre_lesson": "...", "flow": { "activities": "...", "design_principles_notes": "..." }, "learning_resources": { "assets": ["..."], "contingency_clause": "..." }, "integration_grid": { "entrepreneurship": "...", "work_immersion": "...", "mathematics": "...", "science": "...", "english": "..." }, "extended_learning_opportunities": "..." },
-              "session_4": { "pre_lesson": "...", "flow": { "activities": "...", "design_principles_notes": "..." }, "learning_resources": { "assets": ["..."], "contingency_clause": "..." }, "integration_grid": { "entrepreneurship": "...", "work_immersion": "...", "mathematics": "...", "science": "...", "english": "..." }, "extended_learning_opportunities": "..." }
-            },
-            "continuous_evaluation": {
-              "session_1": { "formative_assessment": "Assessment details", "feedback_system": "Feedback details" },
-              "session_2": { "formative_assessment": "...", "feedback_system": "..." },
-              "session_3": { "formative_assessment": "...", "feedback_system": "..." },
-              "session_4": { "formative_assessment": "...", "feedback_system": "..." }
-            },
-            "ways_forward": {
-              "reflections": {
-                "session_1": "Self-evaluation, learner interest, and coach support reflection notes",
-                "session_2": "...",
-                "session_3": "...",
-                "session_4": "..."
-              }
-            }
-          }
-        `;
-
-        let resultText = '';
-        let lastError = null;
-        
-        for (const mName of modelsToTry) {
+          activePlan = parsedPlan;
+          setSelectedPlan(parsedPlan);
+          
           try {
-            const apiModelName = mName === 'gemini-3-flash' ? 'gemini-3-flash-preview' : mName;
-            const model = genAI.getGenerativeModel({ model: apiModelName });
-            setStatusText(`Converting PDF using ${mName}...`);
-            const res = await model.generateContent([
-              promptText,
-              {
-                inlineData: {
-                  data: pdfBase64,
-                  mimeType: 'application/pdf'
-                }
-              }
-            ]);
-            resultText = res.response.text();
-            break;
-          } catch (err: any) {
-            console.warn(`PDF conversion failed with model ${mName}, trying next...`, err);
-            lastError = err;
+            const savedPlansStr = localStorage.getItem('drafted_lesson_plans') || '[]';
+            const savedPlans = JSON.parse(savedPlansStr);
+            const newPlan = {
+              id: crypto.randomUUID(),
+              lesson_title: `${parsedPlan.header.lesson_title || 'Imported'} (From PDF)`,
+              subject_name: parsedPlan.header.learning_area || 'General',
+              created_at: new Date().toISOString(),
+              lesson_data: parsedPlan
+            };
+            savedPlans.push(newPlan);
+            localStorage.setItem('drafted_lesson_plans', JSON.stringify(savedPlans));
+            fetchSavedPlans();
+          } catch (e) {
+            console.error('Failed to cache parsed PDF plan:', e);
           }
         }
 
-        if (!resultText) {
-          throw lastError || new Error('All models failed to parse the PDF.');
+        if (!activePlan) {
+          throw new Error('Please select or upload a lesson plan first.');
         }
 
-        const jsonString = resultText.replace(/```json|```/g, '').trim();
-        const parsedPlan = JSON.parse(jsonString);
-        if (!parsedPlan.header || !parsedPlan.session_matrix) {
-          throw new Error('Parsed data is missing required standard lesson plan keys.');
-        }
+        topic = activePlan.header?.lesson_title || 'ILAW Lesson Plan';
+        contentStandard = activePlan.intentions?.curriculum_standards?.content_standard || 'N/A';
+        performanceStandard = activePlan.intentions?.curriculum_standards?.performance_standard || 'N/A';
+        competency = activePlan.intentions?.curriculum_standards?.learning_competency || 'N/A';
         
-        activePlan = parsedPlan;
-        setSelectedPlan(parsedPlan);
+        const sessionMatrix = activePlan.session_matrix || {};
+        Object.entries(sessionMatrix).forEach(([sKey, sVal]: [string, any]) => {
+          sessionObjectivesText += `- ${sKey.replace('_', ' ').toUpperCase()}: ${sVal.learning_objectives || 'N/A'}\n`;
+        });
+      }
+
+      setProgress(50);
+      setStatusText('Generating presentation slide layout using Gemini AI...');
+
+      const slidePromptText = `
+        You are a premium Senior High School learning designer and presentation slides specialist.
+        Based on the provided lesson outline, design a highly professional, readable, and structured slide deck presentation.
         
+        Lesson Details:
+        - Topic / Lesson Title: ${topic}
+        - Content Standards: ${contentStandard}
+        - Performance Standards: ${performanceStandard}
+        - Learning Competency/ies: ${competency}
+        - Session Objectives:
+          ${sessionObjectivesText}
+
+        Rules for Good Presentation & High Readability:
+        1. Keep text short, readable, and clean.
+        2. Never dump raw paragraphs or massive text blocks.
+        3. Break information down into concise, punchy bullet points (max 3-4 bullet points per column/slide).
+        4. Organize content on each slide into two clear columns: "Left Column" and "Right Column" for easy side-by-side reading.
+        5. For the final slide, suggest highly specific and valid educational website links, reference guides, and online resources (e.g. search paths on official DepEd Learning Portal (lrmds.deped.gov.ph) search directory, DepEd Tambayan modules, or specific Khan Academy courses matching the topic: "${topic}"). Do not make up fake domains; use real educational sites.
+        6. Return ONLY the valid JSON list. Do not include markdown code block wrappers (like \`\`\`json).
+
+        Generate exactly 6 slides following this structure:
+        - Slide 1: Welcome/Title slide
+          - bg: "emerald"
+          - title: Topic / Lesson Title
+          - subtitle: Subject & Grade Level
+        - Slide 2: Curriculum Standards
+          - bg: "light"
+          - title: Curriculum Standards
+          - leftTitle: Content Standards
+          - leftContent: Short bullet points detailing content standards
+          - rightTitle: Performance Standards
+          - rightContent: Short bullet points detailing performance standards
+        - Slide 3: Learning Competencies
+          - bg: "light"
+          - title: Target Learning Competencies
+          - leftTitle: Target Competency/ies
+          - leftContent: Short bullet points detailing learning competencies
+          - rightTitle: Skill Focus & Mastery goals
+          - rightContent: Short bullet points on skill focus
+        - Slide 4: Session roadmap
+          - bg: "light"
+          - title: Session Roadmap & Objectives
+          - leftTitle: Session 1 Objectives
+          - leftContent: Short bullet points detailing Session 1 objectives
+          - rightTitle: Session 2 Objectives
+          - rightContent: Short bullet points detailing Session 2 objectives (and Session 3/4 if any)
+        - Slide 5: Core Content Overview
+          - bg: "light"
+          - title: Topic Overview & Applications
+          - leftTitle: Key Conceptual Details
+          - leftContent: 3-4 short, readable bullet points outlining the core concept definitions
+          - rightTitle: Classroom Activities & Application
+          - rightContent: 3-4 short bullet points on application tasks or discussion prompts
+        - Slide 6: Digital References & Learning Resources
+          - bg: "light"
+          - title: Recommended References & Web Resources
+          - leftTitle: Online Reference Guides
+          - leftContent: 2-3 specific reference links on official DepEd lr portal (lrmds.deped.gov.ph) or Tambayan matching the topic
+          - rightTitle: Supplemental Video Lessons
+          - rightContent: 2-3 specific video reference recommendations (e.g. YouTube channels like Khan Academy or online guides relevant to the topic)
+
+        Required JSON format:
+        [
+          {
+            "bg": "emerald",
+            "title": "Title",
+            "subtitle": "Subtitle"
+          },
+          {
+            "bg": "light",
+            "title": "Slide Title",
+            "leftTitle": "Left Title",
+            "leftContent": "- point 1\\n- point 2",
+            "rightTitle": "Right Title",
+            "rightContent": "- point 1\\n- point 2"
+          }
+        ]
+      `;
+
+      let slidesText = '';
+      let slideError = null;
+
+      const activeGenAI = genAI || new GoogleGenerativeAI(activeApiKey || '');
+      for (const mName of modelsToTry) {
         try {
-          const savedPlansStr = localStorage.getItem('drafted_lesson_plans') || '[]';
-          const savedPlans = JSON.parse(savedPlansStr);
-          const newPlan = {
-            id: crypto.randomUUID(),
-            lesson_title: `${parsedPlan.header.lesson_title || 'Imported'} (From PDF)`,
-            subject_name: parsedPlan.header.learning_area || 'General',
-            created_at: new Date().toISOString(),
-            lesson_data: parsedPlan
-          };
-          savedPlans.push(newPlan);
-          localStorage.setItem('drafted_lesson_plans', JSON.stringify(savedPlans));
-          fetchSavedPlans();
-        } catch (e) {
-          console.error('Failed to cache parsed PDF plan:', e);
+          const apiModelName = mName === 'gemini-3-flash' ? 'gemini-3-flash-preview' : mName;
+          const model = activeGenAI.getGenerativeModel({ model: apiModelName });
+          setStatusText(`Drafting polished presentation slides using ${mName}...`);
+          const res = await model.generateContent(slidePromptText);
+          slidesText = res.response.text();
+          break;
+        } catch (err: any) {
+          console.warn(`Slides drafting failed with model ${mName}, trying next...`, err);
+          slideError = err;
         }
       }
 
-      setProgress(60);
-      setStatusText('Drafting slide previews in memory...');
+      if (!slidesText) {
+        throw slideError || new Error('All models failed to draft slides.');
+      }
 
-      const list = buildSlidesList(activePlan);
-      setGeneratedSlides(list);
+      const slidesCleanJson = slidesText.replace(/```json|```/g, '').trim();
+      const slidesArray = JSON.parse(slidesCleanJson);
+      if (!Array.isArray(slidesArray)) {
+        throw new Error('Drafted presentation is not a valid JSON slides list.');
+      }
+
+      setProgress(85);
+      setStatusText('Loading interactive slide previews...');
+      setGeneratedSlides(slidesArray);
       setCurrentSlideIndex(0);
 
       setProgress(100);
@@ -567,14 +439,14 @@ export default function PresentationPage() {
   };
 
   const handleDownloadPresentation = async () => {
-    if (!selectedPlan) return;
+    if (generatedSlides.length === 0) return;
 
     setGenerating(true);
     setProgress(15);
     setStatusText('Rebuilding slide deck layout...');
 
     try {
-      const activePlan = selectedPlan;
+      const title = generatedSlides[0].title || 'ILAW_Presentation';
       const pptxgen = (await import('pptxgenjs')).default;
       const pptx = new pptxgen();
       pptx.layout = 'LAYOUT_16x9';
@@ -634,539 +506,82 @@ export default function PresentationPage() {
           align: 'left'
         });
       };
-
-      // Slide 1: Welcome / Title Slide
-      const title = activePlan.header?.lesson_title || 'ILAW Lesson Plan';
-      const subject = activePlan.header?.learning_area || 'General Subject';
-      const grade = activePlan.header?.grade_level_section || 'SHS';
-      const teacher = activePlan.header?.teachers || 'DepEd Teacher';
       
-      addSectionHeaderSlide(
-        title,
-        `Subject: ${subject} | Grade Level & Section: ${grade}\nPrepared by: ${teacher}`
-      );
+      // Loop through generatedSlides array dynamically to compile the PowerPoint!
+      generatedSlides.forEach((slideItem) => {
+        if (slideItem.bg === 'emerald') {
+          addSectionHeaderSlide(slideItem.title, slideItem.subtitle || '');
+        } else {
+          const slide = pptx.addSlide();
+          slide.background = { color: lightBg };
 
-      setProgress(40);
-      setStatusText('Writing Intentions and Curriculum Standards slides...');
+          // Title
+          slide.addText(slideItem.title, {
+            x: 0.8,
+            y: 0.5,
+            w: 11.7,
+            h: 0.6,
+            fontSize: 24,
+            bold: true,
+            color: darkGreen,
+            fontFace: 'Arial'
+          });
 
-      // Slide 2: Curriculum Intentions (Widescreen layout)
-      const slide2 = pptx.addSlide();
-      slide2.background = { color: lightBg };
+          // Horizontal decorative line
+          slide.addShape('rect', {
+            x: 0.8,
+            y: 1.2,
+            w: 11.7,
+            h: 0.03,
+            fill: { color: emeraldBg }
+          });
 
-      // Header block
-      slide2.addText('Curriculum Intentions & Standards', {
-        x: 0.8,
-        y: 0.5,
-        w: 11.7,
-        h: 0.6,
-        fontSize: 24,
-        bold: true,
-        color: darkGreen,
-        fontFace: 'Arial'
-      });
-      // Header line
-      slide2.addShape('rect', {
-        x: 0.8,
-        y: 1.2,
-        w: 11.7,
-        h: 0.03,
-        fill: { color: emeraldBg }
-      });
+          // Left Column
+          slide.addText(slideItem.leftTitle || 'Details', {
+            x: 0.8,
+            y: 1.5,
+            w: 5.5,
+            h: 0.4,
+            fontSize: 16,
+            bold: true,
+            color: darkGreen,
+            fontFace: 'Arial'
+          });
+          slide.addText(slideItem.leftContent || '', {
+            x: 0.8,
+            y: 2.0,
+            w: 5.5,
+            h: 4.2,
+            fontSize: 13,
+            color: darkText,
+            fontFace: 'Arial',
+            valign: 'top',
+            lineSpacing: 18
+          });
 
-      // Left Column: Learning Competency
-      slide2.addText('Learning Competency', {
-        x: 0.8,
-        y: 1.5,
-        w: 5.5,
-        h: 0.4,
-        fontSize: 16,
-        bold: true,
-        color: darkGreen,
-        fontFace: 'Arial'
-      });
-      slide2.addText(activePlan.intentions?.curriculum_standards?.learning_competency || 'Competencies not specified.', {
-        x: 0.8,
-        y: 2.0,
-        w: 5.5,
-        h: 4.2,
-        fontSize: 13,
-        color: darkText,
-        fontFace: 'Arial',
-        valign: 'top',
-        lineSpacing: 20
-      });
-
-      // Right Column: Content and Performance Standards
-      slide2.addText('Content & Performance Standards', {
-        x: 6.8,
-        y: 1.5,
-        w: 5.7,
-        h: 0.4,
-        fontSize: 16,
-        bold: true,
-        color: darkGreen,
-        fontFace: 'Arial'
-      });
-
-      // Content Standard box
-      slide2.addText('Content Standard:', {
-        x: 6.8,
-        y: 2.0,
-        w: 5.7,
-        h: 0.3,
-        fontSize: 12,
-        bold: true,
-        color: accentOrange,
-        fontFace: 'Arial'
-      });
-      slide2.addText(activePlan.intentions?.curriculum_standards?.content_standard || 'Content standards not specified.', {
-        x: 6.8,
-        y: 2.3,
-        w: 5.7,
-        h: 1.8,
-        fontSize: 12,
-        color: darkText,
-        fontFace: 'Arial',
-        valign: 'top'
-      });
-
-      // Performance Standard box
-      slide2.addText('Performance Standard:', {
-        x: 6.8,
-        y: 4.3,
-        w: 5.7,
-        h: 0.3,
-        fontSize: 12,
-        bold: true,
-        color: accentOrange,
-        fontFace: 'Arial'
-      });
-      slide2.addText(activePlan.intentions?.curriculum_standards?.performance_standard || 'Performance standards not specified.', {
-        x: 6.8,
-        y: 4.6,
-        w: 5.7,
-        h: 1.8,
-        fontSize: 12,
-        color: darkText,
-        fontFace: 'Arial',
-        valign: 'top'
-      });
-
-      // Sessions Loop
-      const sessionMatrix = activePlan.session_matrix || {};
-      const learningJourney = activePlan.learning_experience_journey || {};
-      const sessionsToRender = ['session_1', 'session_2', 'session_3', 'session_4'];
-      const noOfSessions = activePlan.header?.no_of_sessions || 4;
-
-      setProgress(60);
-      setStatusText('Processing sessions flow maps...');
-
-      for (let idx = 0; idx < noOfSessions; idx++) {
-        const sKey = sessionsToRender[idx];
-        const sessionLabel = `Session ${idx + 1}`;
-        const sessionData = sessionMatrix[sKey] || {};
-        const journeyData = learningJourney[sKey] || {};
-
-        // Section header slide for the session
-        addSectionHeaderSlide(
-          `${sessionLabel}: Learning Design`,
-          `Topic focus and learning experience flow for the session.`
-        );
-
-        // Slide 3.1: Objectives & Pre-lesson
-        const slideO = pptx.addSlide();
-        slideO.background = { color: lightBg };
-
-        slideO.addText(`${sessionLabel}: Pre-Lesson & Objectives`, {
-          x: 0.8,
-          y: 0.5,
-          w: 11.7,
-          h: 0.6,
-          fontSize: 24,
-          bold: true,
-          color: darkGreen,
-          fontFace: 'Arial'
-        });
-        slideO.addShape('rect', {
-          x: 0.8,
-          y: 1.2,
-          w: 11.7,
-          h: 0.03,
-          fill: { color: emeraldBg }
-        });
-
-        // Left column: Learning Objectives
-        slideO.addText('Session Objectives', {
-          x: 0.8,
-          y: 1.5,
-          w: 5.5,
-          h: 0.4,
-          fontSize: 16,
-          bold: true,
-          color: darkGreen,
-          fontFace: 'Arial'
-        });
-        slideO.addText(sessionData.learning_objectives || 'Objectives not specified.', {
-          x: 0.8,
-          y: 2.0,
-          w: 5.5,
-          h: 4.2,
-          fontSize: 13,
-          color: darkText,
-          fontFace: 'Arial',
-          valign: 'top',
-          lineSpacing: 18
-        });
-
-        // Right column: Learner Context & Pre-lesson activity
-        slideO.addText('Learner Context & Pre-Lesson', {
-          x: 6.8,
-          y: 1.5,
-          w: 5.7,
-          h: 0.4,
-          fontSize: 16,
-          bold: true,
-          color: darkGreen,
-          fontFace: 'Arial'
-        });
-
-        // Learner context summary
-        slideO.addText('Learner Profile / Context:', {
-          x: 6.8,
-          y: 2.0,
-          w: 5.7,
-          h: 0.3,
-          fontSize: 12,
-          bold: true,
-          color: accentOrange,
-          fontFace: 'Arial'
-        });
-        slideO.addText(sessionMatrix.learner_context_summary || 'Learners context not specified.', {
-          x: 6.8,
-          y: 2.3,
-          w: 5.7,
-          h: 1.5,
-          fontSize: 12,
-          color: darkText,
-          fontFace: 'Arial',
-          valign: 'top'
-        });
-
-        // Pre-lesson activities
-        slideO.addText('Pre-Lesson Activity:', {
-          x: 6.8,
-          y: 4.0,
-          w: 5.7,
-          h: 0.3,
-          fontSize: 12,
-          bold: true,
-          color: accentOrange,
-          fontFace: 'Arial'
-        });
-        slideO.addText(journeyData.pre_lesson || 'Pre-lesson activities not specified.', {
-          x: 6.8,
-          y: 4.3,
-          w: 5.7,
-          h: 2.0,
-          fontSize: 12,
-          color: darkText,
-          fontFace: 'Arial',
-          valign: 'top'
-        });
-
-        // Slide 3.2: Lesson Flow (Activities)
-        const slideF = pptx.addSlide();
-        slideF.background = { color: lightBg };
-
-        slideF.addText(`${sessionLabel}: Active Learning Flow`, {
-          x: 0.8,
-          y: 0.5,
-          w: 11.7,
-          h: 0.6,
-          fontSize: 24,
-          bold: true,
-          color: darkGreen,
-          fontFace: 'Arial'
-        });
-        slideF.addShape('rect', {
-          x: 0.8,
-          y: 1.2,
-          w: 11.7,
-          h: 0.03,
-          fill: { color: emeraldBg }
-        });
-
-        // Left Column: Interactive Activities
-        slideF.addText('Instructional Activities & Procedures', {
-          x: 0.8,
-          y: 1.5,
-          w: 6.8,
-          h: 0.4,
-          fontSize: 16,
-          bold: true,
-          color: darkGreen,
-          fontFace: 'Arial'
-        });
-        slideF.addText(journeyData.flow?.activities || 'Flow activities not specified.', {
-          x: 0.8,
-          y: 2.0,
-          w: 6.8,
-          h: 4.2,
-          fontSize: 11,
-          color: darkText,
-          fontFace: 'Arial',
-          valign: 'top',
-          lineSpacing: 16
-        });
-
-        // Right Column: Design Principles & Resources
-        slideF.addText('Design Principles & Resources', {
-          x: 8.0,
-          y: 1.5,
-          w: 4.5,
-          h: 0.4,
-          fontSize: 16,
-          bold: true,
-          color: darkGreen,
-          fontFace: 'Arial'
-        });
-
-        // Design principles note
-        slideF.addText('DepEd Design Principles:', {
-          x: 8.0,
-          y: 2.0,
-          w: 4.5,
-          h: 0.3,
-          fontSize: 12,
-          bold: true,
-          color: accentOrange,
-          fontFace: 'Arial'
-        });
-        slideF.addText(journeyData.flow?.design_principles_notes || 'Design principles notes not specified.', {
-          x: 8.0,
-          y: 2.3,
-          w: 4.5,
-          h: 1.8,
-          fontSize: 11,
-          color: darkText,
-          fontFace: 'Arial',
-          valign: 'top'
-        });
-
-        // Resources Assets
-        const assetsList = journeyData.learning_resources?.assets || [];
-        slideF.addText('Resources & Assets:', {
-          x: 8.0,
-          y: 4.3,
-          w: 4.5,
-          h: 0.3,
-          fontSize: 12,
-          bold: true,
-          color: accentOrange,
-          fontFace: 'Arial'
-        });
-        slideF.addText(assetsList.length > 0 ? assetsList.map((a: string) => `• ${a}`).join('\n') : '• General classroom resources', {
-          x: 8.0,
-          y: 4.6,
-          w: 4.5,
-          h: 1.8,
-          fontSize: 11,
-          color: darkText,
-          fontFace: 'Arial',
-          valign: 'top'
-        });
-
-        // Slide 3.3: Integrations & Extended Learning
-        const slideI = pptx.addSlide();
-        slideI.background = { color: lightBg };
-
-        slideI.addText(`${sessionLabel}: Integrations & Extended Learning`, {
-          x: 0.8,
-          y: 0.5,
-          w: 11.7,
-          h: 0.6,
-          fontSize: 24,
-          bold: true,
-          color: darkGreen,
-          fontFace: 'Arial'
-        });
-        slideI.addShape('rect', {
-          x: 0.8,
-          y: 1.2,
-          w: 11.7,
-          h: 0.03,
-          fill: { color: emeraldBg }
-        });
-
-        // Left Column: Integration Grid
-        slideI.addText('Cross-Curricular Connections', {
-          x: 0.8,
-          y: 1.5,
-          w: 5.5,
-          h: 0.4,
-          fontSize: 16,
-          bold: true,
-          color: darkGreen,
-          fontFace: 'Arial'
-        });
-
-        const intGrid = journeyData.integration_grid || {};
-        const integrations = [];
-        if (intGrid.entrepreneurship && intGrid.entrepreneurship !== 'N/A') integrations.push(`Entrepreneurship: ${intGrid.entrepreneurship}`);
-        if (intGrid.work_immersion && intGrid.work_immersion !== 'N/A') integrations.push(`Work Immersion: ${intGrid.work_immersion}`);
-        if (intGrid.mathematics && intGrid.mathematics !== 'N/A') integrations.push(`Numeracy (Math): ${intGrid.mathematics}`);
-        if (intGrid.science && intGrid.science !== 'N/A') integrations.push(`Science Integration: ${intGrid.science}`);
-        if (intGrid.english && intGrid.english !== 'N/A') integrations.push(`Literacy (English): ${intGrid.english}`);
-
-        slideI.addText(integrations.length > 0 ? integrations.join('\n\n') : 'No specific integrations declared for this session.', {
-          x: 0.8,
-          y: 2.0,
-          w: 5.5,
-          h: 4.2,
-          fontSize: 11,
-          color: darkText,
-          fontFace: 'Arial',
-          valign: 'top',
-          lineSpacing: 14
-        });
-
-        // Right Column: Extended Learning Opportunities (outside class hours)
-        slideI.addText('Extended Learning Opportunities', {
-          x: 6.8,
-          y: 1.5,
-          w: 5.7,
-          h: 0.4,
-          fontSize: 16,
-          bold: true,
-          color: darkGreen,
-          fontFace: 'Arial'
-        });
-        slideI.addText(journeyData.extended_learning_opportunities || 'No out-of-school extension suggestions.', {
-          x: 6.8,
-          y: 2.0,
-          w: 5.7,
-          h: 2.0,
-          fontSize: 12,
-          color: darkText,
-          fontFace: 'Arial',
-          valign: 'top'
-        });
-
-        // Contingency Clause
-        slideI.addText('Contingency / Emergency Plan', {
-          x: 6.8,
-          y: 4.2,
-          w: 5.7,
-          h: 0.4,
-          fontSize: 16,
-          bold: true,
-          color: darkGreen,
-          fontFace: 'Arial'
-        });
-        slideI.addText(journeyData.learning_resources?.contingency_clause || 'General offline backup activity.', {
-          x: 6.8,
-          y: 4.7,
-          w: 5.7,
-          h: 1.5,
-          fontSize: 12,
-          color: darkText,
-          fontFace: 'Arial',
-          valign: 'top'
-        });
-      }
-
-      setProgress(85);
-      setStatusText('Writing reflections and evaluations slides...');
-
-      // Slide 4: Reflections & Evaluations
-      const slideR = pptx.addSlide();
-      slideR.background = { color: lightBg };
-
-      slideR.addText('Continuous Evaluations & Reflections', {
-        x: 0.8,
-        y: 0.5,
-        w: 11.7,
-        h: 0.6,
-        fontSize: 24,
-        bold: true,
-        color: darkGreen,
-        fontFace: 'Arial'
-      });
-      slideR.addShape('rect', {
-        x: 0.8,
-        y: 1.2,
-        w: 11.7,
-        h: 0.03,
-        fill: { color: emeraldBg }
-      });
-
-      // Left Column: Evaluations
-      slideR.addText('Formative Assessments & Feedback', {
-        x: 0.8,
-        y: 1.5,
-        w: 5.5,
-        h: 0.4,
-        fontSize: 16,
-        bold: true,
-        color: darkGreen,
-        fontFace: 'Arial'
-      });
-
-      const evaluations = activePlan.continuous_evaluation || {};
-      const evalTextList = [];
-      for (let idx = 0; idx < noOfSessions; idx++) {
-        const sKey = sessionsToRender[idx];
-        const sEval = evaluations[sKey] || {};
-        if (sEval.formative_assessment) {
-          evalTextList.push(`Session ${idx + 1}:\n• Assessment: ${sEval.formative_assessment}\n• Feedback: ${sEval.feedback_system || 'Standard channels'}`);
+          // Right Column
+          slide.addText(slideItem.rightTitle || 'Details', {
+            x: 6.8,
+            y: 1.5,
+            w: 5.7,
+            h: 0.4,
+            fontSize: 16,
+            bold: true,
+            color: darkGreen,
+            fontFace: 'Arial'
+          });
+          slide.addText(slideItem.rightContent || '', {
+            x: 6.8,
+            y: 2.0,
+            w: 5.7,
+            h: 4.2,
+            fontSize: 13,
+            color: darkText,
+            fontFace: 'Arial',
+            valign: 'top',
+            lineSpacing: 18
+          });
         }
-      }
-      slideR.addText(evalTextList.length > 0 ? evalTextList.join('\n\n') : 'Standard continuous formative assessment procedures.', {
-        x: 0.8,
-        y: 2.0,
-        w: 5.5,
-        h: 4.2,
-        fontSize: 11,
-        color: darkText,
-        fontFace: 'Arial',
-        valign: 'top'
-      });
-
-      // Right Column: Teacher Reflections (anwers to the 3 questions)
-      slideR.addText('Ways Forward: Session Reflections', {
-        x: 6.8,
-        y: 1.5,
-        w: 5.7,
-        h: 0.4,
-        fontSize: 16,
-        bold: true,
-        color: darkGreen,
-        fontFace: 'Arial'
-      });
-
-      const refs = activePlan.ways_forward?.reflections || {};
-      const refNotes = [];
-      if (refs.session_1) refNotes.push(`Session 1:\n${refs.session_1}`);
-      else if (refs.self_evaluation) refNotes.push(`Session 1 (Self-Evaluation):\n${refs.self_evaluation}`);
-
-      if (refs.session_2) refNotes.push(`Session 2:\n${refs.session_2}`);
-      else if (refs.emerging_interests) refNotes.push(`Session 2 (Interests):\n${refs.emerging_interests}`);
-
-      if (refs.session_3) refNotes.push(`Session 3:\n${refs.session_3}`);
-      else if (refs.coaching_escalation) refNotes.push(`Session 3 (Coaching Help):\n${refs.coaching_escalation}`);
-
-      if (refs.session_4) refNotes.push(`Session 4:\n${refs.session_4}`);
-      else if (activePlan.self_check_rubric?.coaching_session_notes) refNotes.push(`Session 4 (Remediation Notes):\n${activePlan.self_check_rubric.coaching_session_notes}`);
-
-      slideR.addText(refNotes.length > 0 ? refNotes.join('\n\n') : 'Comprehensive reflections answering self-evaluation, learner interest exploration, and coach guidance requirements are stored in the main lesson design database.', {
-        x: 6.8,
-        y: 2.0,
-        w: 5.7,
-        h: 4.2,
-        fontSize: 10,
-        color: darkText,
-        fontFace: 'Arial',
-        valign: 'top'
       });
 
       setProgress(95);
@@ -1464,7 +879,7 @@ export default function PresentationPage() {
               </div>
               <button
                 onClick={handleDownloadPresentation}
-                className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-5 rounded-lg shadow-md text-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                className="bg-[#004A83] hover:bg-[#003762] text-white font-bold py-2.5 px-5 rounded-lg shadow-md text-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
