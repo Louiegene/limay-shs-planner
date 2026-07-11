@@ -858,40 +858,7 @@ export default function QuizMakerPage() {
           {/* COLUMN 1 & 2: CONFIGURATION CONTROLS */}
           <div className="lg:col-span-1 space-y-6">
             
-            {/* Gemini API Configurations */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-              <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
-                API Settings
-              </h3>
-                          <div className="space-y-3 text-xs">
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Gemini API Status</label>
-                  <div className="p-2 border border-gray-200 rounded-lg text-xs font-semibold flex items-center justify-between min-h-[34px] bg-slate-50">
-                    {apiKey ? (
-                      <span className="text-emerald-700">Configured (Global)</span>
-                    ) : (
-                      <span className="text-red-700">Key Missing</span>
-                    )}
-                  </div>
-                </div>
 
-                <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Model</label>
-                  <select
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-semibold"
-                    value={selectedModel}
-                    onChange={(e) => {
-                      setSelectedModel(e.target.value);
-                      localStorage.setItem('gemini_model', e.target.value);
-                    }}
-                  >
-                    <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
-                    <option value="gemini-2.5-flash">Gemini 2.5 Flash (Thorough)</option>
-                    <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
-                  </select>
-                </div>
-              </div>
-            </div>
 
             {/* Select/Upload Lesson Plan */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">

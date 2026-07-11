@@ -1362,40 +1362,7 @@ export default function PresentationPage() {
               </div>
             )}
 
-            {/* Gemini API Configuration Block */}
-            <div className="space-y-4 border-t pt-4">
-              <h3 className="text-xs font-bold text-gray-700 uppercase tracking-wide border-b pb-2">Gemini API Configuration</h3>
-              
-              <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-gray-600">Gemini API Status</label>
-                <div className="p-2 border border-gray-200 rounded-lg text-xs font-semibold flex items-center justify-between min-h-[34px] bg-slate-50">
-                  {apiKey ? (
-                    <span className="text-emerald-700">Configured (Global)</span>
-                  ) : (
-                    <span className="text-red-700">Key Missing</span>
-                  )}
-                </div>
-              </div>
 
-              <div className="space-y-1">
-                <label className="block text-[11px] font-semibold text-gray-600">Gemini Model</label>
-                <select
-                  value={selectedModel}
-                  onChange={(e) => {
-                    setSelectedModel(e.target.value);
-                    localStorage.setItem('gemini_model', e.target.value);
-                  }}
-                  className="w-full p-2 border border-gray-300 rounded-lg text-xs text-gray-800 bg-white focus:ring-1 focus:ring-emerald-500 focus:border-transparent outline-none"
-                >
-                  <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Default / Fast)</option>
-                  <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-                  <option value="gemini-1.5-flash">gemini-1.5-flash</option>
-                  <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-                  <option value="gemini-1.5-pro">gemini-1.5-pro (Creative / Broad)</option>
-                  <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
-                </select>
-              </div>
-            </div>
 
             {(entryMode === 'manual' || selectedPlan || pdfFile) && (
               <button
