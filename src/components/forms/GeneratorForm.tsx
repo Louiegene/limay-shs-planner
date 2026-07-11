@@ -780,7 +780,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             "reflections": {
               ${Array.from({ length: noOfSessions }, (_, idx) => {
                 const s = `session_${idx + 1}`;
-                return `"${s}": "Draft a complete, ready-to-copy pedagogical reflection paragraph for Session ${idx + 1} written in the first person (POV of the teacher). The reflection must directly address these points: 1) What changes or adjustments should be made for the next session based on today's learning outcomes? 2) What specific aspects of this topic were learners most interested in exploring further? 3) What support or guidance would I like to request from my instructional coach to enhance this lesson delivery? (e.g., 'Reflecting on today's session, I realized I need to allocate more time for debugging practice. Many students were highly interested in exploring advanced error handling, and I would like my instructional coach to help me with techniques for managing mixed-ability coding speeds during hands-on lab sessions.')."`;
+                return `"${s}": "Draft a concise, highly meaningful reflection paragraph for Session ${idx + 1} written in the first person (POV of the teacher). The reflection should be short (1-2 sentences maximum) but pack high pedagogical value, summarizing: 1) what worked well or needs adjusting, and 2) what concepts learners were most engaged in. (e.g., 'The hands-on simulation worked best today, showing me that visual learners need more scaffolding; I will ask my coach for tips on checking understanding during lab exercises.')."`;
               }).join(',\n')}
             }
           },
