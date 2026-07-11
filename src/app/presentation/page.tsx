@@ -582,12 +582,12 @@ export default function PresentationPage() {
       setProgress(30);
       setStatusText('Formatting slide layout masters...');
 
-      // Color Palette Definition
-      const emeraldBg = '1E7E34'; // Emerald Green Title slide bg
+      // Color Palette Definition matching Project L.I.G.H.T. & Limay SHS portal theme
+      const emeraldBg = '004A83'; // Navy Blue Title slide bg (replaces emerald bg)
       const lightBg = 'F8FAFC'; // Light content slide bg
-      const darkGreen = '1A5235'; // Header green text
+      const darkGreen = '003762'; // Header dark navy text (replaces dark green)
       const darkText = '334155'; // Slate dark gray body text
-      const accentOrange = 'D97706'; // Amber accent
+      const accentOrange = 'BCB47C'; // Gold accent (replaces amber/accent orange)
       
       // Helper function to create section header slides
       const addSectionHeaderSlide = (title: string, subtitle: string) => {
@@ -616,7 +616,7 @@ export default function PresentationPage() {
           w: 11.3,
           h: 0.8,
           fontSize: 18,
-          color: 'A7F3D0', // light emerald
+          color: 'BCB47C', // Gold subtitle text (replaces light emerald)
           fontFace: 'Arial',
           align: 'left',
           valign: 'top'
@@ -1482,11 +1482,11 @@ export default function PresentationPage() {
                     <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
                       {generatedSlides[currentSlideIndex].title}
                     </h2>
-                    <p className="text-emerald-100 text-xs sm:text-sm font-medium whitespace-pre-line leading-relaxed">
+                    <p className="text-[#BCB47C] text-xs sm:text-sm font-bold whitespace-pre-line leading-relaxed">
                       {generatedSlides[currentSlideIndex].subtitle}
                     </p>
                   </div>
-                  <div className="text-[10px] text-emerald-200/60 font-semibold border-t border-emerald-500/30 pt-3">
+                  <div className="text-[10px] text-slate-300/80 font-semibold border-t border-white/20 pt-3">
                     ILAW Lesson Presentation • DepEd Limay SHS
                   </div>
                 </div>
