@@ -483,7 +483,7 @@ export default function ActivitySheetsPage() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-505"></span>
             </span>
-            🚀 New Feature: Direct PDF Processing & Live Document Previews
+            New Feature: Direct PDF Processing & Live Document Previews
           </div>
           <p className="leading-relaxed">
             <strong>What's New:</strong> You can now upload complete ILAW Lesson Plans in <strong>PDF format</strong> directly! The system will automatically extract and structure your lesson data.
@@ -543,9 +543,9 @@ export default function ActivitySheetsPage() {
                 <label className="block text-[11px] font-semibold text-gray-600">Gemini API Status</label>
                 <div className="p-2 border border-gray-200 rounded-lg text-xs font-semibold flex items-center justify-between min-h-[34px] bg-slate-50">
                   {apiKey ? (
-                    <span className="text-emerald-700">🔑 Configured (Global)</span>
+                    <span className="text-emerald-700">Configured (Global)</span>
                   ) : (
-                    <span className="text-red-700">⚠️ Key Missing</span>
+                    <span className="text-red-700">Key Missing</span>
                   )}
                 </div>
               </div>
@@ -588,7 +588,7 @@ export default function ActivitySheetsPage() {
                             : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600'
                         }`}
                       >
-                        📚 Worksheet
+                        Worksheet
                       </button>
                       <button
                         type="button"
@@ -599,7 +599,7 @@ export default function ActivitySheetsPage() {
                             : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600'
                         }`}
                       >
-                        🧩 Activity Sheet
+                        Activity Sheet
                       </button>
                       <button
                         type="button"
@@ -610,7 +610,7 @@ export default function ActivitySheetsPage() {
                             : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600'
                         }`}
                       >
-                        ⚡ Perf. Task
+                        Perf. Task
                       </button>
                       <button
                         type="button"
@@ -621,7 +621,7 @@ export default function ActivitySheetsPage() {
                             : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600'
                         }`}
                       >
-                        📝 Quiz
+                        Quiz
                       </button>
                       <button
                         type="button"
@@ -632,7 +632,7 @@ export default function ActivitySheetsPage() {
                             : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600'
                         }`}
                       >
-                        📊 Summative
+                        Summative
                       </button>
                       <button
                         type="button"
@@ -643,7 +643,7 @@ export default function ActivitySheetsPage() {
                             : 'border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-600'
                         }`}
                       >
-                        🏛️ Term Exam
+                        Term Exam
                       </button>
                     </div>
                   </div>

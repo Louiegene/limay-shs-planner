@@ -102,7 +102,7 @@ export default function Home() {
               onClick={() => setIsTutorialOpen(true)}
               className="bg-white text-[#004A83] border border-blue-200 hover:bg-blue-50 px-6 py-3 rounded-xl text-sm font-bold transition-all shadow-md flex items-center gap-1.5 active:scale-95 cursor-pointer"
             >
-              🚀 Get Started Guide
+              Get Started Guide
             </button>
             
             {/* Quick Links Section under the Guide */}
@@ -113,7 +113,7 @@ export default function Home() {
                 rel="noopener noreferrer"
                 className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1 cursor-pointer"
               >
-                🔗 Strengthened SHS Program
+                Strengthened SHS Program
               </a>
               <a 
                 href="https://aistudio.google.com/"
@@ -121,7 +121,7 @@ export default function Home() {
                 rel="noopener noreferrer"
                 className="bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1 cursor-pointer"
               >
-                🔑 Google AI Studio Portal
+                Google AI Studio Portal
               </a>
             </div>
           </div>
@@ -142,7 +142,7 @@ export default function Home() {
         <div className="max-w-2xl mx-auto w-full bg-white border border-[#004A83]/20 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="space-y-1 text-left flex-1">
             <h3 className="text-sm font-bold text-[#004A83] flex items-center gap-1.5">
-              <span>🔑 Global Gemini API Key Setup</span>
+              <span>Global Gemini API Key Setup</span>
               {hasKey ? (
                 <span className="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-emerald-300">Active</span>
               ) : (

@@ -874,8 +874,8 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
           <div className="flex items-center gap-2">
             <span>
               {statusMsg.type === 'success' && '✓'}
-              {statusMsg.type === 'error' && '⚠️'}
-              {statusMsg.type === 'info' && '⚙'}
+              {statusMsg.type === 'error' && '!'}
+              {statusMsg.type === 'info' && 'i'}
             </span>
             <p>{statusMsg.text}</p>
           </div>

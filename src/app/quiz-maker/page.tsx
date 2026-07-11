@@ -868,9 +868,9 @@ export default function QuizMakerPage() {
                   <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Gemini API Status</label>
                   <div className="p-2 border border-gray-200 rounded-lg text-xs font-semibold flex items-center justify-between min-h-[34px] bg-slate-50">
                     {apiKey ? (
-                      <span className="text-emerald-700">🔑 Configured (Global)</span>
+                      <span className="text-emerald-700">Configured (Global)</span>
                     ) : (
-                      <span className="text-red-700">⚠️ Key Missing</span>
+                      <span className="text-red-700">Key Missing</span>
                     )}
                   </div>
                 </div>

@@ -1234,7 +1234,7 @@ export default function PresentationPage() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
             </span>
-            🚀 New Feature: Direct PDF Processing & Live Slide Previews
+            New Feature: Direct PDF Processing & Live Slide Previews
           </div>
           <p className="leading-relaxed">
             <strong>What's New:</strong> You can now upload complete ILAW Lesson Plans in <strong>PDF format</strong> directly! The system will automatically extract and structure your lesson data.
@@ -1370,9 +1370,9 @@ export default function PresentationPage() {
                 <label className="block text-[11px] font-semibold text-gray-600">Gemini API Status</label>
                 <div className="p-2 border border-gray-200 rounded-lg text-xs font-semibold flex items-center justify-between min-h-[34px] bg-slate-50">
                   {apiKey ? (
-                    <span className="text-emerald-700">🔑 Configured (Global)</span>
+                    <span className="text-emerald-700">Configured (Global)</span>
                   ) : (
-                    <span className="text-red-700">⚠️ Key Missing</span>
+                    <span className="text-red-700">Key Missing</span>
                   )}
                 </div>
               </div>
