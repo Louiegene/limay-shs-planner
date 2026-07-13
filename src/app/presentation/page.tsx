@@ -786,7 +786,9 @@ export default function PresentationPage() {
                     <option value="ICT: Contact Center Services">ICT: Contact Center Services</option>
                     <option value="ICT: Illustration and Animation">ICT: Illustration and Animation</option>
                     <option value="ICT: Medical Transcription">ICT: Medical Transcription</option>
-                    <option value="ICT: Computer Programming (.NET, Java, or Web Development)">ICT: Computer Programming (.NET, Java, or Web Development)</option>
+                    <option value="ICT: Computer Programming Java">ICT: Computer Programming Java</option>
+                    <option value="ICT: Computer Programming .NET Technology">ICT: Computer Programming .NET Technology</option>
+                    <option value="ICT: Computer Programming Oracle Database">ICT: Computer Programming Oracle Database</option>
                     <option value="AFA: Agricultural Crops Production">AFA: Agricultural Crops Production</option>
                     <option value="AFA: Organic Agriculture Production">AFA: Organic Agriculture Production</option>
                     <option value="AFA: Animal Production (Poultry/Swine)">AFA: Animal Production (Poultry/Swine)</option>
