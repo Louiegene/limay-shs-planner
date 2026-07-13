@@ -38,7 +38,7 @@ export default function QuizMakerPage() {
   const [quizTitle, setQuizTitle] = useState<string>('First Summative Examination');
   const [quizFormat, setQuizFormat] = useState<string>('multiple_choice');
   const [quizItems, setQuizItems] = useState<number>(15);
-  const [targetSession, setTargetSession] = useState<string>('all');
+  const [examType, setExamType] = useState<string>('summative');
   const [easyPct, setEasyPct] = useState<number>(30); // Default to less rote-memorization (HOTS alignment)
   const [mediumPct, setMediumPct] = useState<number>(40);
   const [hardPct, setHardPct] = useState<number>(30);
@@ -350,6 +350,14 @@ export default function QuizMakerPage() {
         Exam Details:
         - Subject / Learning Area: ${selectedPlan?.header?.learning_area || 'General'}
         - Exam Title: ${quizTitle}
+        - Assessment Type: ${examType.toUpperCase()}
+        - Assessment Guidelines: ${
+          examType === 'formative'
+            ? 'This is a Formative Assessment. Focus on diagnostic questions that reveal learner misconceptions, check core understanding, and provide immediate feedback loops. Ensure the questions target micro-milestones in the competency.'
+            : examType === 'summative'
+            ? 'This is a Summative Exam. Focus on verifying mastery of the content standards and performance standards. Balance cognitive levels with standard DepEd distributions and highlight practical application or troubleshooting scenarios.'
+            : 'This is a Term Exam (Quarterly / Midterm / Final Examination). Focus on comprehensive assessment across all sub-competencies. The questions must have strict psychometric quality, high standards of distractor plausibility, rigorous scenario-based case questions, and clear item placement mapping across the Table of Specifications (TOS) to cover all weeks of the curriculum segment.'
+        }
         - Format: ${
           quizFormat === 'mixed' 
             ? 'Mixed Format (comprising Part I Multiple Choice, Part II Matching Type, Part III Identification)' 
@@ -1195,21 +1203,28 @@ export default function QuizMakerPage() {
                   </div>
                 </div>
 
-                {tosMode === 'generate' && (
-                  <div>
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Target Sessions</label>
-                    <select
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none font-semibold"
-                      value={targetSession}
-                      onChange={(e) => setTargetSession(e.target.value)}
-                    >
-                      <option value="all">All Sessions in Plan</option>
-                      {selectedPlan?.header?.no_of_sessions && Array.from({ length: selectedPlan.header.no_of_sessions }).map((_, i) => (
-                        <option key={i} value={i + 1}>Session {i + 1} Only</option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Assessment Type</label>
+                  <select
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none font-semibold text-slate-800"
+                    value={examType}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setExamType(val);
+                      if (val === 'formative') {
+                        setQuizTitle('Formative Assessment Checkpoint');
+                      } else if (val === 'summative') {
+                        setQuizTitle('Summative Examination');
+                      } else if (val === 'term') {
+                        setQuizTitle('Quarterly Examination');
+                      }
+                    }}
+                  >
+                    <option value="formative">Formative Assessment</option>
+                    <option value="summative">Summative Exam</option>
+                    <option value="term">Term Exam</option>
+                  </select>
+                </div>
 
                 {tosMode === 'generate' && (
                   <div className="border border-slate-100 p-3 rounded-lg space-y-3 bg-slate-50/50">
