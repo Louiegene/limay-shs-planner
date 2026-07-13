@@ -60,6 +60,30 @@ export default function PresentationPage() {
     }
   }, []);
 
+  const getCategoryImageUrl = (category: string) => {
+    switch (category?.toUpperCase()) {
+      case 'ICT':
+        return 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&auto=format&fit=crop&q=80';
+      case 'AFA':
+        return 'https://images.unsplash.com/photo-1530595467537-0b5996c41f2d?w=600&auto=format&fit=crop&q=80';
+      case 'FCS':
+        return 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=600&auto=format&fit=crop&q=80';
+      case 'IND_ARTS':
+        return 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=600&auto=format&fit=crop&q=80';
+      case 'STEM':
+        return 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&auto=format&fit=crop&q=80';
+      case 'ABM':
+        return 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop&q=80';
+      case 'HUMSS':
+        return 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=600&auto=format&fit=crop&q=80';
+      case 'MATH':
+        return 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=600&auto=format&fit=crop&q=80';
+      case 'CORE':
+      default:
+        return 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600&auto=format&fit=crop&q=80';
+    }
+  };
+
   const fetchSavedPlans = () => {
     try {
       const savedPlansStr = localStorage.getItem('drafted_lesson_plans') || '[]';
@@ -377,6 +401,7 @@ export default function PresentationPage() {
         - "leftContent": Bulleted content text for the left column (leave blank for bg: "emerald")
         - "rightTitle": Header text of the right column (leave blank for bg: "emerald")
         - "rightContent": Bulleted content text for the right column (leave blank for bg: "emerald")
+        - "visualCategory": For content slides (bg: "light"), choose one of these topic categories to embed a relevant high-resolution photo on the right: "ICT", "AFA", "FCS", "IND_ARTS", "STEM", "ABM", "HUMSS", "MATH", or "CORE" (if it is a text-only comparison slide with no image, leave this key blank or omit it).
         - "teacherPrompt": A sharp, out-loud interactive prompt or guide question the teacher should ask the class during this slide
 
         Required JSON structure:
@@ -398,6 +423,7 @@ export default function PresentationPage() {
             "leftContent": "- Point 1\\n- Point 2",
             "rightTitle": "Right Header",
             "rightContent": "- Point 1\\n- Point 2",
+            "visualCategory": "ICT",
             "teacherPrompt": "Interactive prompt question text"
           }
         ]
@@ -565,35 +591,45 @@ export default function PresentationPage() {
             y: 2.0,
             w: 5.5,
             h: 4.2,
-            fontSize: 13,
+            fontSize: slideItem.visualCategory ? 15 : 13, // Larger text for visual/image slides!
             color: darkText,
             fontFace: 'Arial',
             valign: 'top',
             lineSpacing: 18
           });
 
-          // Right Column
-          slide.addText(slideItem.rightTitle || 'Details', {
-            x: 6.8,
-            y: 1.5,
-            w: 5.7,
-            h: 0.4,
-            fontSize: 16,
-            bold: true,
-            color: darkGreen,
-            fontFace: 'Arial'
-          });
-          slide.addText(slideItem.rightContent || '', {
-            x: 6.8,
-            y: 2.0,
-            w: 5.7,
-            h: 4.2,
-            fontSize: 13,
-            color: darkText,
-            fontFace: 'Arial',
-            valign: 'top',
-            lineSpacing: 18
-          });
+          // Right Column (Text or Topic-specific Illustration image)
+          if (slideItem.visualCategory) {
+            slide.addImage({
+              path: getCategoryImageUrl(slideItem.visualCategory),
+              x: 6.8,
+              y: 1.5,
+              w: 5.7,
+              h: 4.2
+            });
+          } else {
+            slide.addText(slideItem.rightTitle || 'Details', {
+              x: 6.8,
+              y: 1.5,
+              w: 5.7,
+              h: 0.4,
+              fontSize: 16,
+              bold: true,
+              color: darkGreen,
+              fontFace: 'Arial'
+            });
+            slide.addText(slideItem.rightContent || '', {
+              x: 6.8,
+              y: 2.0,
+              w: 5.7,
+              h: 4.2,
+              fontSize: 13,
+              color: darkText,
+              fontFace: 'Arial',
+              valign: 'top',
+              lineSpacing: 18
+            });
+          }
         }
 
         // Add Speaker Notes (Pedagogical metadata notes)
@@ -1072,20 +1108,35 @@ export default function PresentationPage() {
                         <h3 className="text-[10px] font-bold text-[#004A83] uppercase tracking-wider">
                           {generatedSlides[currentSlideIndex].leftTitle}
                         </h3>
-                        <p className="text-[11px] text-slate-650 font-medium whitespace-pre-line leading-relaxed">
+                        <p className={`text-slate-650 font-medium whitespace-pre-line leading-relaxed ${
+                          generatedSlides[currentSlideIndex].visualCategory ? 'text-[12px] sm:text-[13px] font-semibold text-slate-800' : 'text-[11px]'
+                        }`}>
                           {generatedSlides[currentSlideIndex].leftContent}
                         </p>
                       </div>
 
-                      {/* Right Column */}
-                      <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
-                        <h3 className="text-[10px] font-bold text-[#004A83] uppercase tracking-wider">
-                          {generatedSlides[currentSlideIndex].rightTitle}
-                        </h3>
-                        <p className="text-[11px] text-slate-650 font-medium whitespace-pre-line leading-relaxed">
-                          {generatedSlides[currentSlideIndex].rightContent}
-                        </p>
-                      </div>
+                      {/* Right Column: either Text or a gorgeous Unsplash Photo */}
+                      {generatedSlides[currentSlideIndex].visualCategory ? (
+                        <div className="relative h-full w-full rounded-lg overflow-hidden border border-slate-200 shadow-sm min-h-[140px] max-h-[175px]">
+                          <img
+                            src={getCategoryImageUrl(generatedSlides[currentSlideIndex].visualCategory)}
+                            alt={generatedSlides[currentSlideIndex].visualCategory}
+                            className="absolute inset-0 w-full h-full object-cover"
+                          />
+                          <div className="absolute bottom-2 right-2 bg-black/60 text-white font-extrabold text-[8px] px-1.5 py-0.5 rounded uppercase tracking-wider">
+                            {generatedSlides[currentSlideIndex].visualCategory} Context Photo
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
+                          <h3 className="text-[10px] font-bold text-[#004A83] uppercase tracking-wider">
+                            {generatedSlides[currentSlideIndex].rightTitle}
+                          </h3>
+                          <p className="text-[11px] text-slate-650 font-medium whitespace-pre-line leading-relaxed">
+                            {generatedSlides[currentSlideIndex].rightContent}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
 
