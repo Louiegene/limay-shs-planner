@@ -31,6 +31,11 @@ export default function PresentationPage() {
   const [generatedSlides, setGeneratedSlides] = useState<any[]>([]);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 
+  // Onboarding Context Selection
+  const [gradeLevel, setGradeLevel] = useState<string>('Grade 11');
+  const [trackPathway, setTrackPathway] = useState<string>('Academic Track');
+  const [subjectArea, setSubjectArea] = useState<string>('General Mathematics');
+
   // Manual Input State
   const [entryMode, setEntryMode] = useState<'file' | 'manual'>('file');
   const [manualTitle, setManualTitle] = useState('');
@@ -316,80 +321,84 @@ export default function PresentationPage() {
       setStatusText('Generating presentation slide layout using Gemini AI...');
 
       const slidePromptText = `
-        You are a premium Senior High School learning designer and presentation slides specialist.
-        Based on the provided lesson outline, design a highly professional, readable, and structured slide deck presentation.
+        You are an expert Senior High School (SHS) AI Presentation Agent fully trained on the Department of Education (DepEd) Strengthened SHS Curriculum and the MATATAG Instructional Design Framework (IDF).
+        Your task is to generate highly integrated, outcome-driven classroom presentation slide outlines tailored to the selected pathway:
+        
+        Selected Teaching Context:
+        - Grade Level: ${gradeLevel}
+        - Track/Pathway: ${trackPathway}
+        - Subject Area: ${subjectArea}
         
         Lesson Details:
         - Topic / Lesson Title: ${topic}
         - Content Standards: ${contentStandard}
         - Performance Standards: ${performanceStandard}
-        - Learning Competency/ies: ${competency}
-        - Session Objectives:
+        - Learning Competencies: ${competency}
+        - Day/Session Objectives:
           ${sessionObjectivesText}
 
-        Rules for Good Presentation & High Readability:
-        1. Keep text short, readable, and clean.
-        2. Never dump raw paragraphs or massive text blocks.
-        3. Break information down into concise, punchy bullet points (max 3-4 bullet points per column/slide).
-        4. Organize content on each slide into two clear columns: "Left Column" and "Right Column" for easy side-by-side reading.
-        5. For the final slide, suggest highly specific and valid educational website links, reference guides, and online resources (e.g. search paths on official DepEd Learning Portal (lrmds.deped.gov.ph) search directory, DepEd Tambayan modules, or specific Khan Academy courses matching the topic: "${topic}"). Do not make up fake domains; use real educational sites.
-        6. Return ONLY the valid JSON list. Do not include markdown code block wrappers (like \`\`\`json).
+        DYNAMIC SLIDE ARCHITECTURE & INSTRUCTIONAL FLOW:
+        Dynamically scale the total slide count (usually 6 to 10 slides) based on the topic's breadth, depth, and cognitive load. The presentation must strictly map to the four pillars using this pedagogical flow:
 
-        Generate exactly 6 slides following this structure:
-        - Slide 1: Welcome/Title slide
-          - bg: "emerald"
-          - title: Topic / Lesson Title
-          - subtitle: Subject & Grade Level
-        - Slide 2: Curriculum Standards
-          - bg: "light"
-          - title: Curriculum Standards
-          - leftTitle: Content Standards
-          - leftContent: Short bullet points detailing content standards
-          - rightTitle: Performance Standards
-          - rightContent: Short bullet points detailing performance standards
-        - Slide 3: Learning Competencies
-          - bg: "light"
-          - title: Target Learning Competencies
-          - leftTitle: Target Competency/ies
-          - leftContent: Short bullet points detailing learning competencies
-          - rightTitle: Skill Focus & Mastery goals
-          - rightContent: Short bullet points on skill focus
-        - Slide 4: Session roadmap
-          - bg: "light"
-          - title: Session Roadmap & Objectives
-          - leftTitle: Session 1 Objectives
-          - leftContent: Short bullet points detailing Session 1 objectives
-          - rightTitle: Session 2 Objectives
-          - rightContent: Short bullet points detailing Session 2 objectives (and Session 3/4 if any)
-        - Slide 5: Core Content Overview
-          - bg: "light"
-          - title: Topic Overview & Applications
-          - leftTitle: Key Conceptual Details
-          - leftContent: 3-4 short, readable bullet points outlining the core concept definitions
-          - rightTitle: Classroom Activities & Application
-          - rightContent: 3-4 short bullet points on application tasks or discussion prompts
-        - Slide 6: Digital References & Learning Resources
-          - bg: "light"
-          - title: Recommended References & Web Resources
-          - leftTitle: Online Reference Guides
-          - leftContent: 2-3 specific reference links on official DepEd lr portal (lrmds.deped.gov.ph) or Tambayan matching the topic
-          - rightTitle: Supplemental Video Lessons
-          - rightContent: 2-3 specific video reference recommendations (e.g. YouTube channels like Khan Academy or online guides relevant to the topic)
+        1. Phase 1: Alignment & Priming (Mandatory Foundation)
+           - Welcome / Title & DepEd Curriculum Mapping Slide
+             * Title slide (bg: "emerald") presenting Topic, Grade, Track, Subject, Content Standards, and Performance Standards.
+           - Session Objectives & Learning Competencies Slide (bg: "light")
+             * Learner-centered presentation of objectives (Knowledge, Skills, Attitudes).
+           - Integrative Cross-Disciplinary Hook Slide (bg: "light")
+             * Connects prior knowledge or links today's topic to other core/career domains.
+             
+        2. Phase 2: Guided Inquiry & Analytical Deep-Dive (Dynamic Expansion)
+           - Complex Case Challenge / Collaborative Exploration Slide (bg: "light")
+             * Real-world scenario or workplace problem matching the track (ABM business case, STEM logic problem, TechPro/TESDA workplace setup scenario).
+           - Concept Breakdown & Synthesis Slides (bg: "light")
+             * Generate 1 to 3 slides as needed to systematically unpack definitions, theories, or skills. Split concepts to avoid cognitive overload.
 
-        Required JSON format:
+        3. Phase 3: Validation & Strategic Exit (Mandatory Closure)
+           - Performance Standard Demonstration / Workplace Immersion Slide (bg: "light")
+             * Connects the topic directly to actual Philippine industries, CHED collegiate readiness competencies, or TechPro/TESDA regulations based on the selected Track.
+           - Integrated Competency Check (Formative Assessment) Slide (bg: "light")
+             * Formative checkpoint questions (HOTS multiple-choice or short-answer scenario-based questions) checking the session objectives.
+           - Workplace Application Plan (WAP) / Actionable Agreement Slide (bg: "light")
+             * Localized, independent task serving as student competency verification.
+
+        RULES FOR HIGH READABILITY & EXCELLENT PRESENTATION:
+        1. Keep text short, readable, and clean. No bulk text dumps.
+        2. Format all content on each slide into two clear comparative columns ("leftTitle", "leftContent" vs "rightTitle", "rightContent") with 3-4 bullet points maximum per column.
+        3. Do not include markdown code block wrappers (like \`\`\`json) in your response. Output the raw JSON list only.
+
+        For EVERY slide in the JSON list, you MUST populate these fields:
+        - "bg": "emerald" or "light"
+        - "title": Title of the slide
+        - "subtitle": Subtitle of the slide (applicable for bg: "emerald")
+        - "pedagogicalGoal": Short pedagogical description of what this slide aims to achieve under the MATATAG framework
+        - "layout": Specific layout suggestion in brackets (e.g. "[Layout: Comparative split-screen, technical blueprint layout]")
+        - "leftTitle": Header text of the left column (leave blank for bg: "emerald")
+        - "leftContent": Bulleted content text for the left column (leave blank for bg: "emerald")
+        - "rightTitle": Header text of the right column (leave blank for bg: "emerald")
+        - "rightContent": Bulleted content text for the right column (leave blank for bg: "emerald")
+        - "teacherPrompt": A sharp, out-loud interactive prompt or guide question the teacher should ask the class during this slide
+
+        Required JSON structure:
         [
           {
             "bg": "emerald",
             "title": "Title",
-            "subtitle": "Subtitle"
+            "subtitle": "Subtitle",
+            "pedagogicalGoal": "Goal text",
+            "layout": "[Layout text]",
+            "teacherPrompt": "Prompt text"
           },
           {
             "bg": "light",
             "title": "Slide Title",
-            "leftTitle": "Left Title",
-            "leftContent": "- point 1\\n- point 2",
-            "rightTitle": "Right Title",
-            "rightContent": "- point 1\\n- point 2"
+            "pedagogicalGoal": "Goal text",
+            "layout": "[Layout text]",
+            "leftTitle": "Left Header",
+            "leftContent": "- Point 1\\n- Point 2",
+            "rightTitle": "Right Header",
+            "rightContent": "- Point 1\\n- Point 2",
+            "teacherPrompt": "Interactive prompt question text"
           }
         ]
       `;
@@ -505,14 +514,18 @@ export default function PresentationPage() {
           fontFace: 'Arial',
           align: 'left'
         });
+
+        return slide;
       };
       
       // Loop through generatedSlides array dynamically to compile the PowerPoint!
       generatedSlides.forEach((slideItem) => {
+        let slideInstance;
         if (slideItem.bg === 'emerald') {
-          addSectionHeaderSlide(slideItem.title, slideItem.subtitle || '');
+          slideInstance = addSectionHeaderSlide(slideItem.title, slideItem.subtitle || '');
         } else {
           const slide = pptx.addSlide();
+          slideInstance = slide;
           slide.background = { color: lightBg };
 
           // Title
@@ -581,6 +594,15 @@ export default function PresentationPage() {
             valign: 'top',
             lineSpacing: 18
           });
+        }
+
+        // Add Speaker Notes (Pedagogical metadata notes)
+        let notesText = '';
+        if (slideItem.pedagogicalGoal) notesText += `Pedagogical Goal:\n${slideItem.pedagogicalGoal}\n\n`;
+        if (slideItem.layout) notesText += `Visual Layout Guideline:\n${slideItem.layout}\n\n`;
+        if (slideItem.teacherPrompt) notesText += `Teacher's Interactive Prompt:\n"${slideItem.teacherPrompt}"`;
+        if (notesText.trim() && slideInstance) {
+          slideInstance.addNotes(notesText);
         }
       });
 
@@ -662,7 +684,131 @@ export default function PresentationPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           {/* Controls Column */}
           <div className="lg:col-span-1 bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-6">
-            <h2 className="text-lg font-bold text-gray-800 border-b pb-2">Generate Presentation</h2>
+             <h2 className="text-lg font-bold text-gray-800 border-b pb-2">Generate Presentation</h2>
+
+            {/* Grade Level Select */}
+            <div className="space-y-2">
+              <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">
+                1. Grade Level
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {['Grade 11', 'Grade 12'].map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setGradeLevel(g)}
+                    className={`py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
+                      gradeLevel === g
+                        ? 'bg-[#004A83] text-white border-[#004A83] shadow-sm'
+                        : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                    }`}
+                  >
+                    {g}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Track/Pathway Selection */}
+            <div className="space-y-2">
+              <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">
+                2. Track / Pathway
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {['Academic Track', 'TechPro Track'].map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => {
+                      setTrackPathway(t);
+                      // Reset subjectArea to a default corresponding to the track
+                      if (t === 'Academic Track') {
+                        setSubjectArea('General Mathematics');
+                      } else {
+                        setSubjectArea('ICT: Computer Systems Servicing (CSS)');
+                      }
+                    }}
+                    className={`py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
+                      trackPathway === t
+                        ? 'bg-[#004A83] text-white border-[#004A83] shadow-sm'
+                        : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Subject Area dropdown */}
+            <div className="space-y-2">
+              <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">
+                3. Subject Area Menu
+              </label>
+              <select
+                value={subjectArea}
+                onChange={(e) => setSubjectArea(e.target.value)}
+                className="w-full p-2.5 border border-gray-300 rounded-lg text-xs text-gray-800 font-bold bg-white focus:ring-2 focus:ring-[#004A83]/20 outline-none"
+              >
+                <optgroup label="Core Subjects (Both Tracks)">
+                  <option value="Effective Communication / Mabisang Komunikasyon">Effective Communication / Mabisang Komunikasyon</option>
+                  <option value="General Mathematics">General Mathematics</option>
+                  <option value="General Science">General Science</option>
+                  <option value="Life and Career Skills">Life and Career Skills</option>
+                  <option value="Pag-aaral ng Kasaysayan at Lipunang Pilipino">Pag-aaral ng Kasaysayan at Lipunang Pilipino</option>
+                </optgroup>
+
+                {trackPathway === 'Academic Track' ? (
+                  <optgroup label="Academic Track Electives">
+                    <option value="STEM: Pre-Calculus">STEM: Pre-Calculus</option>
+                    <option value="STEM: Basic Calculus">STEM: Basic Calculus</option>
+                    <option value="STEM: General Physics 1 or 2">STEM: General Physics 1 or 2</option>
+                    <option value="STEM: General Chemistry 1 or 2">STEM: General Chemistry 1 or 2</option>
+                    <option value="STEM: General Biology 1 or 2">STEM: General Biology 1 or 2</option>
+                    <option value="STEM: Disaster Readiness and Risk Reduction (DRRR)">STEM: Disaster Readiness and Risk Reduction (DRRR)</option>
+                    <option value="ABM: Fundamentals of Accountancy, Business, and Management (FABM) 1 or 2">ABM: Fundamentals of Accountancy, Business, and Management (FABM) 1 or 2</option>
+                    <option value="ABM: Business Finance">ABM: Business Finance</option>
+                    <option value="ABM: Organization and Management">ABM: Organization and Management</option>
+                    <option value="ABM: Principles of Marketing">ABM: Principles of Marketing</option>
+                    <option value="ABM: Applied Economics">ABM: Applied Economics</option>
+                    <option value="ABM: Business Ethics and Social Responsibility">ABM: Business Ethics and Social Responsibility</option>
+                    <option value="HUMSS: Creative Writing / Malikhaing Pagsulat">HUMSS: Creative Writing / Malikhaing Pagsulat</option>
+                    <option value="HUMSS: Introduction to World Religions and Belief Systems">HUMSS: Introduction to World Religions and Belief Systems</option>
+                    <option value="HUMSS: Creative Nonfiction">HUMSS: Creative Nonfiction</option>
+                    <option value="HUMSS: Trends, Networks, and Critical Thinking in the 21st Century Culture">HUMSS: Trends, Networks, and Critical Thinking in the 21st Century Culture</option>
+                    <option value="HUMSS: Philippine Politics and Governance">HUMSS: Philippine Politics and Governance</option>
+                    <option value="HUMSS: Community Engagement, Solidarity, and Citizenship">HUMSS: Community Engagement, Solidarity, and Citizenship</option>
+                    <option value="HUMSS: Disciplines and Ideas in the Social Sciences / Applied Social Sciences">HUMSS: Disciplines and Ideas in the Social Sciences / Applied Social Sciences</option>
+                  </optgroup>
+                ) : (
+                  <optgroup label="TechPro Track Electives">
+                    <option value="ICT: Computer Systems Servicing (CSS)">ICT: Computer Systems Servicing (CSS)</option>
+                    <option value="ICT: Contact Center Services">ICT: Contact Center Services</option>
+                    <option value="ICT: Illustration and Animation">ICT: Illustration and Animation</option>
+                    <option value="ICT: Medical Transcription">ICT: Medical Transcription</option>
+                    <option value="ICT: Computer Programming (.NET, Java, or Web Development)">ICT: Computer Programming (.NET, Java, or Web Development)</option>
+                    <option value="AFA: Agricultural Crops Production">AFA: Agricultural Crops Production</option>
+                    <option value="AFA: Organic Agriculture Production">AFA: Organic Agriculture Production</option>
+                    <option value="AFA: Animal Production (Poultry/Swine)">AFA: Animal Production (Poultry/Swine)</option>
+                    <option value="AFA: Food Processing (Fish/Meat/Fruits)">AFA: Food Processing (Fish/Meat/Fruits)</option>
+                    <option value="AFA: Aquaculture and Fish Capture">AFA: Aquaculture and Fish Capture</option>
+                    <option value="Family & Consumer Science: Bakery and Pastry Production / Kitchen Operations">Family & Consumer Science: Bakery and Pastry Production / Kitchen Operations</option>
+                    <option value="Family & Consumer Science: Food and Beverage Services (FBS)">Family & Consumer Science: Food and Beverage Services (FBS)</option>
+                    <option value="Family & Consumer Science: Tour Guiding & Tourism Services">Family & Consumer Science: Tour Guiding & Tourism Services</option>
+                    <option value="Family & Consumer Science: Housekeeping & Front Office Operations">Family & Consumer Science: Housekeeping & Front Office Operations</option>
+                    <option value="Family & Consumer Science: Caregiving (Adult and Child Care)">Family & Consumer Science: Caregiving (Adult and Child Care)</option>
+                    <option value="Family & Consumer Science: Dressmaking and Tailoring / Garment Artisanal">Family & Consumer Science: Dressmaking and Tailoring / Garment Artisanal</option>
+                    <option value="Industrial Arts: Shielded Metal Arc Welding (SMAW) / Manual Metal Arc Welding">Industrial Arts: Shielded Metal Arc Welding (SMAW) / Manual Metal Arc Welding</option>
+                    <option value="Industrial Arts: Electrical Installation and Maintenance (EIM)">Industrial Arts: Electrical Installation and Maintenance (EIM)</option>
+                    <option value="Industrial Arts: Electronic Products Assembly and Servicing (EPAS)">Industrial Arts: Electronic Products Assembly and Servicing (EPAS)</option>
+                    <option value="Industrial Arts: Automotive Servicing">Industrial Arts: Automotive Servicing</option>
+                    <option value="Industrial Arts: Carpentry and Masonry">Industrial Arts: Carpentry and Masonry</option>
+                  </optgroup>
+                )}
+              </select>
+            </div>
+
+            <div className="h-px bg-gray-200 my-2"></div>
 
             {/* Entry Mode Toggle */}
             <div className="flex bg-gray-100 p-1.5 rounded-xl border border-gray-200">
@@ -972,6 +1118,35 @@ export default function PresentationPage() {
                 Next Slide →
               </button>
             </div>
+
+            {/* Pedagogical metadata notes card */}
+            {(generatedSlides[currentSlideIndex].pedagogicalGoal || 
+              generatedSlides[currentSlideIndex].layout || 
+              generatedSlides[currentSlideIndex].teacherPrompt) && (
+              <div className="bg-[#004A83]/5 border border-[#004A83]/20 rounded-xl p-5 space-y-4">
+                <h4 className="text-[#004A83] font-bold text-xs uppercase tracking-wider">Pedagogical Presentation Meta-Guide</h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                  {generatedSlides[currentSlideIndex].pedagogicalGoal && (
+                    <div className="space-y-1">
+                      <span className="font-bold text-slate-500 block uppercase text-[10px]">Pedagogical Goal</span>
+                      <p className="text-slate-700 font-medium">{generatedSlides[currentSlideIndex].pedagogicalGoal}</p>
+                    </div>
+                  )}
+                  {generatedSlides[currentSlideIndex].layout && (
+                    <div className="space-y-1">
+                      <span className="font-bold text-slate-500 block uppercase text-[10px]">Visual Layout Guideline</span>
+                      <p className="text-slate-700 font-medium">{generatedSlides[currentSlideIndex].layout}</p>
+                    </div>
+                  )}
+                  {generatedSlides[currentSlideIndex].teacherPrompt && (
+                    <div className="space-y-1">
+                      <span className="font-bold text-[#004A83] block uppercase text-[10px]">Teacher's Interactive Prompt</span>
+                      <p className="text-slate-800 font-bold italic">"{generatedSlides[currentSlideIndex].teacherPrompt}"</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div> {/* Closes right column lg:col-span-2 */}
