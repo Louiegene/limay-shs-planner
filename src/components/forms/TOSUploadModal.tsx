@@ -51,6 +51,7 @@ export function TOSUploadModal({ isOpen, onClose, onImportTOS, totalStudents }: 
         const numItems = row.length >= 5 ? parseInt(row[4]) || 1 : 1;
 
         tosList.push({
+          id: crypto.randomUUID(),
           itemNumber: itemNum,
           competencyCode: compCode,
           competencyDescription: compDesc,

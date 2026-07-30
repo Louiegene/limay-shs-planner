@@ -123,12 +123,31 @@ export interface CompetencyMasteryItem {
   targetOutput?: string; // e.g. "90% score improvement on re-test"
 }
 
-export interface TOSItem {
+export interface TOSGridRow {
+  id: string;
+  itemNumber: number;
+  competencyCode: string;
+  competencyDescription: string;
+  cognitiveLevel: 'Remembering' | 'Understanding' | 'Applying' | 'Analyzing' | 'Evaluating' | 'Creating';
+  weightPercent?: number;
+}
+
+export type TOSItem = TOSGridRow;
+
+export interface ItemAnalysisEntry {
+  id: string;
   itemNumber: number;
   competencyCode?: string;
-  competencyDescription: string;
-  cognitiveLevel?: 'Remembering' | 'Understanding' | 'Applying' | 'Analyzing' | 'Evaluating' | 'Creating';
-  weightPercent?: number;
+  competencyDescription?: string;
+  cognitiveDomain?: 'Remembering' | 'Understanding' | 'Applying' | 'Analyzing' | 'Evaluating' | 'Creating';
+  correctCount: number; // Number of students who answered correctly
+  totalStudents: number; // Total number of test takers
+  difficultyIndex: number; // P = correctCount / totalStudents
+  difficultyLevel: 'Very Easy' | 'Easy' | 'Average' | 'Difficult' | 'Very Difficult';
+  upperGroupCorrect?: number; // Correct answers in top 27%
+  lowerGroupCorrect?: number; // Correct answers in bottom 27%
+  discriminationIndex?: number; // D = (Upper - Lower) / n
+  actionDecision: 'Retain' | 'Revise' | 'Reject';
 }
 
 export interface CompetencyMasteryReport {
@@ -145,8 +164,11 @@ export interface CompetencyMasteryReport {
   totalTestItems?: number;
   overallMPS: number;
   items: CompetencyMasteryItem[];
+  itemAnalysisData?: ItemAnalysisEntry[];
+  tosGridData?: TOSGridRow[];
   tosFileName?: string;
   signatories?: SelectedSignatory[];
 }
+
 
 

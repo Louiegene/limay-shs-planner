@@ -5,104 +5,53 @@ import Link from 'next/link';
 import { renderToString } from 'react-dom/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { safeParseJson } from '@/lib/utils';
-import { CompetencyMasteryReport, CompetencyMasteryItem, SelectedSignatory } from '@/types';
+import {
+  CompetencyMasteryReport,
+  CompetencyMasteryItem,
+  TOSGridRow,
+  ItemAnalysisEntry,
+  SelectedSignatory
+} from '@/types';
 import { MasteryReportPDF } from '@/components/document/MasteryReportPDF';
+import { DepEdItemAnalysisPDF } from '@/components/document/DepEdItemAnalysisPDF';
 import { MasteryCharts } from '@/components/analytics/MasteryCharts';
 import { TOSUploadModal } from '@/components/forms/TOSUploadModal';
+import { TOSInteractiveGrid } from '@/components/forms/TOSInteractiveGrid';
+import { DepEdItemAnalysisTable } from '@/components/forms/DepEdItemAnalysisTable';
 
 export default function MasteryTrackerPage() {
   const [savedReports, setSavedReports] = useState<CompetencyMasteryReport[]>([]);
   const [activeReport, setActiveReport] = useState<CompetencyMasteryReport | null>(null);
 
-  // Form inputs
-  const [subject, setSubject] = useState('General Mathematics');
-  const [gradeLevelSection, setGradeLevelSection] = useState('Grade 11 - STEM A');
-  const [trackPathway, setTrackPathway] = useState('Academic Track - STEM');
+  // Form inputs (guided placeholders, zero sample data)
+  const [subject, setSubject] = useState('');
+  const [gradeLevelSection, setGradeLevelSection] = useState('');
+  const [trackPathway, setTrackPathway] = useState('');
   const [term, setTerm] = useState('Term 1 (1st Quarter)');
-  const [examName, setExamName] = useState('1st Quarter Summative Examination');
+  const [examName, setExamName] = useState('');
   const [schoolYear, setSchoolYear] = useState('2025-2026');
-  const [teacherName, setTeacherName] = useState('Juan Dela Cruz');
-  const [totalStudents, setTotalStudents] = useState<number>(45);
+  const [teacherName, setTeacherName] = useState('');
+  const [totalStudents, setTotalStudents] = useState<number>(40);
   const [tosFileName, setTosFileName] = useState<string>('');
+
+  // Tab View Control: 'tos_grid' | 'item_analysis' | 'mastery_action_plan'
+  const [activeViewTab, setActiveViewTab] = useState<'tos_grid' | 'item_analysis' | 'mastery_action_plan'>('tos_grid');
 
   // Modal State
   const [isTOSModalOpen, setIsTOSModalOpen] = useState(false);
 
   // Signatory states
-  const [headTeacher, setHeadTeacher] = useState('Maria Santos, Ph.D. / Master Teacher I');
-  const [principalName, setPrincipalName] = useState('Dr. Roberto Garcia / School Principal IV');
+  const [headTeacher, setHeadTeacher] = useState('');
+  const [principalName, setPrincipalName] = useState('');
 
-  // Competency items state
-  const [items, setItems] = useState<CompetencyMasteryItem[]>([
-    {
-      id: '1',
-      code: 'M11GM-Ia-1',
-      description: 'Represents real-life situations using functions, including piece-wise functions.',
-      totalStudentsTested: 45,
-      totalItems: 5,
-      correctAnswers: 190, // 190 / (45 * 5 = 225) = 84.4%
-      studentsPassed: 38,
-      itemNumbers: 'Items 1-5',
-      cognitiveDomain: 'Applying',
-      mps: 84.4,
-      category: 'most_mastered',
-      rank: 1,
-      rootCause: 'Clear real-world contextualization during classroom practice',
-      interventionPlan: 'Peer mentoring & extension problem sets on piecewise functions',
-      timeframe: 'Ongoing Enrichment'
-    },
-    {
-      id: '2',
-      code: 'M11GM-Ia-2',
-      description: 'Evaluates functions accurately given specific domain values.',
-      totalStudentsTested: 45,
-      totalItems: 5,
-      correctAnswers: 180, // 180 / 225 = 80.0%
-      studentsPassed: 36,
-      itemNumbers: 'Items 6-10',
-      cognitiveDomain: 'Understanding',
-      mps: 80.0,
-      category: 'most_mastered',
-      rank: 2,
-      rootCause: 'Sufficient guided practice and direct substitution drills',
-      interventionPlan: 'Advanced algebraic substitution drills',
-      timeframe: 'Ongoing Enrichment'
-    },
-    {
-      id: '3',
-      code: 'M11GM-Ib-1',
-      description: 'Performs addition, subtraction, multiplication, division, and composition of functions.',
-      totalStudentsTested: 45,
-      totalItems: 5,
-      correctAnswers: 160, // 160 / 225 = 71.1%
-      studentsPassed: 32,
-      itemNumbers: 'Items 11-15',
-      cognitiveDomain: 'Analyzing',
-      mps: 71.1,
-      category: 'least_mastered',
-      rank: 3,
-      rootCause: 'Difficulty in simplifying complex composite functions and polynomial operations',
-      interventionPlan: 'Step-by-step remedial worksheets & guided function composition drills',
-      timeframe: 'Week 5 Remediation Block'
-    },
-    {
-      id: '4',
-      code: 'M11GM-Ic-1',
-      description: 'Solves rational equations and inequalities using algebraic methods.',
-      totalStudentsTested: 45,
-      totalItems: 5,
-      correctAnswers: 140, // 140 / 225 = 62.2%
-      studentsPassed: 28,
-      itemNumbers: 'Items 16-20',
-      cognitiveDomain: 'Evaluating',
-      mps: 62.2,
-      category: 'least_mastered',
-      rank: 4,
-      rootCause: 'Confusion with finding Least Common Denominators (LCD) and handling extraneous solutions',
-      interventionPlan: 'Targeted Reteaching Session with visual LCD charts & diagnostic practice tests',
-      timeframe: 'Week 6 Remediation Block'
-    }
-  ]);
+  // 1. TOS Grid State (Clean placeholders, no hardcoded sample data)
+  const [tosGridRows, setTosGridRows] = useState<TOSGridRow[]>([]);
+
+  // 2. DepEd Item Analysis State (Clean placeholders)
+  const [itemAnalysisEntries, setItemAnalysisEntries] = useState<ItemAnalysisEntry[]>([]);
+
+  // 3. Competency Mastery Items State
+  const [items, setItems] = useState<CompetencyMasteryItem[]>([]);
 
   // UI state
   const [activeTab, setActiveTab] = useState<'all' | 'most_mastered' | 'least_mastered'>('all');
@@ -115,7 +64,7 @@ export default function MasteryTrackerPage() {
     try {
       const reports = JSON.parse(localStorage.getItem('mastery_reports') || '[]');
       setSavedReports(reports);
-      
+
       const currs = JSON.parse(localStorage.getItem('extracted_curriculums') || '[]');
       setSavedCurriculums(currs);
     } catch (e) {
@@ -128,20 +77,98 @@ export default function MasteryTrackerPage() {
     ? items.reduce((sum, item) => sum + item.mps, 0) / items.length
     : 0;
 
-  // Recalculate MPS scores and categories
+  // Auto-sync Item Analysis & Mastery Items from TOS Grid
+  const handleSyncFromTOSGrid = () => {
+    if (tosGridRows.length === 0) {
+      setStatusMsg({ type: 'error', text: 'TOS Grid is empty! Add items to the TOS Grid first.' });
+      return;
+    }
+
+    // 1. Build Item Analysis Entries
+    const newAnalysisEntries: ItemAnalysisEntry[] = tosGridRows.map((row, idx) => ({
+      id: row.id || crypto.randomUUID(),
+      itemNumber: idx + 1,
+      competencyCode: row.competencyCode,
+      competencyDescription: row.competencyDescription,
+      cognitiveDomain: row.cognitiveLevel,
+      correctCount: 0,
+      totalStudents,
+      difficultyIndex: 0,
+      difficultyLevel: 'Average',
+      actionDecision: 'Retain'
+    }));
+    setItemAnalysisEntries(newAnalysisEntries);
+
+    // 2. Group TOS Grid Rows into Competencies
+    const map: { [codeOrDesc: string]: TOSGridRow[] } = {};
+    tosGridRows.forEach((r) => {
+      const key = r.competencyCode || r.competencyDescription || 'COMP-1';
+      if (!map[key]) map[key] = [];
+      map[key].push(r);
+    });
+
+    const newMasteryItems: CompetencyMasteryItem[] = [];
+    let rankCounter = 1;
+
+    Object.entries(map).forEach(([key, rowList]) => {
+      const code = rowList[0].competencyCode || `COMP-${rankCounter}`;
+      const desc = rowList[0].competencyDescription || key;
+      const cog = rowList[0].cognitiveLevel || 'Understanding';
+      const totalItems = rowList.length;
+      const itemNums = rowList.map((l) => l.itemNumber).join(', ');
+
+      newMasteryItems.push({
+        id: crypto.randomUUID(),
+        code,
+        description: desc,
+        totalStudentsTested: totalStudents,
+        totalItems,
+        correctAnswers: 0,
+        studentsPassed: 0,
+        itemNumbers: `Items ${itemNums}`,
+        cognitiveDomain: cog,
+        mps: 0,
+        category: 'least_mastered',
+        rank: rankCounter,
+        rootCause: 'Enter learning barrier or run AI generator',
+        interventionPlan: 'Enter targeted intervention plan'
+      });
+      rankCounter++;
+    });
+
+    setItems(newMasteryItems);
+    setStatusMsg({ type: 'success', text: `Successfully synced ${tosGridRows.length} test items from TOS Grid into Item Analysis & Competency Matrix!` });
+  };
+
+  // Recalculate MPS scores and categories from Item Analysis / Correct Counts
   const handleRecalculate = () => {
+    if (items.length === 0 && itemAnalysisEntries.length === 0) {
+      setStatusMsg({ type: 'error', text: 'No competencies or test items to recalculate. Please add items to the TOS Grid or Item Analysis.' });
+      return;
+    }
+
+    // Update Mastery Items based on Item Analysis inputs if available
     const updated = items.map((item) => {
+      // Find matching item analysis entries by competency code or description
+      const matchedEntries = itemAnalysisEntries.filter(
+        (e) => (item.code && e.competencyCode === item.code) || (e.competencyDescription === item.description)
+      );
+
+      let totalCorrect = item.correctAnswers;
+      if (matchedEntries.length > 0) {
+        totalCorrect = matchedEntries.reduce((sum, e) => sum + (e.correctCount || 0), 0);
+      }
+
       const totalPossible = (item.totalStudentsTested || totalStudents) * (item.totalItems || 1);
-      const mps = totalPossible > 0
-        ? (item.correctAnswers / totalPossible) * 100
-        : item.mps;
-      
+      const mps = totalPossible > 0 ? (totalCorrect / totalPossible) * 100 : item.mps;
+
       let category: 'most_mastered' | 'least_mastered' | 'average' = 'average';
       if (mps >= 80) category = 'most_mastered';
       else if (mps < 75) category = 'least_mastered';
 
       return {
         ...item,
+        correctAnswers: totalCorrect,
         totalStudentsTested: totalStudents,
         mps,
         category
@@ -158,22 +185,20 @@ export default function MasteryTrackerPage() {
 
   // Add new blank competency row
   const handleAddItem = () => {
-    const defaultItemsCount = 5;
-    const defaultCorrect = Math.round(totalStudents * defaultItemsCount * 0.76);
     const newItem: CompetencyMasteryItem = {
       id: crypto.randomUUID(),
       code: `COMP-${items.length + 1}`,
-      description: 'New Learning Competency',
+      description: '',
       totalStudentsTested: totalStudents,
-      totalItems: defaultItemsCount,
-      correctAnswers: defaultCorrect,
-      studentsPassed: Math.round(totalStudents * 0.76),
-      itemNumbers: `Items ${items.length * 5 + 1}-${(items.length + 1) * 5}`,
+      totalItems: 1,
+      correctAnswers: 0,
+      studentsPassed: 0,
+      itemNumbers: `Item ${items.length + 1}`,
       cognitiveDomain: 'Understanding',
-      mps: 76.0,
-      category: 'average',
-      rootCause: 'To be analyzed',
-      interventionPlan: 'Differentiated activity sheet & peer tutoring'
+      mps: 0,
+      category: 'least_mastered',
+      rootCause: '',
+      interventionPlan: ''
     };
     setItems([...items, newItem]);
   };
@@ -183,11 +208,31 @@ export default function MasteryTrackerPage() {
     setItems(items.filter((i) => i.id !== id));
   };
 
-  // Callback when TOS is imported
-  const handleImportTOS = (importedItems: CompetencyMasteryItem[], fileName: string) => {
+  // Callback when TOS File is imported
+  const handleImportTOSFile = (importedItems: CompetencyMasteryItem[], fileName: string) => {
     setItems(importedItems);
     setTosFileName(fileName);
-    setStatusMsg({ type: 'success', text: `Successfully imported Table of Specification from "${fileName}"! (${importedItems.length} competencies mapped)` });
+
+    // Convert imported items into TOS Grid Rows
+    const tosRows: TOSGridRow[] = [];
+    let itemCounter = 1;
+
+    importedItems.forEach((item) => {
+      for (let k = 0; k < (item.totalItems || 1); k++) {
+        tosRows.push({
+          id: crypto.randomUUID(),
+          itemNumber: itemCounter,
+          competencyCode: item.code || `COMP-${itemCounter}`,
+          competencyDescription: item.description,
+          cognitiveLevel: item.cognitiveDomain || 'Understanding',
+          weightPercent: Math.round(100 / (importedItems.length || 1))
+        });
+        itemCounter++;
+      }
+    });
+
+    setTosGridRows(tosRows);
+    setStatusMsg({ type: 'success', text: `Successfully imported TOS file "${fileName}"! (${tosRows.length} test items mapped into TOS Grid)` });
   };
 
   // AI Generation of DepEd Intervention & Root Cause Analysis
@@ -196,6 +241,11 @@ export default function MasteryTrackerPage() {
     if (apiKey === 'placeholder-key') apiKey = '';
     if (!apiKey) {
       setStatusMsg({ type: 'error', text: 'Gemini API Key is missing! Please configure it on the home page or settings.' });
+      return;
+    }
+
+    if (items.length === 0) {
+      setStatusMsg({ type: 'error', text: 'No competencies found! Add items to the TOS Grid or Competency Matrix first.' });
       return;
     }
 
@@ -209,7 +259,7 @@ export default function MasteryTrackerPage() {
 
       const prompt = `
         You are an expert DepEd Senior High School Master Teacher and Curriculum Analyst at Limay SHS.
-        Analyze these competency assessment scores and TOS data for Subject: "${subject}", ${gradeLevelSection}, ${trackPathway}, ${term}:
+        Analyze these competency assessment scores and TOS data for Subject: "${subject || 'General Subject'}", ${gradeLevelSection}, ${trackPathway}, ${term}:
 
         Competencies & Scores Data:
         ${JSON.stringify(items.map((i) => ({
@@ -286,30 +336,39 @@ export default function MasteryTrackerPage() {
     if (!curr || !curr.extracted_data?.terms) return;
 
     const newItems: CompetencyMasteryItem[] = [];
+    const tosRows: TOSGridRow[] = [];
     let count = 1;
 
     curr.extracted_data.terms.forEach((t: any) => {
       t.weeks?.forEach((w: any) => {
         if (!w.is_exam && Array.isArray(w.competencies)) {
           w.competencies.forEach((compText: string) => {
-            const defaultItemsCount = 5;
-            const defaultCorrect = Math.round(totalStudents * defaultItemsCount * 0.76);
             newItems.push({
               id: crypto.randomUUID(),
               code: `COMP-${count}`,
               description: compText,
               totalStudentsTested: totalStudents,
-              totalItems: defaultItemsCount,
-              correctAnswers: defaultCorrect,
-              studentsPassed: Math.round(totalStudents * 0.76),
-              itemNumbers: `Items ${(count - 1) * 5 + 1}-${count * 5}`,
+              totalItems: 1,
+              correctAnswers: 0,
+              studentsPassed: 0,
+              itemNumbers: `Item ${count}`,
               cognitiveDomain: 'Understanding',
-              mps: 76.0,
-              category: 'average',
+              mps: 0,
+              category: 'least_mastered',
               rank: count,
-              rootCause: 'Concept introduction & application',
-              interventionPlan: 'Guided practice & formative checking'
+              rootCause: '',
+              interventionPlan: ''
             });
+
+            tosRows.push({
+              id: crypto.randomUUID(),
+              itemNumber: count,
+              competencyCode: `COMP-${count}`,
+              competencyDescription: compText,
+              cognitiveLevel: 'Understanding',
+              weightPercent: 0
+            });
+
             count++;
           });
         }
@@ -319,6 +378,7 @@ export default function MasteryTrackerPage() {
     if (newItems.length > 0) {
       setSubject(currSubject);
       setItems(newItems);
+      setTosGridRows(tosRows);
       setStatusMsg({ type: 'success', text: `Loaded ${newItems.length} competencies from Curriculum Guide: ${currSubject}` });
     }
   };
@@ -326,23 +386,25 @@ export default function MasteryTrackerPage() {
   // Save Report to Local Storage
   const handleSaveReport = () => {
     const signatories: SelectedSignatory[] = [
-      { role: 'Checked by', name: headTeacher.split('/')[0].trim(), title: headTeacher.split('/')[1]?.trim() || 'Master Teacher' },
-      { role: 'Approved by', name: principalName.split('/')[0].trim(), title: principalName.split('/')[1]?.trim() || 'School Principal' }
+      { role: 'Checked by', name: headTeacher.split('/')[0].trim() || 'Master Teacher', title: headTeacher.split('/')[1]?.trim() || 'Master Teacher / Dept Head' },
+      { role: 'Approved by', name: principalName.split('/')[0].trim() || 'School Principal', title: principalName.split('/')[1]?.trim() || 'School Principal IV' }
     ];
 
     const newReport: CompetencyMasteryReport = {
       id: activeReport?.id || crypto.randomUUID(),
       createdAt: new Date().toISOString(),
-      subject,
-      gradeLevelSection,
-      trackPathway,
+      subject: subject || 'Unspecified Subject',
+      gradeLevelSection: gradeLevelSection || 'Grade 11',
+      trackPathway: trackPathway || 'SHS Track',
       term,
-      examName,
+      examName: examName || 'Summative Assessment',
       schoolYear,
-      teacherName,
+      teacherName: teacherName || 'Subject Teacher',
       totalStudents,
       overallMPS: calculatedOverallMPS,
       items,
+      itemAnalysisData: itemAnalysisEntries,
+      tosGridData: tosGridRows,
       tosFileName,
       signatories
     };
@@ -357,7 +419,7 @@ export default function MasteryTrackerPage() {
 
   // Delete Report from Local Storage
   const handleDeleteReport = (id: string) => {
-    if (!confirm('Are you sure you want to delete this mastery report?')) return;
+    if (!confirm('Are you sure you want to delete this report?')) return;
     const updated = savedReports.filter((r) => r.id !== id);
     setSavedReports(updated);
     if (activeReport?.id === id) setActiveReport(null);
@@ -365,25 +427,27 @@ export default function MasteryTrackerPage() {
     setStatusMsg({ type: 'success', text: 'Report deleted.' });
   };
 
-  // Print PDF Report
+  // Print DepEd Official PDF Report (TOS + Item Analysis + Mastery Action Plan)
   const handlePrintPDF = () => {
     const currentReport: CompetencyMasteryReport = activeReport || {
       id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
-      subject,
-      gradeLevelSection,
-      trackPathway,
+      subject: subject || 'General Mathematics',
+      gradeLevelSection: gradeLevelSection || 'Grade 11 - SHS',
+      trackPathway: trackPathway || 'Academic Track',
       term,
-      examName,
+      examName: examName || 'Summative Examination',
       schoolYear,
-      teacherName,
+      teacherName: teacherName || 'Subject Teacher',
       totalStudents,
       overallMPS: calculatedOverallMPS,
       items,
+      itemAnalysisData: itemAnalysisEntries,
+      tosGridData: tosGridRows,
       tosFileName,
       signatories: [
-        { role: 'Checked by', name: headTeacher.split('/')[0].trim(), title: headTeacher.split('/')[1]?.trim() || 'Master Teacher' },
-        { role: 'Approved by', name: principalName.split('/')[0].trim(), title: principalName.split('/')[1]?.trim() || 'School Principal' }
+        { role: 'Checked by', name: headTeacher.split('/')[0].trim() || 'Master Teacher', title: headTeacher.split('/')[1]?.trim() || 'Master Teacher' },
+        { role: 'Approved by', name: principalName.split('/')[0].trim() || 'School Principal', title: principalName.split('/')[1]?.trim() || 'School Principal' }
       ]
     };
 
@@ -393,7 +457,7 @@ export default function MasteryTrackerPage() {
       return;
     }
 
-    const htmlContent = renderToString(<MasteryReportPDF report={currentReport} />);
+    const htmlContent = renderToString(<DepEdItemAnalysisPDF report={currentReport} />);
 
     let stylesHtml = '';
     const styleElements = document.querySelectorAll('style, link[rel="stylesheet"]');
@@ -405,7 +469,7 @@ export default function MasteryTrackerPage() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>DepEd Competency Mastery Report - ${currentReport.subject}</title>
+          <title>DepEd TOS, Item Analysis & Mastery Report - ${currentReport.subject}</title>
           ${stylesHtml}
         </head>
         <body>
@@ -424,7 +488,7 @@ export default function MasteryTrackerPage() {
     printWindow.document.close();
   };
 
-  // Filtered items view
+  // Filtered items view for Action Plan tab
   const filteredItems = items.filter((item) => {
     if (activeTab === 'most_mastered') return item.category === 'most_mastered';
     if (activeTab === 'least_mastered') return item.category === 'least_mastered';
@@ -440,7 +504,7 @@ export default function MasteryTrackerPage() {
       <TOSUploadModal
         isOpen={isTOSModalOpen}
         onClose={() => setIsTOSModalOpen(false)}
-        onImportTOS={handleImportTOS}
+        onImportTOS={handleImportTOSFile}
         totalStudents={totalStudents}
       />
 
@@ -457,18 +521,18 @@ export default function MasteryTrackerPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-10 space-y-10">
+      <div className="max-w-7xl mx-auto px-6 py-10 space-y-8">
         {/* Page Title */}
         <header className="text-center space-y-3">
           <h1 className="text-3xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-4xl flex items-center justify-center gap-3">
-            Least & Most Mastered Competencies Tracker
+            Item Analysis, TOS Grid & Mastery Report
             <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full border border-emerald-300 normal-case tracking-normal">DepEd Standard</span>
           </h1>
           <p className="text-xs font-bold text-gray-400 uppercase tracking-wider -mt-1">
             Lesson Innovation and Generative Hub for Teachers (Project L.I.G.H.T.)
           </p>
           <h2 className="text-sm font-semibold text-gray-700 max-w-2xl mx-auto leading-relaxed">
-            Automated Mean Percentage Score (MPS) Computation, TOS Alignment, Graphical Data Charts, and DepEd Action Plans
+            Interactive TOS Grid, DepEd Item Analysis Matrix, Difficulty Index ($P$), Graphical Charts, and DepEd Action Plans
           </h2>
           <div className="w-24 h-1 bg-[#004A83] mx-auto rounded-full mt-3"></div>
         </header>
@@ -496,31 +560,6 @@ export default function MasteryTrackerPage() {
                 <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">DepEd Form</span>
               </h2>
 
-              {/* Upload TOS Integration Button */}
-              <div className="bg-emerald-50/80 border border-emerald-200 p-3.5 rounded-xl space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-emerald-900 text-xs">Table of Specification (TOS)</span>
-                  {tosFileName && (
-                    <span className="text-[9px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full font-bold">
-                      Mapped
-                    </span>
-                  )}
-                </div>
-                <p className="text-[11px] text-emerald-700 leading-relaxed">
-                  Upload a TOS (CSV/JSON) to automatically map test items, item placements, and Bloom's cognitive domains.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setIsTOSModalOpen(true)}
-                  className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-3 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-                  </svg>
-                  {tosFileName ? `Change TOS (${tosFileName})` : 'Upload / Import TOS Data'}
-                </button>
-              </div>
-
               {/* Saved Curriculum Auto-Load */}
               {savedCurriculums.length > 0 && (
                 <div className="space-y-1 bg-blue-50/70 border border-blue-200 p-3 rounded-xl">
@@ -547,8 +586,8 @@ export default function MasteryTrackerPage() {
                     type="text"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 font-medium"
                     placeholder="e.g. General Mathematics"
+                    className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 font-medium placeholder:text-gray-300"
                   />
                 </div>
 
@@ -559,7 +598,8 @@ export default function MasteryTrackerPage() {
                       type="text"
                       value={gradeLevelSection}
                       onChange={(e) => setGradeLevelSection(e.target.value)}
-                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800"
+                      placeholder="e.g. Grade 11 - STEM A"
+                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 placeholder:text-gray-300"
                     />
                   </div>
                   <div>
@@ -568,7 +608,8 @@ export default function MasteryTrackerPage() {
                       type="text"
                       value={trackPathway}
                       onChange={(e) => setTrackPathway(e.target.value)}
-                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800"
+                      placeholder="e.g. Academic Track - STEM"
+                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 placeholder:text-gray-300"
                     />
                   </div>
                 </div>
@@ -592,7 +633,8 @@ export default function MasteryTrackerPage() {
                       type="text"
                       value={schoolYear}
                       onChange={(e) => setSchoolYear(e.target.value)}
-                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800"
+                      placeholder="e.g. 2025-2026"
+                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 placeholder:text-gray-300"
                     />
                   </div>
                 </div>
@@ -603,19 +645,20 @@ export default function MasteryTrackerPage() {
                     type="text"
                     value={examName}
                     onChange={(e) => setExamName(e.target.value)}
-                    className="w-full p-2 border border-gray-300 rounded-lg text-gray-800"
                     placeholder="e.g. 1st Quarter Summative Examination"
+                    className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 placeholder:text-gray-300"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">Total Test Takers</label>
+                    <label className="block font-bold text-gray-700 mb-1">Total Test Takers ($N$)</label>
                     <input
                       type="number"
                       value={totalStudents}
                       onChange={(e) => setTotalStudents(Number(e.target.value))}
-                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 font-bold"
+                      placeholder="e.g. 40"
+                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 font-bold placeholder:text-gray-300"
                     />
                   </div>
                   <div>
@@ -624,26 +667,27 @@ export default function MasteryTrackerPage() {
                       type="text"
                       value={teacherName}
                       onChange={(e) => setTeacherName(e.target.value)}
-                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800"
+                      placeholder="e.g. Juan Dela Cruz"
+                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 placeholder:text-gray-300"
                     />
                   </div>
                 </div>
 
                 <div className="pt-2 space-y-2 border-t">
-                  <label className="block font-bold text-gray-700">Signatories</label>
+                  <label className="block font-bold text-gray-700">Signatories (DepEd Approval)</label>
                   <input
                     type="text"
                     value={headTeacher}
                     onChange={(e) => setHeadTeacher(e.target.value)}
-                    className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 text-[11px]"
-                    placeholder="Master Teacher / Dept Head"
+                    placeholder="e.g. Maria Santos, Ph.D. / Master Teacher I"
+                    className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 text-[11px] placeholder:text-gray-300"
                   />
                   <input
                     type="text"
                     value={principalName}
                     onChange={(e) => setPrincipalName(e.target.value)}
-                    className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 text-[11px]"
-                    placeholder="School Principal"
+                    placeholder="e.g. Dr. Roberto Garcia / School Principal IV"
+                    className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 text-[11px] placeholder:text-gray-300"
                   />
                 </div>
               </div>
@@ -651,11 +695,11 @@ export default function MasteryTrackerPage() {
 
             {/* Quick Action Controls */}
             <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-3 text-xs">
-              <h3 className="font-bold text-gray-800 uppercase text-xs">Actions & Exports</h3>
+              <h3 className="font-bold text-gray-800 uppercase text-xs">Actions & Report Generation</h3>
 
               <button
                 onClick={handleGenerateAIAnalysis}
-                disabled={generating || items.length === 0}
+                disabled={generating}
                 className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:bg-slate-300"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 text-amber-300">
@@ -691,229 +735,284 @@ export default function MasteryTrackerPage() {
             </div>
           </div>
 
-          {/* Right Column: Graphical Analytics & Data Grid */}
+          {/* Right Column: Workspaces Tabs & Interactive Grids */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Graphical Data Visualization Component */}
-            <MasteryCharts items={items} overallMPS={calculatedOverallMPS} />
+            {/* View Tab Switcher */}
+            <div className="flex bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm text-xs font-bold gap-1">
+              <button
+                onClick={() => setActiveViewTab('tos_grid')}
+                className={`flex-1 py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                  activeViewTab === 'tos_grid'
+                    ? 'bg-[#004A83] text-white shadow-md'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <span>1. TOS Grid</span>
+                <span className="bg-white/20 text-current text-[10px] px-1.5 py-0.5 rounded-full font-mono">{tosGridRows.length}</span>
+              </button>
 
-            {/* Filter Tabs & Add Item Controls */}
-            <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-3">
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setActiveTab('all')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                      activeTab === 'all' ? 'bg-[#004A83] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                    }`}
-                  >
-                    All ({items.length})
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('most_mastered')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                      activeTab === 'most_mastered' ? 'bg-emerald-700 text-white shadow-sm' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                    }`}
-                  >
-                    Most Mastered ({mostMasteredCount})
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('least_mastered')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                      activeTab === 'least_mastered' ? 'bg-rose-700 text-white shadow-sm' : 'bg-rose-50 text-rose-800 hover:bg-rose-100'
-                    }`}
-                  >
-                    Least Mastered ({leastMasteredCount})
-                  </button>
-                </div>
+              <button
+                onClick={() => setActiveViewTab('item_analysis')}
+                className={`flex-1 py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                  activeViewTab === 'item_analysis'
+                    ? 'bg-[#004A83] text-white shadow-md'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <span>2. DepEd Item Analysis</span>
+                <span className="bg-white/20 text-current text-[10px] px-1.5 py-0.5 rounded-full font-mono">{itemAnalysisEntries.length}</span>
+              </button>
 
-                <button
-                  onClick={handleAddItem}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1 active:scale-95 cursor-pointer"
-                >
-                  + Add Competency
-                </button>
+              <button
+                onClick={() => setActiveViewTab('mastery_action_plan')}
+                className={`flex-1 py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                  activeViewTab === 'mastery_action_plan'
+                    ? 'bg-[#004A83] text-white shadow-md'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <span>3. Mastery & Action Plan</span>
+                <span className="bg-white/20 text-current text-[10px] px-1.5 py-0.5 rounded-full font-mono">{items.length}</span>
+              </button>
+            </div>
+
+            {/* TAB 1: TOS Interactive Grid */}
+            {activeViewTab === 'tos_grid' && (
+              <div className="space-y-4">
+                <TOSInteractiveGrid
+                  rows={tosGridRows}
+                  onChangeRows={setTosGridRows}
+                  onImportTOSFileClick={() => setIsTOSModalOpen(true)}
+                />
+
+                {tosGridRows.length > 0 && (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleSyncFromTOSGrid}
+                      className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs py-3 px-6 rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
+                      </svg>
+                      Generate Report Matrix from TOS Grid
+                    </button>
+                  </div>
+                )}
               </div>
+            )}
 
-              {/* Enhanced Data Table Grid */}
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold border-b border-slate-200">
-                      <th className="p-2.5 w-8 text-center">Rank</th>
-                      <th className="p-2.5 w-20">Code</th>
-                      <th className="p-2.5 min-w-[180px]">Learning Competency & Placement</th>
-                      <th className="p-2.5 w-16 text-center">Test Items</th>
-                      <th className="p-2.5 w-28 text-center">Correct / Total Possible</th>
-                      <th className="p-2.5 w-16 text-center">MPS (%)</th>
-                      <th className="p-2.5 w-20 text-center">Category</th>
-                      <th className="p-2.5 min-w-[180px]">Action Plan / Intervention</th>
-                      <th className="p-2.5 w-8 text-center">✕</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-200 text-slate-800">
-                    {filteredItems.length === 0 ? (
-                      <tr>
-                        <td colSpan={9} className="text-center py-8 text-slate-400 italic text-xs">
-                          No competencies found in this view. Click "+ Add Competency" or import a TOS file.
-                        </td>
-                      </tr>
-                    ) : (
-                      filteredItems.map((item, idx) => {
-                        const totalPossible = totalStudents * (item.totalItems || 1);
-                        return (
-                          <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
-                            <td className="p-2 text-center font-bold text-slate-500">{item.rank || idx + 1}</td>
-                            <td className="p-2">
-                              <input
-                                type="text"
-                                value={item.code || ''}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  setItems(items.map((i) => (i.id === item.id ? { ...i, code: val } : i)));
-                                }}
-                                className="w-full p-1 border border-slate-200 rounded font-mono text-[11px] font-bold text-slate-800"
-                              />
-                            </td>
-                            <td className="p-2 space-y-1">
-                              <textarea
-                                rows={2}
-                                value={item.description}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  setItems(items.map((i) => (i.id === item.id ? { ...i, description: val } : i)));
-                                }}
-                                className="w-full p-1 border border-slate-200 rounded text-xs leading-tight text-slate-800"
-                              />
-                              <div className="flex gap-2 text-[10px]">
-                                <input
-                                  type="text"
-                                  placeholder="Placement e.g. Items 1-5"
-                                  value={item.itemNumbers || ''}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    setItems(items.map((i) => (i.id === item.id ? { ...i, itemNumbers: val } : i)));
-                                  }}
-                                  className="p-1 border border-slate-200 rounded text-[10px] text-slate-600 flex-1"
-                                />
-                                <select
-                                  value={item.cognitiveDomain || 'Understanding'}
-                                  onChange={(e) => {
-                                    const val = e.target.value as any;
-                                    setItems(items.map((i) => (i.id === item.id ? { ...i, cognitiveDomain: val } : i)));
-                                  }}
-                                  className="p-1 border border-slate-200 rounded text-[10px] font-bold text-slate-700 bg-white"
-                                >
-                                  <option value="Remembering">Remembering</option>
-                                  <option value="Understanding">Understanding</option>
-                                  <option value="Applying">Applying</option>
-                                  <option value="Analyzing">Analyzing</option>
-                                  <option value="Evaluating">Evaluating</option>
-                                  <option value="Creating">Creating</option>
-                                </select>
-                              </div>
-                            </td>
-                            <td className="p-2 text-center">
-                              <input
-                                type="number"
-                                min={1}
-                                value={item.totalItems || 1}
-                                onChange={(e) => {
-                                  const count = Number(e.target.value) || 1;
-                                  setItems(
-                                    items.map((i) => {
-                                      if (i.id === item.id) {
-                                        const poss = totalStudents * count;
-                                        const mps = poss > 0 ? (i.correctAnswers / poss) * 100 : i.mps;
-                                        return { ...i, totalItems: count, mps };
-                                      }
-                                      return i;
-                                    })
-                                  );
-                                }}
-                                className="w-12 p-1 border border-slate-200 rounded text-center text-xs font-bold"
-                              />
-                            </td>
-                            <td className="p-2 text-center">
-                              <div className="flex items-center justify-center gap-1">
-                                <input
-                                  type="number"
-                                  value={item.correctAnswers}
-                                  onChange={(e) => {
-                                    const correct = Number(e.target.value);
-                                    setItems(
-                                      items.map((i) => {
-                                        if (i.id === item.id) {
-                                          const poss = totalStudents * (i.totalItems || 1);
-                                          const mps = poss > 0 ? (correct / poss) * 100 : i.mps;
-                                          return { ...i, correctAnswers: correct, mps };
-                                        }
-                                        return i;
-                                      })
-                                    );
-                                  }}
-                                  className="w-14 p-1 border border-slate-200 rounded text-center text-xs font-bold text-slate-900"
-                                />
-                                <span className="text-slate-400">/</span>
-                                <span className="text-slate-600 font-bold text-[11px]" title="Total Possible Points (Students × Items)">
-                                  {totalPossible}
-                                </span>
-                              </div>
-                            </td>
-                            <td className="p-2 text-center font-black text-xs">
-                              <span className={item.mps >= 80 ? 'text-emerald-700' : item.mps < 75 ? 'text-rose-700' : 'text-amber-700'}>
-                                {item.mps.toFixed(1)}%
-                              </span>
-                            </td>
-                            <td className="p-2 text-center">
-                              {item.category === 'most_mastered' && (
-                                <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-300">
-                                  Most Mastered
-                                </span>
-                              )}
-                              {item.category === 'least_mastered' && (
-                                <span className="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-300">
-                                  Least Mastered
-                                </span>
-                              )}
-                              {item.category === 'average' && (
-                                <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">
-                                  Average
-                                </span>
-                              )}
-                            </td>
-                            <td className="p-2">
-                              <textarea
-                                rows={2}
-                                value={item.interventionPlan}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  setItems(items.map((i) => (i.id === item.id ? { ...i, interventionPlan: val } : i)));
-                                }}
-                                className="w-full p-1 border border-slate-200 rounded text-[11px] leading-tight text-slate-800"
-                              />
-                            </td>
-                            <td className="p-2 text-center">
-                              <button
-                                onClick={() => handleDeleteItem(item.id)}
-                                className="text-rose-500 hover:text-rose-700 p-1 font-bold text-xs"
-                                title="Delete Row"
-                              >
-                                ✕
-                              </button>
+            {/* TAB 2: DepEd Format Item Analysis Matrix */}
+            {activeViewTab === 'item_analysis' && (
+              <DepEdItemAnalysisTable
+                entries={itemAnalysisEntries}
+                totalStudents={totalStudents}
+                onChangeEntries={setItemAnalysisEntries}
+                onPopulateFromTOS={handleSyncFromTOSGrid}
+              />
+            )}
+
+            {/* TAB 3: Mastery Action Plan & Graphical Charts */}
+            {activeViewTab === 'mastery_action_plan' && (
+              <div className="space-y-6">
+                {/* Graphical Analytics Charts */}
+                {items.length > 0 && <MasteryCharts items={items} overallMPS={calculatedOverallMPS} />}
+
+                {/* Mastery Data Table Grid */}
+                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-3">
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setActiveTab('all')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                          activeTab === 'all' ? 'bg-[#004A83] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        }`}
+                      >
+                        All ({items.length})
+                      </button>
+                      <button
+                        onClick={() => setActiveTab('most_mastered')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                          activeTab === 'most_mastered' ? 'bg-emerald-700 text-white shadow-sm' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                        }`}
+                      >
+                        Most Mastered ({mostMasteredCount})
+                      </button>
+                      <button
+                        onClick={() => setActiveTab('least_mastered')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                          activeTab === 'least_mastered' ? 'bg-rose-700 text-white shadow-sm' : 'bg-rose-50 text-rose-800 hover:bg-rose-100'
+                        }`}
+                      >
+                        Least Mastered ({leastMasteredCount})
+                      </button>
+                    </div>
+
+                    <button
+                      onClick={handleAddItem}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1 active:scale-95 cursor-pointer"
+                    >
+                      + Add Competency
+                    </button>
+                  </div>
+
+                  {/* Competency Mastery Table Grid */}
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead>
+                        <tr className="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold border-b border-slate-200">
+                          <th className="p-2.5 w-8 text-center">Rank</th>
+                          <th className="p-2.5 w-20">Code</th>
+                          <th className="p-2.5 min-w-[180px]">Learning Competency</th>
+                          <th className="p-2.5 w-16 text-center">Items</th>
+                          <th className="p-2.5 w-24 text-center">Correct / Total</th>
+                          <th className="p-2.5 w-16 text-center">MPS (%)</th>
+                          <th className="p-2.5 w-20 text-center">Category</th>
+                          <th className="p-2.5 min-w-[180px]">DepEd Action Plan</th>
+                          <th className="p-2.5 w-8 text-center">✕</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-200 text-slate-800">
+                        {filteredItems.length === 0 ? (
+                          <tr>
+                            <td colSpan={9} className="text-center py-8 text-slate-400 italic text-xs">
+                              No competencies in matrix yet. Add TOS items in Tab 1 or click "+ Add Competency".
                             </td>
                           </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
+                        ) : (
+                          filteredItems.map((item, idx) => {
+                            const totalPossible = (item.totalStudentsTested || totalStudents) * (item.totalItems || 1);
+                            return (
+                              <tr key={item.id} className="hover:bg-slate-50 transition-colors">
+                                <td className="p-2 text-center font-bold text-slate-500">{item.rank || idx + 1}</td>
+                                <td className="p-2">
+                                  <input
+                                    type="text"
+                                    placeholder="e.g. M11GM-Ia-1"
+                                    value={item.code || ''}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setItems(items.map((i) => (i.id === item.id ? { ...i, code: val } : i)));
+                                    }}
+                                    className="w-full p-1 border border-slate-200 rounded font-mono text-[11px] font-bold text-slate-800 placeholder:text-slate-300"
+                                  />
+                                </td>
+                                <td className="p-2">
+                                  <input
+                                    type="text"
+                                    placeholder="Enter learning competency description..."
+                                    value={item.description}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setItems(items.map((i) => (i.id === item.id ? { ...i, description: val } : i)));
+                                    }}
+                                    className="w-full p-1 border border-slate-200 rounded text-xs text-slate-800 placeholder:text-slate-300"
+                                  />
+                                </td>
+                                <td className="p-2 text-center">
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    value={item.totalItems || 1}
+                                    onChange={(e) => {
+                                      const count = Number(e.target.value) || 1;
+                                      setItems(
+                                        items.map((i) => {
+                                          if (i.id === item.id) {
+                                            const poss = totalStudents * count;
+                                            const mps = poss > 0 ? (i.correctAnswers / poss) * 100 : i.mps;
+                                            return { ...i, totalItems: count, mps };
+                                          }
+                                          return i;
+                                        })
+                                      );
+                                    }}
+                                    className="w-12 p-1 border border-slate-200 rounded text-center text-xs font-bold"
+                                  />
+                                </td>
+                                <td className="p-2 text-center">
+                                  <div className="flex items-center justify-center gap-1">
+                                    <input
+                                      type="number"
+                                      placeholder="0"
+                                      value={item.correctAnswers || ''}
+                                      onChange={(e) => {
+                                        const correct = Number(e.target.value);
+                                        setItems(
+                                          items.map((i) => {
+                                            if (i.id === item.id) {
+                                              const poss = totalStudents * (i.totalItems || 1);
+                                              const mps = poss > 0 ? (correct / poss) * 100 : i.mps;
+                                              return { ...i, correctAnswers: correct, mps };
+                                            }
+                                            return i;
+                                          })
+                                        );
+                                      }}
+                                      className="w-14 p-1 border border-slate-200 rounded text-center text-xs font-bold text-slate-900 placeholder:text-slate-300"
+                                    />
+                                    <span className="text-slate-400">/</span>
+                                    <span className="text-slate-600 font-bold text-[11px]">{totalPossible}</span>
+                                  </div>
+                                </td>
+                                <td className="p-2 text-center font-black text-xs">
+                                  <span className={item.mps >= 80 ? 'text-emerald-700' : item.mps < 75 ? 'text-rose-700' : 'text-amber-700'}>
+                                    {item.mps.toFixed(1)}%
+                                  </span>
+                                </td>
+                                <td className="p-2 text-center">
+                                  {item.category === 'most_mastered' && (
+                                    <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-300">
+                                      Most Mastered
+                                    </span>
+                                  )}
+                                  {item.category === 'least_mastered' && (
+                                    <span className="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-300">
+                                      Least Mastered
+                                    </span>
+                                  )}
+                                  {item.category === 'average' && (
+                                    <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">
+                                      Average
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="p-2">
+                                  <input
+                                    type="text"
+                                    placeholder="Targeted intervention or enrichment plan..."
+                                    value={item.interventionPlan}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setItems(items.map((i) => (i.id === item.id ? { ...i, interventionPlan: val } : i)));
+                                    }}
+                                    className="w-full p-1 border border-slate-200 rounded text-[11px] text-slate-800 placeholder:text-slate-300"
+                                  />
+                                </td>
+                                <td className="p-2 text-center">
+                                  <button
+                                    onClick={() => handleDeleteItem(item.id)}
+                                    className="text-rose-500 hover:text-rose-700 p-1 font-bold text-xs"
+                                    title="Delete Row"
+                                  >
+                                    ✕
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Saved Reports History Table */}
             {savedReports.length > 0 && (
               <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-3">
-                <h3 className="font-bold text-gray-800 text-xs uppercase tracking-wide">Saved Competency Reports in Browser</h3>
+                <h3 className="font-bold text-gray-800 text-xs uppercase tracking-wide">Saved Reports in Browser Storage</h3>
                 <div className="space-y-2">
                   {savedReports.map((rep) => (
                     <div key={rep.id} className="p-3 border border-slate-200 rounded-xl flex items-center justify-between hover:bg-slate-50 text-xs">
@@ -934,6 +1033,8 @@ export default function MasteryTrackerPage() {
                             setExamName(rep.examName);
                             setTeacherName(rep.teacherName);
                             setItems(rep.items);
+                            if (rep.tosGridData) setTosGridRows(rep.tosGridData);
+                            if (rep.itemAnalysisData) setItemAnalysisEntries(rep.itemAnalysisData);
                           }}
                           className="bg-blue-50 text-blue-700 hover:bg-blue-100 px-2.5 py-1 rounded font-bold text-[11px]"
                         >
