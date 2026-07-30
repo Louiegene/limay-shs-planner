@@ -407,7 +407,7 @@ export default function QuizMakerPage() {
         ---
 
         ${includeTOS ? `
-        ## 📊 Table of Specifications (TOS)
+        ## TABLE OF SPECIFICATIONS (TOS)
 
         Render a markdown table mapping the competencies strictly using this exact 11-column DepEd blueprint:
         | Learning Competency | Hours Taught | Weight (%) | Rem | Und | App | Ana | Eva | Cre | No. of Items | Item Placement |
@@ -418,7 +418,7 @@ export default function QuizMakerPage() {
         ---
         ` : ''}
 
-        ## 📝 Questions Section
+        ## QUESTIONS SECTION
 
         Numbered sequentially from 1 to ${quizItems}. Preface EVERY question stem with an explicit response gutter hook \`___\`:
         ### ___ 1. Question Stem Text
@@ -433,7 +433,7 @@ export default function QuizMakerPage() {
         ${includeKey ? `
         ---
 
-        ## 🔑 Answer Key & Rationale Matrix
+        ## ANSWER KEY & RATIONALE MATRIX
 
         Render a Markdown table mapping every item with its correct key and pedagogical rationale:
         | Item | Correct Key | Pedagogical Objective & Technical Rationale |
@@ -771,8 +771,8 @@ export default function QuizMakerPage() {
               page-break-inside: avoid;
             }
             .print-th {
-              background-color: #2d3748;
-              color: white;
+              background-color: #f1f5f9;
+              color: #0f172a;
               font-weight: bold;
               border: 1px solid #4a5568;
               padding: 6px;
@@ -1734,6 +1734,9 @@ function parseMarkdownToHtml(markdown: string): string {
 
   let html = markdown;
 
+  // Strip all emojis for strict, clean academic presentation
+  html = html.replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu, '');
+
   // 1. Extract Fenced Code Blocks (```html ... ```) BEFORE HTML character escaping
   const codeBlocks: string[] = [];
   html = html.replace(/```([a-z0-9_]*)\n([\s\S]*?)```/gi, (_, lang, code) => {
@@ -1741,7 +1744,7 @@ function parseMarkdownToHtml(markdown: string): string {
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
-    const blockHtml = `<pre class="code-block-container" style="background-color: #1e293b; color: #f8fafc; padding: 12px 16px; border-radius: 8px; font-family: 'Courier New', Courier, monospace; font-size: 9.5pt; line-height: 1.45; overflow-x: auto; margin: 12px 0; border: 1px solid #334155; tab-size: 2;"><code class="language-${lang || 'text'}">${escapedCode}</code></pre>`;
+    const blockHtml = `<pre class="code-block-container" style="background-color: #f8fafc; color: #0f172a; padding: 10px 14px; border-radius: 4px; font-family: 'Courier New', Courier, 'Consolas', monospace; font-size: 9.5pt; font-weight: 600; line-height: 1.45; overflow-x: auto; margin: 10px 0; border: 1px solid #cbd5e1; border-left: 4px solid #0f172a; tab-size: 2;"><code class="language-${lang || 'text'}">${escapedCode}</code></pre>`;
     codeBlocks.push(blockHtml);
     return `__CODE_BLOCK_${codeBlocks.length - 1}__`;
   });
@@ -1753,7 +1756,7 @@ function parseMarkdownToHtml(markdown: string): string {
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
-    const inlineHtml = `<code style="font-family: 'Courier New', Courier, monospace; background-color: #f1f5f9; color: #004A83; padding: 2px 6px; border-radius: 4px; border: 1px solid #cbd5e1; font-size: 9.5pt; font-weight: bold;">${escapedText}</code>`;
+    const inlineHtml = `<code style="font-family: 'Courier New', Courier, 'Consolas', monospace; background-color: #f1f5f9; color: #0f172a; padding: 2px 6px; border-radius: 4px; border: 1px solid #cbd5e1; font-size: 9.5pt; font-weight: bold; font-style: normal;">${escapedText}</code>`;
     inlineCodes.push(inlineHtml);
     return `__INLINE_CODE_${inlineCodes.length - 1}__`;
   });
@@ -1876,11 +1879,11 @@ function buildHtmlTable(rows: string[]): string {
 
       const isTotalRow = cols.some(c => c.toUpperCase().includes('TOTAL'));
 
-      tableHtml += `<tr style="${isTotalRow ? 'background-color: #edf2f7; font-weight: bold; border-top: 2px solid #2d3748;' : ''}">`;
+      tableHtml += `<tr style="${isTotalRow ? 'background-color: #e2e8f0; font-weight: bold; border-top: 2px solid #0f172a; color: #0f172a;' : ''}">`;
       for (let j = 0; j < cols.length; j++) {
         const colText = cols[j];
         if (!headerProcessed) {
-          tableHtml += `<th class="print-th" style="background-color: #2d3748; color: white; font-weight: bold; border: 1px solid #4a5568; padding: 8px 10px; text-align: center;">${colText}</th>`;
+          tableHtml += `<th class="print-th" style="background-color: #f1f5f9; color: #0f172a; font-weight: bold; border: 1px solid #4a5568; padding: 8px 10px; text-align: center;">${colText}</th>`;
         } else {
           const isNumeric = /^\d+(\.\d+)?%?$/.test(colText);
           const alignStyle = isNumeric ? 'text-align: center;' : 'text-align: left;';
@@ -1972,16 +1975,16 @@ function buildHtmlTable(rows: string[]): string {
   let tosHtml = `
   <div style="overflow-x: auto; margin: 20px 0; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
     <table class="print-table tos-matrix-table" style="width: 100%; border-collapse: collapse; font-size: 9pt; font-family: 'Segoe UI', Arial, sans-serif; background-color: white;">
-      <thead style="background-color: #2d3748; color: white; text-transform: uppercase; font-size: 8.5pt; font-weight: bold;">
+      <thead style="background-color: #f1f5f9; color: #0f172a; text-transform: uppercase; font-size: 8.5pt; font-weight: bold;">
         <tr>
-          <th rowspan="2" style="padding: 8px 10px; border: 1px solid #4a5568; text-align: left; min-width: 220px; background-color: #2d3748;">Learning Competency</th>
-          <th rowspan="2" style="padding: 8px 6px; border: 1px solid #4a5568; text-align: center; width: 60px; background-color: #2d3748;">Hours Taught</th>
-          <th rowspan="2" style="padding: 8px 6px; border: 1px solid #4a5568; text-align: center; width: 60px; background-color: #2d3748;">Weight (%)</th>
-          <th colspan="6" style="padding: 6px; border: 1px solid #4a5568; text-align: center; background-color: #1a202c;">Cognitive Process Dimensions (Bloom's Revised Taxonomy)</th>
-          <th rowspan="2" style="padding: 8px 6px; border: 1px solid #4a5568; text-align: center; width: 65px; background-color: #1a202c;">No. of Items</th>
-          <th rowspan="2" style="padding: 8px 8px; border: 1px solid #4a5568; text-align: center; width: 85px; background-color: #2d3748;">Item Placement</th>
+          <th rowspan="2" style="padding: 8px 10px; border: 1px solid #4a5568; text-align: left; min-width: 220px; background-color: #f1f5f9; color: #0f172a;">Learning Competency</th>
+          <th rowspan="2" style="padding: 8px 6px; border: 1px solid #4a5568; text-align: center; width: 60px; background-color: #f1f5f9; color: #0f172a;">Hours Taught</th>
+          <th rowspan="2" style="padding: 8px 6px; border: 1px solid #4a5568; text-align: center; width: 60px; background-color: #f1f5f9; color: #0f172a;">Weight (%)</th>
+          <th colspan="6" style="padding: 6px; border: 1px solid #4a5568; text-align: center; background-color: #e2e8f0; color: #0f172a;">Cognitive Process Dimensions (Bloom's Revised Taxonomy)</th>
+          <th rowspan="2" style="padding: 8px 6px; border: 1px solid #4a5568; text-align: center; width: 65px; background-color: #e2e8f0; color: #0f172a;">No. of Items</th>
+          <th rowspan="2" style="padding: 8px 8px; border: 1px solid #4a5568; text-align: center; width: 85px; background-color: #f1f5f9; color: #0f172a;">Item Placement</th>
         </tr>
-        <tr style="background-color: #1a202c; color: #e2e8f0; font-size: 8pt; text-align: center;">
+        <tr style="background-color: #e2e8f0; color: #0f172a; font-size: 8pt; text-align: center;">
           <th style="padding: 5px; border: 1px solid #4a5568; width: 36px;" title="Remembering">Rem</th>
           <th style="padding: 5px; border: 1px solid #4a5568; width: 36px;" title="Understanding">Und</th>
           <th style="padding: 5px; border: 1px solid #4a5568; width: 36px;" title="Applying">App</th>
@@ -1990,7 +1993,7 @@ function buildHtmlTable(rows: string[]): string {
           <th style="padding: 5px; border: 1px solid #4a5568; width: 36px;" title="Creating">Cre</th>
         </tr>
       </thead>
-      <tbody style="color: #1e293b;">
+      <tbody style="color: #0f172a;">
   `;
 
   processedRows.forEach((r, idx) => {
@@ -1998,9 +2001,9 @@ function buildHtmlTable(rows: string[]): string {
     
     const cellCog = (val: number) => {
       if (val > 0) {
-        return `<td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 800; background-color: #ebf8ff; color: #2b6cb0;">${val}</td>`;
+        return `<td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 800; background-color: #f1f5f9; color: #0f172a;">${val}</td>`;
       }
-      return `<td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; color: #cbd5e0;">0</td>`;
+      return `<td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; color: #94a3b8;">0</td>`;
     };
 
     tosHtml += `
@@ -2015,14 +2018,14 @@ function buildHtmlTable(rows: string[]): string {
         ${cellCog(r.eva)}
         ${cellCog(r.cre)}
         <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 900; background-color: #f1f5f9;">${r.items}</td>
-        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-family: monospace; font-weight: 700; color: #2d3748;">${r.placement}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-family: monospace; font-weight: 700; color: #0f172a;">${r.placement}</td>
       </tr>
     `;
   });
 
-  // Footer Totals Row (#edf2f7 tint)
+  // Footer Totals Row (#e2e8f0 tint)
   tosHtml += `
-      <tr style="background-color: #edf2f7; font-weight: bold; border-top: 2px solid #2d3748; color: #1a202c;">
+      <tr style="background-color: #e2e8f0; font-weight: bold; border-top: 2px solid #0f172a; color: #0f172a;">
         <td style="border: 1px solid #cbd5e1; padding: 8px 10px; text-align: right; text-transform: uppercase;"><strong>TOTAL</strong></td>
         <td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">${sumHours}</td>
         <td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">100%</td>
