@@ -391,16 +391,18 @@ export default function QuizMakerPage() {
         
         Structure your output PRECISELY following this Document Design Blueprint layout structure:
         
-        # ${quizTitle.toUpperCase()}
-        **Limay Senior High School**  
-        *Republic of the Philippines | Department of Education | Region III Central Luzon | Schools Division of Bataan*
+        # REPUBLIC OF THE PHILIPPINES
+        ## DEPARTMENT OF EDUCATION
+        ### REGION III – CENTRAL LUZON | SCHOOLS DIVISION OF BATAAN
+        ### LIMAY SENIOR HIGH SCHOOL
+        #### ${quizTitle.toUpperCase()}
 
         ---
 
-        **Student Name:** ___________________________   **Grade & Section:** ________________________  
-        **Date:** ___________________________________   **Score:** __________________________________  
+        | Student Name: ___________________________ | Grade & Section: ________________________ |
+        | Date: ___________________________________ | Score: __________________________________ |
 
-        **General Directions:** Read each question carefully. Choose the best answer from the given options and write the corresponding letter on the space provided before each number. Avoid erasures.
+        **General Directions:** Read each question carefully. Write the letter of the correct answer on the response gutter line provided before each question number. Avoid erasures.
 
         ---
 
@@ -418,23 +420,25 @@ export default function QuizMakerPage() {
 
         ## 📝 Questions Section
 
-        Numbered sequentially from 1 to ${quizItems}:
-        ### 1. Question Stem Text
+        Numbered sequentially from 1 to ${quizItems}. Preface EVERY question stem with an explicit response gutter hook \`___\`:
+        ### ___ 1. Question Stem Text
         *   A. Option Variant Alpha
         *   B. Option Variant Beta
         *   C. Option Variant Gamma
         *   D. Option Variant Delta
 
         CRITICAL MONOSPACED ENCAPSULATION RULE:
-        - For all source code syntax, HTML tags (e.g., \`<table>\`, \`<thead>\`, \`<video>\`), CSS selectors (\`#main-header\`, \`main > div\`), attributes (\`colspan="2"\`), network commands (\`ping\`, \`ipconfig\`), or technical code variables, you MUST enclose them in monospaced inline backticks (\`code\`) or multi-line fenced code blocks (\`\`\`html or \`\`\`css or \`\`\`js).
+        - For all source code syntax, HTML tags (e.g., \`<table>\`, \`<thead>\`, \`<video>\`, \`<a>\`), CSS selectors (\`#main-header\`, \`color: red;\`), attributes (\`colspan="2"\`), network commands (\`ping\`, \`ipconfig\`), or technical code variables, you MUST enclose them in monospaced inline backticks (\`code\`) or multi-line fenced code blocks (\`\`\`html or \`\`\`css or \`\`\`js).
 
         ${includeKey ? `
         ---
 
-        ## 🔑 Answer Key Section
+        ## 🔑 Answer Key & Rationale Matrix
 
-        ### ANSWER KEY & EXPLANATIONS
-        1. **A** - Pedagogical explanation.
+        Render a Markdown table mapping every item with its correct key and pedagogical rationale:
+        | Item | Correct Key | Pedagogical Objective & Technical Rationale |
+        | :---: | :---: | :--- |
+        | 1 | A | [Pedagogical objective and technical rationale explaining why A is correct and addressing misconceptions.] |
         ` : ''}
 
         5. LMS INTEGRATION (AIKEN FORMAT):
@@ -1785,8 +1789,11 @@ function parseMarkdownToHtml(markdown: string): string {
   html = html.replace(/__([^_]+)__/g, '<strong>$1</strong>');
   html = html.replace(/_([^_]+)_/g, '<em>$1</em>');
 
+  // Response Gutter Replacement (___ 1. or ___ item #)
+  html = html.replace(/___\s*(\d+\.)/g, '<span class="response-gutter" style="display: inline-block; min-width: 40px; border-bottom: 2px solid #0f172a; margin-right: 8px; text-align: center; font-family: monospace; font-weight: bold;">&nbsp;&nbsp;&nbsp;</span><strong style="color: #0f172a;">$1</strong>');
+
   // 6. Format Option Lists (* A. Option stem)
-  html = html.replace(/^\s*[-*+]\s+([A-D]\.\s+.*$)/gim, '<li class="option-item" style="list-style: none; margin-left: 20px; margin-bottom: 4px; font-size: 10pt;"><strong style="color: #0f172a;">$1</strong></li>');
+  html = html.replace(/^\s*[-*+]\s+([A-D]\.\s+.*$)/gim, '<li class="option-item" style="list-style: none; margin-left: 24px; margin-bottom: 4px; font-size: 10pt;"><strong style="color: #0f172a;">$1</strong></li>');
   html = html.replace(/^\s*[-*+]\s+(.*$)/gim, '<li class="list-item-bullet" style="margin-left: 20px; margin-bottom: 4px; font-size: 10pt;">$1</li>');
 
   // Page Breaks
