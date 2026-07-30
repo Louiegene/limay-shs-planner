@@ -644,7 +644,7 @@ export default function QuizMakerPage() {
           <style>
             @page {
               size: portrait;
-              margin: 0.5in;
+              margin: 0.4in;
             }
             @media print {
               body {
@@ -652,23 +652,49 @@ export default function QuizMakerPage() {
                 color: black !important;
                 padding: 0 !important;
                 margin: 0 !important;
-                font-family: 'Arial', sans-serif;
+                font-family: 'Segoe UI', Arial, sans-serif;
                 font-size: 10pt;
-                line-height: 1.3;
+                line-height: 1.35;
+              }
+              .paper {
+                background-color: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
               }
               .no-print {
                 display: none !important;
               }
-              .page-break {
-                page-break-before: always;
-                margin-top: 20px;
+              .section-divider {
+                border-top: 1px solid #94a3b8 !important;
+                margin: 12px 0 !important;
+              }
+              h1, h2, h3, h4, .print-title, .print-section, .print-subtitle {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+              }
+              tr, table, .print-table, .tos-matrix-table {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+              }
+              .question-block, .option-item {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+              }
+              .page-break-forced {
+                break-before: page !important;
+                page-break-before: always !important;
+                margin-top: 15px !important;
               }
             }
             body {
               background-color: #f8fafc;
               margin: 0;
-              padding: 40px;
-              font-family: 'Arial', sans-serif;
+              padding: 30px;
+              font-family: 'Segoe UI', Arial, sans-serif;
             }
             .paper {
               background-color: white;
@@ -680,84 +706,80 @@ export default function QuizMakerPage() {
             }
             .print-title {
               font-size: 13pt;
-              font-weight: bold;
+              font-weight: 900;
               text-align: center;
-              margin-top: 15px;
-              margin-bottom: 5px;
+              margin-top: 10px;
+              margin-bottom: 2px;
               text-transform: uppercase;
+              color: #0f172a;
             }
             .print-section {
               font-size: 11pt;
               font-weight: bold;
-              margin-top: 15px;
-              margin-bottom: 5px;
+              border-bottom: 2px solid #0f172a;
+              padding-bottom: 4px;
+              margin-top: 20px;
+              margin-bottom: 10px;
               text-transform: uppercase;
+              color: #0f172a;
+              break-after: avoid;
+              page-break-after: avoid;
             }
             .print-subtitle {
-              font-size: 10.5pt;
+              font-size: 10pt;
               font-weight: bold;
-              margin-top: 10px;
-              margin-bottom: 3px;
+              margin-top: 12px;
+              margin-bottom: 4px;
+              color: #1e293b;
+              break-after: avoid;
+              page-break-after: avoid;
             }
             .print-subsubtitle {
-              font-size: 10pt;
+              font-size: 9.5pt;
               font-weight: bold;
               margin-top: 8px;
               margin-bottom: 2px;
+              break-after: avoid;
+              page-break-after: avoid;
             }
             .print-p {
-              margin: 0 0 8px 0;
-              line-height: 1.3;
+              margin: 0 0 6px 0;
+              line-height: 1.4;
               font-size: 10pt;
             }
-            .print-list {
-              margin: 0 0 10px 0;
-              padding-left: 20px;
-              list-style-type: disc;
-              font-size: 10pt;
+            .question-block {
+              break-inside: avoid;
+              page-break-inside: avoid;
+              margin-bottom: 12px;
             }
-            .print-list-ordered {
-              margin: 0 0 10px 0;
-              padding-left: 20px;
-              list-style-type: decimal;
-              font-size: 10pt;
+            .section-divider {
+              border: none;
+              border-top: 1px solid #cbd5e1;
+              margin: 14px 0;
             }
-            .list-item-bullet, .list-item-order {
-              margin-bottom: 4px;
-            }
-            .page-break {
-              border-top: 1px dashed #94a3b8;
-              margin: 30px 0;
-              text-align: center;
-              position: relative;
-            }
-            .page-break::after {
-              content: "PAGE BREAK / CUT HERE";
-              font-size: 8px;
-              color: #94a3b8;
-              position: absolute;
-              top: -6px;
-              left: 50%;
-              transform: translateX(-50%);
-              background: white;
-              padding: 0 8px;
-              font-weight: bold;
+            .page-break-forced {
+              break-before: page;
+              page-break-before: always;
+              margin-top: 20px;
             }
             .print-table {
               width: 100%;
               border-collapse: collapse;
               margin: 15px 0;
               font-size: 9.5pt;
+              break-inside: avoid;
+              page-break-inside: avoid;
             }
             .print-th {
-              background-color: #f1f5f9;
+              background-color: #2d3748;
+              color: white;
               font-weight: bold;
-              border: 1px solid #475569;
+              border: 1px solid #4a5568;
               padding: 6px;
               text-align: center;
             }
             .print-td {
-              border: 1px solid #475569;
+              border: 1px solid #cbd5e1;
               padding: 6px;
             }
             .toolbar {
@@ -1796,8 +1818,11 @@ function parseMarkdownToHtml(markdown: string): string {
   html = html.replace(/^\s*[-*+]\s+([A-D]\.\s+.*$)/gim, '<li class="option-item" style="list-style: none; margin-left: 24px; margin-bottom: 4px; font-size: 10pt;"><strong style="color: #0f172a;">$1</strong></li>');
   html = html.replace(/^\s*[-*+]\s+(.*$)/gim, '<li class="list-item-bullet" style="margin-left: 20px; margin-bottom: 4px; font-size: 10pt;">$1</li>');
 
-  // Page Breaks
-  html = html.replace(/---/g, '<div class="page-break" style="border-top: 1px dashed #94a3b8; margin: 24px 0;"></div>');
+  // Forced page breaks before Answer Key
+  html = html.replace(/(<h2[^>]*>.*?Answer Key.*?<\/h2>)/gi, '<div class="page-break-forced" style="break-before: page; page-break-before: always; margin-top: 20px;"></div>$1');
+
+  // Page Breaks & Section Dividers
+  html = html.replace(/---/g, '<hr class="section-divider" style="border: none; border-top: 1px solid #cbd5e1; margin: 14px 0;" />');
 
   // Paragraphs
   const paragraphLines = html.split('\n');

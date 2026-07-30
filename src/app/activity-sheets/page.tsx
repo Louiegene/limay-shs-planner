@@ -412,8 +412,16 @@ export default function ActivitySheetsPage() {
                 border-top: none;
                 padding-top: 0;
               }
+              h1, h2, h3, h4, .print-title, .print-section, .print-subtitle {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+              }
+              tr, table, .print-table {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+              }
               @page {
-                size: 8.5in 13in;
+                size: portrait;
                 margin: 0.5in;
               }
             }
