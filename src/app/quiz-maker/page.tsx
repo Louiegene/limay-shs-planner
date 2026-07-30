@@ -317,24 +317,32 @@ export default function QuizMakerPage() {
       let tosDescriptionStr = '';
       if (includeTOS) {
         if (tosMode === 'upload' && uploadedTOSData && uploadedTOSData.length > 0) {
+          let currentItem = 1;
+          const tableLines = uploadedTOSData.map((row) => {
+            const items = row.items;
+            const placement = items > 0 ? (items === 1 ? `${currentItem}` : `${currentItem} - ${currentItem + items - 1}`) : '';
+            if (items > 0) currentItem += items;
+            return `| ${row.competency} | ${row.hours} | ${row.weight}% | ${row.remembering} | ${row.understanding} | ${row.applying} | ${row.analyzing} | ${row.evaluating} | ${row.creating} | ${row.items} | ${placement} |`;
+          });
           tosDescriptionStr = `
-            The teacher has uploaded a specific Table of Specifications (TOS). You MUST strictly follow the uploaded TOS structure below to generate the questions:
-            ${uploadedTOSData.map((row, idx) => `
-            Competency ${idx + 1}: ${row.competency}
-            - Hours: ${row.hours}, Items: ${row.items}
-            - Cognitive distribution targets: Remembering/Understanding = ${row.remembering + row.understanding} items, Applying/Analyzing = ${row.applying + row.analyzing} items, Evaluating/Creating = ${row.evaluating + row.creating} items
-            `).join('\n')}
-            Please display this exact table in the output as the official Table of Specifications (TOS).
+            The teacher has uploaded a specific Table of Specifications (TOS). You MUST strictly follow the uploaded TOS structure below to generate the questions and render this exact table as the official Table of Specifications (TOS):
+            | Learning Competency | Hours Taught | Weight (%) | Rem | Und | App | Ana | Eva | Cre | No. of Items | Item Placement |
+            | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+            ${tableLines.join('\n')}
           `;
         } else if (tosMode === 'scratch' && scratchTOSRows.length > 0) {
+          let currentItem = 1;
+          const tableLines = scratchTOSRows.map((row) => {
+            const items = row.items || (row.remembering + row.understanding + row.applying + row.analyzing + row.evaluating + row.creating);
+            const placement = items > 0 ? (items === 1 ? `${currentItem}` : `${currentItem} - ${currentItem + items - 1}`) : '';
+            if (items > 0) currentItem += items;
+            return `| ${row.competency || 'Custom Competency'} | ${row.hours || 0} | ${(row.weight || 0).toFixed(1)}% | ${row.remembering || 0} | ${row.understanding || 0} | ${row.applying || 0} | ${row.analyzing || 0} | ${row.evaluating || 0} | ${row.creating || 0} | ${items} | ${placement} |`;
+          });
           tosDescriptionStr = `
-            The teacher has built a custom Table of Specifications (TOS) from scratch. You MUST strictly align the questions with the scratch TOS structure below:
-            ${scratchTOSRows.map((row, idx) => `
-            Competency ${idx + 1}: ${row.competency || 'Custom Competency'}
-            - Hours: ${row.hours}, Items: ${row.items}
-            - Cognitive distribution: Remembering = ${row.remembering}, Understanding = ${row.understanding}, Applying = ${row.applying}, Analyzing = ${row.analyzing}, Evaluating = ${row.evaluating}, Creating = ${row.creating}
-            `).join('\n')}
-            Please render this exact grid as a Markdown table at the top of the test paper.
+            The teacher has built a custom Table of Specifications (TOS) from scratch. You MUST strictly align the questions with the scratch TOS structure below and render this exact table as the official Table of Specifications (TOS):
+            | Learning Competency | Hours Taught | Weight (%) | Rem | Und | App | Ana | Eva | Cre | No. of Items | Item Placement |
+            | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+            ${tableLines.join('\n')}
           `;
         } else {
           tosDescriptionStr = `
@@ -399,11 +407,11 @@ export default function QuizMakerPage() {
         ${includeTOS ? `
         ## 📊 Table of Specifications (TOS)
 
-        Render a markdown table mapping the competencies:
-        | Learning Competency | Hours | Weight (%) | Items | Cognitive Dimensions (Rem → Cre) | Placement |
-        | :--- | :---: | :---: | :---: | :---: | :---: |
-        ... rows ...
-        | **TOTAL** | **32** | **100%** | **${quizItems}** | **...** | |
+        Render a markdown table mapping the competencies strictly using this exact 11-column DepEd blueprint:
+        | Learning Competency | Hours Taught | Weight (%) | Rem | Und | App | Ana | Eva | Cre | No. of Items | Item Placement |
+        | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+        | [Competency description] | 4 | 20.00% | 1 | 1 | 1 | 1 | 0 | 0 | 4 | 1 - 4 |
+        | **TOTAL** | **20** | **100%** | **4** | **4** | **4** | **4** | **2** | **2** | **${quizItems}** | **1 - ${quizItems}** |
 
         ---
         ` : ''}
@@ -1810,39 +1818,215 @@ function parseMarkdownToHtml(markdown: string): string {
 
 function buildHtmlTable(rows: string[]): string {
   if (rows.length === 0) return '';
-  
-  let tableHtml = '<table class="print-table" style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 9.5pt;">';
-  let headerProcessed = false;
+
+  // Check if this table is a Table of Specifications (TOS) table
+  const allText = rows.join(' ').toLowerCase();
+  const isTOSTable =
+    (allText.includes('rem') && allText.includes('und') && allText.includes('app')) ||
+    (allText.includes('remembering') && allText.includes('understanding')) ||
+    (allText.includes('cognitive') && allText.includes('competency'));
+
+  if (!isTOSTable) {
+    // Standard Markdown Table renderer for non-TOS tables
+    let tableHtml = '<table class="print-table" style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 9.5pt; font-family: sans-serif;">';
+    let headerProcessed = false;
+
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const cols = row.split('|').map(c => c.trim()).filter((_, idx, arr) => idx > 0 && idx < arr.length - 1);
+      
+      const isSeparator = cols.every(c => /^:-*:$/.test(c) || /^-+$/.test(c));
+      if (isSeparator) continue;
+
+      const isTotalRow = cols.some(c => c.toUpperCase().includes('TOTAL'));
+
+      tableHtml += `<tr style="${isTotalRow ? 'background-color: #edf2f7; font-weight: bold; border-top: 2px solid #2d3748;' : ''}">`;
+      for (let j = 0; j < cols.length; j++) {
+        const colText = cols[j];
+        if (!headerProcessed) {
+          tableHtml += `<th class="print-th" style="background-color: #2d3748; color: white; font-weight: bold; border: 1px solid #4a5568; padding: 8px 10px; text-align: center;">${colText}</th>`;
+        } else {
+          const isNumeric = /^\d+(\.\d+)?%?$/.test(colText);
+          const alignStyle = isNumeric ? 'text-align: center;' : 'text-align: left;';
+          tableHtml += `<td class="print-td" style="border: 1px solid #cbd5e1; padding: 6px 10px; ${alignStyle}">${colText}</td>`;
+        }
+      }
+      tableHtml += '</tr>';
+
+      if (cols.length > 0 && !isSeparator) {
+        headerProcessed = true;
+      }
+    }
+
+    tableHtml += '</table>';
+    return tableHtml;
+  }
+
+  // --- SPECIAL DEPED TOS MATRIX TABLE RENDERER WITH DOUBLE-LAYERED SPLIT HEADING MATRIX ---
+  const dataRows: string[][] = [];
 
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     const cols = row.split('|').map(c => c.trim()).filter((_, idx, arr) => idx > 0 && idx < arr.length - 1);
-    
     const isSeparator = cols.every(c => /^:-*:$/.test(c) || /^-+$/.test(c));
-    if (isSeparator) {
-      continue;
+    if (isSeparator || cols.length === 0) continue;
+
+    const rowText = cols.join(' ').toUpperCase();
+    if (rowText.includes('LEARNING COMPETENCY') || rowText.includes('COGNITIVE') || (rowText.includes('REM') && rowText.includes('UND'))) {
+      continue; // Skip header lines
     }
 
-    const isTotalRow = cols.some(c => c.toUpperCase().includes('TOTAL'));
-
-    tableHtml += `<tr style="${isTotalRow ? 'background-color: #f1f5f9; font-weight: bold; border-top: 2px solid #0f172a;' : ''}">`;
-    for (let j = 0; j < cols.length; j++) {
-      const colText = cols[j];
-      if (!headerProcessed) {
-        tableHtml += `<th class="print-th" style="background-color: #1e293b; color: white; font-weight: bold; border: 1px solid #475569; padding: 6px 10px; text-align: center;">${colText}</th>`;
-      } else {
-        const isNumeric = /^\d+(\.\d+)?%?$/.test(colText);
-        const alignStyle = isNumeric ? 'text-align: center;' : 'text-align: left;';
-        tableHtml += `<td class="print-td" style="border: 1px solid #cbd5e1; padding: 6px 10px; ${alignStyle}">${colText}</td>`;
-      }
-    }
-    tableHtml += '</tr>';
-
-    if (cols.length > 0 && !isSeparator) {
-      headerProcessed = true;
+    if (!rowText.includes('TOTAL') && !rowText.includes('PERCENTAGE') && !rowText.includes('% PER COGNITIVE')) {
+      dataRows.push(cols);
     }
   }
 
-  tableHtml += '</table>';
-  return tableHtml;
+  // Compute sums
+  let sumHours = 0;
+  let sumWeight = 0;
+  let sumRem = 0;
+  let sumUnd = 0;
+  let sumApp = 0;
+  let sumAna = 0;
+  let sumEva = 0;
+  let sumCre = 0;
+  let sumItems = 0;
+
+  const formattedDataRows = dataRows.map(cols => {
+    const comp = cols[0] || 'Learning Competency';
+    const hours = parseFloat(cols[1]) || 0;
+    const weightStr = cols[2] || '0%';
+    const rem = parseInt(cols[3]) || 0;
+    const und = parseInt(cols[4]) || 0;
+    const app = parseInt(cols[5]) || 0;
+    const ana = parseInt(cols[6]) || 0;
+    const eva = parseInt(cols[7]) || 0;
+    const cre = parseInt(cols[8]) || 0;
+    const items = parseInt(cols[9]) || (rem + und + app + ana + eva + cre);
+    const placement = cols[10] || '';
+
+    sumHours += hours;
+    sumRem += rem;
+    sumUnd += und;
+    sumApp += app;
+    sumAna += ana;
+    sumEva += eva;
+    sumCre += cre;
+    sumItems += items;
+
+    return { comp, hours, weightStr, rem, und, app, ana, eva, cre, items, placement };
+  });
+
+  // Calculate weights & item placements if missing
+  let cumulativeItem = 1;
+  const processedRows = formattedDataRows.map(r => {
+    const weight = sumHours > 0 ? (r.hours / sumHours) * 100 : parseFloat(r.weightStr) || 0;
+    sumWeight += weight;
+
+    let placement = r.placement;
+    if (!placement && r.items > 0) {
+      const start = cumulativeItem;
+      const end = cumulativeItem + r.items - 1;
+      placement = start === end ? `${start}` : `${start} - ${end}`;
+      cumulativeItem += r.items;
+    }
+    return { ...r, weight, placement };
+  });
+
+  let tosHtml = `
+  <div style="overflow-x: auto; margin: 20px 0; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+    <table class="print-table tos-matrix-table" style="width: 100%; border-collapse: collapse; font-size: 9pt; font-family: 'Segoe UI', Arial, sans-serif; background-color: white;">
+      <thead style="background-color: #2d3748; color: white; text-transform: uppercase; font-size: 8.5pt; font-weight: bold;">
+        <tr>
+          <th rowspan="2" style="padding: 8px 10px; border: 1px solid #4a5568; text-align: left; min-width: 220px; background-color: #2d3748;">Learning Competency</th>
+          <th rowspan="2" style="padding: 8px 6px; border: 1px solid #4a5568; text-align: center; width: 60px; background-color: #2d3748;">Hours Taught</th>
+          <th rowspan="2" style="padding: 8px 6px; border: 1px solid #4a5568; text-align: center; width: 60px; background-color: #2d3748;">Weight (%)</th>
+          <th colspan="6" style="padding: 6px; border: 1px solid #4a5568; text-align: center; background-color: #1a202c;">Cognitive Process Dimensions (Bloom's Revised Taxonomy)</th>
+          <th rowspan="2" style="padding: 8px 6px; border: 1px solid #4a5568; text-align: center; width: 65px; background-color: #1a202c;">No. of Items</th>
+          <th rowspan="2" style="padding: 8px 8px; border: 1px solid #4a5568; text-align: center; width: 85px; background-color: #2d3748;">Item Placement</th>
+        </tr>
+        <tr style="background-color: #1a202c; color: #e2e8f0; font-size: 8pt; text-align: center;">
+          <th style="padding: 5px; border: 1px solid #4a5568; width: 36px;" title="Remembering">Rem</th>
+          <th style="padding: 5px; border: 1px solid #4a5568; width: 36px;" title="Understanding">Und</th>
+          <th style="padding: 5px; border: 1px solid #4a5568; width: 36px;" title="Applying">App</th>
+          <th style="padding: 5px; border: 1px solid #4a5568; width: 36px;" title="Analyzing">Ana</th>
+          <th style="padding: 5px; border: 1px solid #4a5568; width: 36px;" title="Evaluating">Eva</th>
+          <th style="padding: 5px; border: 1px solid #4a5568; width: 36px;" title="Creating">Cre</th>
+        </tr>
+      </thead>
+      <tbody style="color: #1e293b;">
+  `;
+
+  processedRows.forEach((r, idx) => {
+    const bgStyle = idx % 2 === 0 ? 'background-color: #ffffff;' : 'background-color: #f8fafc;';
+    
+    const cellCog = (val: number) => {
+      if (val > 0) {
+        return `<td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 800; background-color: #ebf8ff; color: #2b6cb0;">${val}</td>`;
+      }
+      return `<td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; color: #cbd5e0;">0</td>`;
+    };
+
+    tosHtml += `
+      <tr style="${bgStyle}">
+        <td style="border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; font-weight: 500;">${r.comp}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 600;">${r.hours}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-family: monospace; font-weight: 700;">${r.weight.toFixed(1)}%</td>
+        ${cellCog(r.rem)}
+        ${cellCog(r.und)}
+        ${cellCog(r.app)}
+        ${cellCog(r.ana)}
+        ${cellCog(r.eva)}
+        ${cellCog(r.cre)}
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 900; background-color: #f1f5f9;">${r.items}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-family: monospace; font-weight: 700; color: #2d3748;">${r.placement}</td>
+      </tr>
+    `;
+  });
+
+  // Footer Totals Row (#edf2f7 tint)
+  tosHtml += `
+      <tr style="background-color: #edf2f7; font-weight: bold; border-top: 2px solid #2d3748; color: #1a202c;">
+        <td style="border: 1px solid #cbd5e1; padding: 8px 10px; text-align: right; text-transform: uppercase;"><strong>TOTAL</strong></td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">${sumHours}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">100%</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">${sumRem}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">${sumUnd}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">${sumApp}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">${sumAna}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">${sumEva}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">${sumCre}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center; background-color: #e2e8f0;">${sumItems}</td>
+        <td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">1 - ${sumItems}</td>
+      </tr>
+  `;
+
+  // Percentage Row per Cognitive Level
+  const pctRem = sumItems > 0 ? ((sumRem / sumItems) * 100).toFixed(1) : '0';
+  const pctUnd = sumItems > 0 ? ((sumUnd / sumItems) * 100).toFixed(1) : '0';
+  const pctApp = sumItems > 0 ? ((sumApp / sumItems) * 100).toFixed(1) : '0';
+  const pctAna = sumItems > 0 ? ((sumAna / sumItems) * 100).toFixed(1) : '0';
+  const pctEva = sumItems > 0 ? ((sumEva / sumItems) * 100).toFixed(1) : '0';
+  const pctCre = sumItems > 0 ? ((sumCre / sumItems) * 100).toFixed(1) : '0';
+
+  tosHtml += `
+      <tr style="background-color: #f8fafc; font-size: 8pt; color: #475569; border-top: 1px solid #cbd5e1;">
+        <td style="border: 1px solid #cbd5e1; padding: 6px 10px; text-align: right; font-weight: bold; text-transform: uppercase;">% PER COGNITIVE LEVEL</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center;">-</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center;">-</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 700;">${pctRem}%</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 700;">${pctUnd}%</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 700;">${pctApp}%</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 700;">${pctAna}%</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 700;">${pctEva}%</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 700;">${pctCre}%</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 700; background-color: #edf2f7;">100%</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center;">-</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  `;
+
+  return tosHtml;
 }
