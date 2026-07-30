@@ -22,6 +22,75 @@ export interface LessonPlan {
   signatories?: SelectedSignatory[];
 }
 
+export interface COTData {
+  is_cot: boolean;
+  administrative_metadata: {
+    lesson_title: string;
+    learning_area: string;
+    teacher: string;
+    grade_level_section: string;
+    duration: string;
+    references: string;
+    declaration_of_ai_use: string;
+  };
+  part1_standards_and_context: {
+    competencies_and_standards: {
+      learning_competency: string;
+      content_standard: string;
+      performance_standard: string;
+      baseline_mapping: string;
+    };
+    learning_objectives: {
+      knowledge: string;
+      skills: string;
+      attitudes: string;
+      target_context: string;
+    };
+    learner_context: {
+      profile_description: string;
+      learner_diversity_strategy: string;
+    };
+  };
+  part2_instructional_delivery: {
+    pre_lesson: {
+      review: string;
+      motivation_hook: string;
+      ppst_annotations: string[];
+    };
+    main_flow: {
+      engage: string;
+      explore: string;
+      explain: string;
+      ppst_annotations: string[];
+    };
+    differentiation_flow: {
+      elaborate_stem?: string;
+      elaborate_abm?: string;
+      elaborate_humss?: string;
+      elaborate_tvl?: string;
+      elaborate_general: string;
+      ppst_annotations: string[];
+    };
+  };
+  part3_evaluation_and_signoff: {
+    formative_assessment: {
+      item_1_recall: string;
+      item_2_procedural: string;
+      item_3_latex_or_complex: string;
+      item_4_hots_analysis: string;
+      ppst_annotations: string[];
+    };
+    ways_forward: {
+      extended_learning_assignment: string;
+      extend_phase_annotation: string;
+    };
+    reflections: {
+      preplanned_prompt: string;
+      instructional_improvement_annotation: string;
+    };
+  };
+}
+
 export interface DepEdLessonPlan {
   header: {
     subject_header: string; // LESSON PLAN IN [SUBJECT NAME]
@@ -96,6 +165,7 @@ export interface DepEdLessonPlan {
     interventions_actionable: { state: string; justification: string };
     coaching_session_notes: string;
   };
+  cot_data?: COTData;
 }
 
 export interface AppSettings {
@@ -178,6 +248,3 @@ export interface CompetencyMasteryReport {
   tosFileName?: string;
   signatories?: SelectedSignatory[];
 }
-
-
-

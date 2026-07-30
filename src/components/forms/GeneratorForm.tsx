@@ -41,6 +41,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const [gradeLevel, setGradeLevel] = useState('');
   const [noOfSessions, setNoOfSessions] = useState<number>(4);
   const [mediumOfInstruction, setMediumOfInstruction] = useState('English (Default)');
+  const [lessonFormat, setLessonFormat] = useState<'ilaw_standard' | 'cot_observation'>('ilaw_standard');
 
   // Part 2: Curriculum Ingestion & Intentions (Central Area)
   // BOW Extraction inputs
@@ -795,7 +796,88 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             "assessment_strategies_successful": { "state": "Yes", "justification": "Self-check: Assessment strategies generate evidence if learning is successful." },
             "interventions_actionable": { "state": "Yes", "justification": "Self-check: The following interventions are actionable, providing ways to extend or adjust learning based on reflections." },
             "coaching_session_notes": "Must be an empty string (leave blank/empty for the teacher to write manually later)."
-          }
+          }${lessonFormat === 'cot_observation' ? `,
+          "cot_data": {
+            "is_cot": true,
+            "administrative_metadata": {
+              "lesson_title": "${nameOfLesson || 'Auto-generated COT Lesson'}",
+              "learning_area": "${learningArea}",
+              "teacher": "${designedByTeacher}",
+              "grade_level_section": "${gradeLevel}",
+              "duration": "${noOfSessions} Session(s) - 60 Minutes",
+              "references": ${JSON.stringify(referenceList.join('; '))},
+              "declaration_of_ai_use": "AI was used to structurally organize this layout, optimize differentiated instruction stems, and map out the target PPST indicator gutters."
+            },
+            "part1_standards_and_context": {
+              "competencies_and_standards": {
+                "learning_competency": ${JSON.stringify(learningCompetency)},
+                "content_standard": ${JSON.stringify(contentStandards)},
+                "performance_standard": ${JSON.stringify(performanceStandards)},
+                "baseline_mapping": "Aligns the core competencies directly with the requirements of the chosen Senior High School track and specialization."
+              },
+              "learning_objectives": {
+                "knowledge": "Detail explicit cognitive target derived from learning competency",
+                "skills": "Detail practical psychomotor execution derived from learning competency",
+                "attitudes": "Detail affective core values derived from learning competency",
+                "target_context": "Balances cognitive, psychomotor, and affective domains per DepEd Order No. 42, s. 2016 guidelines."
+              },
+              "learner_context": {
+                "profile_description": "Describe classroom profile at Limay SHS based on context: ${learnerContext}",
+                "learner_diversity_strategy": "Addresses varied learning speeds, track variations, and socio-contextual realities of the local Bataan learner profile."
+              }
+            },
+            "part2_instructional_delivery": {
+              "pre_lesson": {
+                "review": "Teacher leads a brief recall of prior knowledge or foundational prerequisite concepts.",
+                "motivation_hook": "Teacher introduces an engaging localized problem, visual prompt, or real-world situational hook to catch student interest.",
+                "ppst_annotations": [
+                  "PPST 1.1.2: Applies knowledge of content within and across curriculum areas.",
+                  "PPST 1.6.2: Employs effective verbal and non-verbal classroom communication."
+                ]
+              },
+              "main_flow": {
+                "engage": "1. Engage: Teacher presents the core problem or primary inquiry question.",
+                "explore": "2. Explore: Students collaborate in track-specific groups to investigate data, examine cases, or run experiments.",
+                "explain": "3. Explain: Teacher synthesizes group findings, clears up misconceptions, and lectures on key concepts.",
+                "ppst_annotations": [
+                  "PPST 2.1.2: Establishes safe, secure learning environments through orderly task transitions.",
+                  "PPST 2.2.2: Maintains a fair, supportive space by defining clear individual/group roles.",
+                  "PPST 1.5.2: Develops critical, analytical, and creative thinking skills."
+                ]
+              },
+              "differentiation_flow": {
+                "elaborate_stem": "STEM Track: Advanced technical problem solving and quantitative calculations.",
+                "elaborate_abm": "ABM Track: Business case applications and financial ratio analysis.",
+                "elaborate_humss": "HUMSS Track: Qualitative analysis, policy reflection, or conceptual essay.",
+                "elaborate_tvl": "TVL Track: Hands-on workshop execution, diagnostic troubleshooting, or assembly.",
+                "elaborate_general": "4. Elaborate: Students apply the new concepts to advanced track-differentiated tasks across Limay SHS pathways.",
+                "ppst_annotations": [
+                  "Inclusive Design: Provides varied entry points (visual, numeric, text) ensuring track relevance across Limay SHS pathways.",
+                  "PPST 1.4.2: Enhances literacy and numeracy skills through data calculation or analytical writing."
+                ]
+              }
+            },
+            "part3_evaluation_and_signoff": {
+              "formative_assessment": {
+                "item_1_recall": "1. [Item assessing core content recall]",
+                "item_2_procedural": "2. [Item evaluating procedural application]",
+                "item_3_latex_or_complex": "3. [Item using LaTeX equation or complex notation where applicable e.g. f(x) = x^2 + 2x]",
+                "item_4_hots_analysis": "4. [Evaluation question tracking higher-order analysis]",
+                "ppst_annotations": [
+                  "PPST 1.4.2: Formative check tracking computational numeracy or conceptual literacy.",
+                  "Mastery Check: Mapped directly to evaluate the performance standard of the lesson."
+                ]
+              },
+              "ways_forward": {
+                "extended_learning_assignment": "Extended Learning / Assignment: Remediation activity, independent research, or specialized laboratory extension task.",
+                "extend_phase_annotation": "Extend Phase Challenge: Encourages autonomous study and track-related skill cultivation outside the regular class hour."
+              },
+              "reflections": {
+                "preplanned_prompt": "Pre-planned Reflection Prompt: Which instructional strategy worked best? What student challenges require immediate remediation or a modified approach in the upcoming session?",
+                "instructional_improvement_annotation": "Instructional Improvement: Formative tracking space designed to adjust pedagogical delivery and refine lesson planning for the next cycle."
+              }
+            }
+          }` : ''}
         }
 
         Important details:
@@ -989,6 +1071,48 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   <option value="Filipino">Filipino</option>
                   <option value="Bilingual (Taglish)">Bilingual (Taglish)</option>
                 </select>
+              </div>
+            </div>
+
+            {/* Target Lesson Plan Format Selector */}
+            <div className="bg-[#004A83]/5 border border-[#004A83]/20 p-4 rounded-xl space-y-2 mt-4">
+              <label className="block text-xs font-bold text-[#004A83] uppercase tracking-wide flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 text-[#004A83]">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9z" />
+                </svg>
+                Target Lesson Plan Format
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setLessonFormat('ilaw_standard')}
+                  className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
+                    lessonFormat === 'ilaw_standard'
+                      ? 'bg-[#004A83] text-white border-[#004A83] shadow-sm font-bold'
+                      : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'
+                  }`}
+                >
+                  <div className="text-xs uppercase font-extrabold">1. Standard ILAW Matrix DLP</div>
+                  <div className="text-[10px] opacity-80 font-normal mt-0.5">DepEd Order No. 3 s.2026 Session-by-Session Matrix</div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setLessonFormat('cot_observation')}
+                  className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
+                    lessonFormat === 'cot_observation'
+                      ? 'bg-[#004A83] text-white border-[#004A83] shadow-sm font-bold'
+                      : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'
+                  }`}
+                >
+                  <div className="text-xs uppercase font-extrabold flex items-center justify-between">
+                    <span>2. Classroom Observation (COT) DLP</span>
+                    <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold ${
+                      lessonFormat === 'cot_observation' ? 'bg-amber-400 text-amber-950' : 'bg-amber-100 text-amber-900 border border-amber-300'
+                    }`}>COT FORMAT</span>
+                  </div>
+                  <div className="text-[10px] opacity-80 font-normal mt-0.5">3-Column Delivery Flow + PPST 1.1.2, 1.4.2, 1.5.2, 2.1.2, 2.2.2 indicators</div>
+                </button>
               </div>
             </div>
           </div>

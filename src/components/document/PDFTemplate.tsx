@@ -1,4 +1,5 @@
 import { DepEdLessonPlan } from '@/types';
+import { COTTemplate } from './COTTemplate';
 
 interface PDFTemplateProps {
   data: DepEdLessonPlan | null;
@@ -23,6 +24,10 @@ function formatMarkdown(text: string | undefined | null) {
 
 export function PDFTemplate({ data }: PDFTemplateProps) {
   if (!data) return null;
+
+  if (data.cot_data) {
+    return <COTTemplate lessonPlan={data} cotData={data.cot_data} />;
+  }
 
   const sessionMatrix = data.session_matrix || {};
   const numSessions = data.header?.no_of_sessions || 4;
@@ -248,7 +253,7 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                     {journey ? (
                       <>
                         <ul style={{ margin: '0 0 4px 0', paddingLeft: '16px', fontSize: '8pt', listStyleType: 'disc' }}>
-                          {journey.learning_resources?.assets?.map((asset, i) => (
+                          {journey.learning_resources?.assets?.map((asset: string, i: number) => (
                             <li key={i} style={{ listStyleType: 'disc', marginBottom: '2px' }}>{formatMarkdown(asset)}</li>
                           )) || <li style={{ listStyleType: 'none' }}>N/A</li>}
                         </ul>

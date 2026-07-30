@@ -214,7 +214,14 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
         <div className="flex items-center gap-3">
           <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-8 w-8 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm" />
           <div>
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider">DepEd ILAW Lesson Plan Preview</h2>
+            <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+              <span>{data.cot_data ? 'DepEd COT Detailed Lesson Plan' : 'DepEd ILAW Lesson Plan Preview'}</span>
+              {data.cot_data && (
+                <span className="bg-amber-400 text-amber-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-normal">
+                  COT Observation
+                </span>
+              )}
+            </h2>
             <p className="text-[10px] text-emerald-200">Interactive Preview & Quick Copy Tools</p>
           </div>
         </div>
