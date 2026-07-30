@@ -43,6 +43,16 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const [mediumOfInstruction, setMediumOfInstruction] = useState('English (Default)');
   const [lessonFormat, setLessonFormat] = useState<'ilaw_standard' | 'cot_observation'>('ilaw_standard');
 
+  const [selectedPPST, setSelectedPPST] = useState<string[]>([
+    'PPST 1.1.2: Apply knowledge of content within and across curriculum areas',
+    'PPST 1.4.2: Use teaching strategies that enhance literacy and numeracy skills',
+    'PPST 1.5.2: Develop critical, analytical, and creative thinking skills (HOTS)',
+    'PPST 1.6.2: Display proficient use of verbal/non-verbal communication',
+    'PPST 2.1.2: Establish safe and secure learning environments',
+    'PPST 2.2.2: Promote fairness, respect, and care in the learning environment',
+    'PPST 3.1.2: Use differentiated, track-specific learning experiences'
+  ]);
+
   // Part 2: Curriculum Ingestion & Intentions (Central Area)
   // BOW Extraction inputs
   const [bowFile, setBowFile] = useState<File | null>(null);
@@ -806,7 +816,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               "grade_level_section": "${gradeLevel}",
               "duration": "${noOfSessions} Session(s) - 60 Minutes",
               "references": ${JSON.stringify(referenceList.join('; '))},
-              "declaration_of_ai_use": "AI was used to structurally organize this layout, optimize differentiated instruction stems, and map out the target PPST indicator gutters."
+              "declaration_of_ai_use": "AI was used to structurally organize this layout, optimize differentiated instruction stems, and map out the target PPST indicator gutters based on teacher-selected COT targets: ${selectedPPST.map(p => p.split(':')[0]).join(', ')}."
             },
             "part1_standards_and_context": {
               "competencies_and_standards": {
@@ -830,20 +840,13 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               "pre_lesson": {
                 "review": "Teacher leads a brief recall of prior knowledge or foundational prerequisite concepts.",
                 "motivation_hook": "Teacher introduces an engaging localized problem, visual prompt, or real-world situational hook to catch student interest.",
-                "ppst_annotations": [
-                  "PPST 1.1.2: Applies knowledge of content within and across curriculum areas.",
-                  "PPST 1.6.2: Employs effective verbal and non-verbal classroom communication."
-                ]
+                "ppst_annotations": ${JSON.stringify(selectedPPST.slice(0, 2))}
               },
               "main_flow": {
                 "engage": "1. Engage: Teacher presents the core problem or primary inquiry question.",
                 "explore": "2. Explore: Students collaborate in track-specific groups to investigate data, examine cases, or run experiments.",
                 "explain": "3. Explain: Teacher synthesizes group findings, clears up misconceptions, and lectures on key concepts.",
-                "ppst_annotations": [
-                  "PPST 2.1.2: Establishes safe, secure learning environments through orderly task transitions.",
-                  "PPST 2.2.2: Maintains a fair, supportive space by defining clear individual/group roles.",
-                  "PPST 1.5.2: Develops critical, analytical, and creative thinking skills."
-                ]
+                "ppst_annotations": ${JSON.stringify(selectedPPST.slice(2, 5))}
               },
               "differentiation_flow": {
                 "elaborate_stem": "STEM Track: Advanced technical problem solving and quantitative calculations.",
@@ -851,10 +854,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 "elaborate_humss": "HUMSS Track: Qualitative analysis, policy reflection, or conceptual essay.",
                 "elaborate_tvl": "TVL Track: Hands-on workshop execution, diagnostic troubleshooting, or assembly.",
                 "elaborate_general": "4. Elaborate: Students apply the new concepts to advanced track-differentiated tasks across Limay SHS pathways.",
-                "ppst_annotations": [
-                  "Inclusive Design: Provides varied entry points (visual, numeric, text) ensuring track relevance across Limay SHS pathways.",
-                  "PPST 1.4.2: Enhances literacy and numeracy skills through data calculation or analytical writing."
-                ]
+                "ppst_annotations": ${JSON.stringify(selectedPPST.slice(5))}
               }
             },
             "part3_evaluation_and_signoff": {
@@ -1114,6 +1114,91 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   <div className="text-[10px] opacity-80 font-normal mt-0.5">3-Column Delivery Flow + PPST 1.1.2, 1.4.2, 1.5.2, 2.1.2, 2.2.2 indicators</div>
                 </button>
               </div>
+
+              {/* Interactive Target PPST Indicators Selection for COT Observation */}
+              {lessonFormat === 'cot_observation' && (
+                <div className="bg-amber-50/90 border border-amber-300 rounded-xl p-4 space-y-3 mt-3 animate-fadeIn">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200 pb-2">
+                    <div>
+                      <h4 className="text-xs font-black text-amber-950 uppercase tracking-wide flex items-center gap-1.5">
+                        <span>🎯 Targeted PPST Indicators (COT Observation Alignment)</span>
+                      </h4>
+                      <p className="text-[10px] text-amber-800 leading-tight">
+                        Check the specific PPST indicators targeted by your Master Teacher / Observer for this COT cycle before drafting your lesson plan.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 self-start shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPPST([
+                          'PPST 1.1.2: Apply knowledge of content within and across curriculum areas',
+                          'PPST 1.4.2: Use teaching strategies that enhance literacy and numeracy skills',
+                          'PPST 1.5.2: Develop critical, analytical, and creative thinking skills (HOTS)',
+                          'PPST 1.6.2: Display proficient use of verbal/non-verbal communication',
+                          'PPST 2.1.2: Establish safe and secure learning environments',
+                          'PPST 2.2.2: Promote fairness, respect, and care in the learning environment',
+                          'PPST 3.1.2: Use differentiated, track-specific learning experiences',
+                          'PPST 4.1.2: Plan and implement developmentally sequenced teaching processes',
+                          'PPST 5.1.2: Design and use diagnostic, formative, and summative assessments'
+                        ])}
+                        className="text-[9px] font-bold text-amber-900 bg-amber-200/80 hover:bg-amber-300 px-2 py-1 rounded cursor-pointer transition-all"
+                      >
+                        Select All
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPPST([])}
+                        className="text-[9px] font-bold text-slate-600 bg-slate-200/80 hover:bg-slate-300 px-2 py-1 rounded cursor-pointer transition-all"
+                      >
+                        Clear All
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
+                    {[
+                      { code: 'PPST 1.1.2', full: 'PPST 1.1.2: Apply knowledge of content within and across curriculum areas', title: 'Content Knowledge & Integration' },
+                      { code: 'PPST 1.4.2', full: 'PPST 1.4.2: Use teaching strategies that enhance literacy and numeracy skills', title: 'Literacy & Numeracy Strategies' },
+                      { code: 'PPST 1.5.2', full: 'PPST 1.5.2: Develop critical, analytical, and creative thinking skills (HOTS)', title: 'Critical & Creative Thinking / HOTS' },
+                      { code: 'PPST 1.6.2', full: 'PPST 1.6.2: Display proficient use of verbal/non-verbal communication', title: 'Effective Communication' },
+                      { code: 'PPST 2.1.2', full: 'PPST 2.1.2: Establish safe and secure learning environments', title: 'Safe & Secure Learning Environment' },
+                      { code: 'PPST 2.2.2', full: 'PPST 2.2.2: Promote fairness, respect, and care in the learning environment', title: 'Fairness, Respect & Care' },
+                      { code: 'PPST 3.1.2', full: 'PPST 3.1.2: Use differentiated, track-specific learning experiences', title: 'Learner Diversity & Track Differentiation' },
+                      { code: 'PPST 4.1.2', full: 'PPST 4.1.2: Plan and implement developmentally sequenced teaching processes', title: 'Sequenced Instructional Flow' },
+                      { code: 'PPST 5.1.2', full: 'PPST 5.1.2: Design and use diagnostic, formative, and summative assessments', title: 'Formative & Summative Evaluation' }
+                    ].map((opt) => {
+                      const isChecked = selectedPPST.includes(opt.full);
+                      return (
+                        <label
+                          key={opt.code}
+                          className={`flex items-start gap-2 p-2.5 rounded-lg border text-xs cursor-pointer transition-all ${
+                            isChecked
+                              ? 'bg-amber-100/90 border-amber-400 text-amber-950 shadow-xs font-bold'
+                              : 'bg-white border-slate-200 text-slate-600 hover:border-amber-300'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSelectedPPST(prev => [...prev, opt.full]);
+                              } else {
+                                setSelectedPPST(prev => prev.filter(item => item !== opt.full));
+                              }
+                            }}
+                            className="mt-0.5 rounded text-amber-600 focus:ring-amber-500"
+                          />
+                          <div>
+                            <span className="font-black text-[11px] block text-amber-950">{opt.code}</span>
+                            <span className="text-[10px] leading-tight block text-slate-700 font-normal">{opt.title}</span>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
