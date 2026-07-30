@@ -7,6 +7,8 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import { safeParseJson } from '@/lib/utils';
 import { CompetencyMasteryReport, CompetencyMasteryItem, SelectedSignatory } from '@/types';
 import { MasteryReportPDF } from '@/components/document/MasteryReportPDF';
+import { MasteryCharts } from '@/components/analytics/MasteryCharts';
+import { TOSUploadModal } from '@/components/forms/TOSUploadModal';
 
 export default function MasteryTrackerPage() {
   const [savedReports, setSavedReports] = useState<CompetencyMasteryReport[]>([]);
@@ -21,6 +23,10 @@ export default function MasteryTrackerPage() {
   const [schoolYear, setSchoolYear] = useState('2025-2026');
   const [teacherName, setTeacherName] = useState('Juan Dela Cruz');
   const [totalStudents, setTotalStudents] = useState<number>(45);
+  const [tosFileName, setTosFileName] = useState<string>('');
+
+  // Modal State
+  const [isTOSModalOpen, setIsTOSModalOpen] = useState(false);
 
   // Signatory states
   const [headTeacher, setHeadTeacher] = useState('Maria Santos, Ph.D. / Master Teacher I');
@@ -33,7 +39,11 @@ export default function MasteryTrackerPage() {
       code: 'M11GM-Ia-1',
       description: 'Represents real-life situations using functions, including piece-wise functions.',
       totalStudentsTested: 45,
+      totalItems: 5,
+      correctAnswers: 190, // 190 / (45 * 5 = 225) = 84.4%
       studentsPassed: 38,
+      itemNumbers: 'Items 1-5',
+      cognitiveDomain: 'Applying',
       mps: 84.4,
       category: 'most_mastered',
       rank: 1,
@@ -46,7 +56,11 @@ export default function MasteryTrackerPage() {
       code: 'M11GM-Ia-2',
       description: 'Evaluates functions accurately given specific domain values.',
       totalStudentsTested: 45,
+      totalItems: 5,
+      correctAnswers: 180, // 180 / 225 = 80.0%
       studentsPassed: 36,
+      itemNumbers: 'Items 6-10',
+      cognitiveDomain: 'Understanding',
       mps: 80.0,
       category: 'most_mastered',
       rank: 2,
@@ -59,7 +73,11 @@ export default function MasteryTrackerPage() {
       code: 'M11GM-Ib-1',
       description: 'Performs addition, subtraction, multiplication, division, and composition of functions.',
       totalStudentsTested: 45,
+      totalItems: 5,
+      correctAnswers: 160, // 160 / 225 = 71.1%
       studentsPassed: 32,
+      itemNumbers: 'Items 11-15',
+      cognitiveDomain: 'Analyzing',
       mps: 71.1,
       category: 'least_mastered',
       rank: 3,
@@ -72,7 +90,11 @@ export default function MasteryTrackerPage() {
       code: 'M11GM-Ic-1',
       description: 'Solves rational equations and inequalities using algebraic methods.',
       totalStudentsTested: 45,
+      totalItems: 5,
+      correctAnswers: 140, // 140 / 225 = 62.2%
       studentsPassed: 28,
+      itemNumbers: 'Items 16-20',
+      cognitiveDomain: 'Evaluating',
       mps: 62.2,
       category: 'least_mastered',
       rank: 4,
@@ -106,11 +128,12 @@ export default function MasteryTrackerPage() {
     ? items.reduce((sum, item) => sum + item.mps, 0) / items.length
     : 0;
 
-  // Auto-rank and categorize competencies based on MPS
+  // Recalculate MPS scores and categories
   const handleRecalculate = () => {
     const updated = items.map((item) => {
-      const mps = item.totalStudentsTested > 0
-        ? (item.studentsPassed / item.totalStudentsTested) * 100
+      const totalPossible = (item.totalStudentsTested || totalStudents) * (item.totalItems || 1);
+      const mps = totalPossible > 0
+        ? (item.correctAnswers / totalPossible) * 100
         : item.mps;
       
       let category: 'most_mastered' | 'least_mastered' | 'average' = 'average';
@@ -119,6 +142,7 @@ export default function MasteryTrackerPage() {
 
       return {
         ...item,
+        totalStudentsTested: totalStudents,
         mps,
         category
       };
@@ -129,18 +153,24 @@ export default function MasteryTrackerPage() {
     const ranked = updated.map((item, idx) => ({ ...item, rank: idx + 1 }));
 
     setItems(ranked);
-    setStatusMsg({ type: 'success', text: 'Recalculated MPS scores and updated competency rankings!' });
+    setStatusMsg({ type: 'success', text: 'Recalculated MPS scores, correct answers ratios, and competency rankings!' });
   };
 
   // Add new blank competency row
   const handleAddItem = () => {
+    const defaultItemsCount = 5;
+    const defaultCorrect = Math.round(totalStudents * defaultItemsCount * 0.76);
     const newItem: CompetencyMasteryItem = {
       id: crypto.randomUUID(),
       code: `COMP-${items.length + 1}`,
       description: 'New Learning Competency',
       totalStudentsTested: totalStudents,
-      studentsPassed: Math.round(totalStudents * 0.75),
-      mps: 75,
+      totalItems: defaultItemsCount,
+      correctAnswers: defaultCorrect,
+      studentsPassed: Math.round(totalStudents * 0.76),
+      itemNumbers: `Items ${items.length * 5 + 1}-${(items.length + 1) * 5}`,
+      cognitiveDomain: 'Understanding',
+      mps: 76.0,
       category: 'average',
       rootCause: 'To be analyzed',
       interventionPlan: 'Differentiated activity sheet & peer tutoring'
@@ -153,6 +183,13 @@ export default function MasteryTrackerPage() {
     setItems(items.filter((i) => i.id !== id));
   };
 
+  // Callback when TOS is imported
+  const handleImportTOS = (importedItems: CompetencyMasteryItem[], fileName: string) => {
+    setItems(importedItems);
+    setTosFileName(fileName);
+    setStatusMsg({ type: 'success', text: `Successfully imported Table of Specification from "${fileName}"! (${importedItems.length} competencies mapped)` });
+  };
+
   // AI Generation of DepEd Intervention & Root Cause Analysis
   const handleGenerateAIAnalysis = async () => {
     let apiKey = localStorage.getItem('gemini_api_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
@@ -163,7 +200,7 @@ export default function MasteryTrackerPage() {
     }
 
     setGenerating(true);
-    setStatusMsg({ type: 'info', text: 'Analyzing competency scores via AI & generating DepEd action plans...' });
+    setStatusMsg({ type: 'info', text: 'Analyzing item scores & TOS mapping via AI to generate DepEd action plans...' });
 
     try {
       const genAI = new GoogleGenerativeAI(apiKey);
@@ -172,10 +209,17 @@ export default function MasteryTrackerPage() {
 
       const prompt = `
         You are an expert DepEd Senior High School Master Teacher and Curriculum Analyst at Limay SHS.
-        Analyze these competency assessment scores for Subject: "${subject}", ${gradeLevelSection}, ${trackPathway}, ${term}:
+        Analyze these competency assessment scores and TOS data for Subject: "${subject}", ${gradeLevelSection}, ${trackPathway}, ${term}:
 
-        Competencies Data:
-        ${JSON.stringify(items.map((i) => ({ code: i.code, description: i.description, mps: i.mps })))}
+        Competencies & Scores Data:
+        ${JSON.stringify(items.map((i) => ({
+          code: i.code,
+          description: i.description,
+          totalItems: i.totalItems,
+          correctAnswers: i.correctAnswers,
+          mps: i.mps,
+          cognitiveDomain: i.cognitiveDomain
+        })))}
 
         Tasks:
         1. Categorize each competency strictly based on DepEd thresholds:
@@ -183,8 +227,8 @@ export default function MasteryTrackerPage() {
            - "least_mastered" if MPS < 75%
            - "average" if MPS between 75% and 79.9%
         2. For LEAST MASTERED competencies (<75%):
-           - Identify the likely student learning barrier or root cause (pedagogical or cognitive difficulty).
-           - Formulate a specific, actionable DepEd Remediation Strategy / Action Plan (e.g. contextualized Learning Activity Sheets, reteaching with visual aids, peer tutoring drills, step-by-step scaffolds).
+           - Identify the specific student learning barrier or root cause (pedagogical or cognitive difficulty).
+           - Formulate a specific, actionable DepEd Remediation Strategy / Action Plan (e.g. contextualized Learning Activity Sheets, reteaching with visual scaffolds, peer tutoring, step-by-step practice).
            - Suggest a practical timeframe (e.g. "Week 5 Remediation Block").
         3. For MOST MASTERED competencies (>=80%):
            - Provide an Enrichment / Maintenance Strategy (e.g. peer mentoring, real-world application projects, extension problem sets).
@@ -248,13 +292,19 @@ export default function MasteryTrackerPage() {
       t.weeks?.forEach((w: any) => {
         if (!w.is_exam && Array.isArray(w.competencies)) {
           w.competencies.forEach((compText: string) => {
+            const defaultItemsCount = 5;
+            const defaultCorrect = Math.round(totalStudents * defaultItemsCount * 0.76);
             newItems.push({
               id: crypto.randomUUID(),
               code: `COMP-${count}`,
               description: compText,
               totalStudentsTested: totalStudents,
-              studentsPassed: Math.round(totalStudents * 0.78),
-              mps: 78.0,
+              totalItems: defaultItemsCount,
+              correctAnswers: defaultCorrect,
+              studentsPassed: Math.round(totalStudents * 0.76),
+              itemNumbers: `Items ${(count - 1) * 5 + 1}-${count * 5}`,
+              cognitiveDomain: 'Understanding',
+              mps: 76.0,
               category: 'average',
               rank: count,
               rootCause: 'Concept introduction & application',
@@ -293,6 +343,7 @@ export default function MasteryTrackerPage() {
       totalStudents,
       overallMPS: calculatedOverallMPS,
       items,
+      tosFileName,
       signatories
     };
 
@@ -329,6 +380,7 @@ export default function MasteryTrackerPage() {
       totalStudents,
       overallMPS: calculatedOverallMPS,
       items,
+      tosFileName,
       signatories: [
         { role: 'Checked by', name: headTeacher.split('/')[0].trim(), title: headTeacher.split('/')[1]?.trim() || 'Master Teacher' },
         { role: 'Approved by', name: principalName.split('/')[0].trim(), title: principalName.split('/')[1]?.trim() || 'School Principal' }
@@ -384,6 +436,14 @@ export default function MasteryTrackerPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 text-gray-900 pb-16">
+      {/* TOS Upload Modal */}
+      <TOSUploadModal
+        isOpen={isTOSModalOpen}
+        onClose={() => setIsTOSModalOpen(false)}
+        onImportTOS={handleImportTOS}
+        totalStudents={totalStudents}
+      />
+
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-[#004A83] via-[#003762] to-[#BCB47C] text-white shadow-md">
         <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between text-xs font-semibold">
@@ -408,7 +468,7 @@ export default function MasteryTrackerPage() {
             Lesson Innovation and Generative Hub for Teachers (Project L.I.G.H.T.)
           </p>
           <h2 className="text-sm font-semibold text-gray-700 max-w-2xl mx-auto leading-relaxed">
-            Automated Mean Percentage Score (MPS) Computation, Competency Ranking, and Targeted Action Plan Generator
+            Automated Mean Percentage Score (MPS) Computation, TOS Alignment, Graphical Data Charts, and DepEd Action Plans
           </h2>
           <div className="w-24 h-1 bg-[#004A83] mx-auto rounded-full mt-3"></div>
         </header>
@@ -435,6 +495,31 @@ export default function MasteryTrackerPage() {
                 <span>Assessment Parameters</span>
                 <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">DepEd Form</span>
               </h2>
+
+              {/* Upload TOS Integration Button */}
+              <div className="bg-emerald-50/80 border border-emerald-200 p-3.5 rounded-xl space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="font-bold text-emerald-900 text-xs">Table of Specification (TOS)</span>
+                  {tosFileName && (
+                    <span className="text-[9px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full font-bold">
+                      Mapped
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-emerald-700 leading-relaxed">
+                  Upload a TOS (CSV/JSON) to automatically map test items, item placements, and Bloom's cognitive domains.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setIsTOSModalOpen(true)}
+                  className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-3 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                  </svg>
+                  {tosFileName ? `Change TOS (${tosFileName})` : 'Upload / Import TOS Data'}
+                </button>
+              </div>
 
               {/* Saved Curriculum Auto-Load */}
               {savedCurriculums.length > 0 && (
@@ -519,7 +604,7 @@ export default function MasteryTrackerPage() {
                     value={examName}
                     onChange={(e) => setExamName(e.target.value)}
                     className="w-full p-2 border border-gray-300 rounded-lg text-gray-800"
-                    placeholder="e.g. 1st Quarter Summative Test"
+                    placeholder="e.g. 1st Quarter Summative Examination"
                   />
                 </div>
 
@@ -606,30 +691,10 @@ export default function MasteryTrackerPage() {
             </div>
           </div>
 
-          {/* Right Column: Mastery Dashboard & Data Table */}
+          {/* Right Column: Graphical Analytics & Data Grid */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Top KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm text-center">
-                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Overall Subject MPS</p>
-                <p className={`text-3xl font-black mt-1 ${calculatedOverallMPS >= 75 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                  {calculatedOverallMPS.toFixed(1)}%
-                </p>
-                <p className="text-[10px] text-gray-400 mt-0.5">DepEd Passing Benchmark: 75.0%</p>
-              </div>
-
-              <div className="bg-emerald-50 p-5 rounded-2xl border border-emerald-200 shadow-sm text-center">
-                <p className="text-xs font-bold text-emerald-800 uppercase tracking-wider">Most Mastered (≥80%)</p>
-                <p className="text-3xl font-black text-emerald-700 mt-1">{mostMasteredCount}</p>
-                <p className="text-[10px] text-emerald-600 mt-0.5">High Mastery Competencies</p>
-              </div>
-
-              <div className="bg-rose-50 p-5 rounded-2xl border border-rose-200 shadow-sm text-center">
-                <p className="text-xs font-bold text-rose-800 uppercase tracking-wider">Least Mastered (&lt;75%)</p>
-                <p className="text-3xl font-black text-rose-700 mt-1">{leastMasteredCount}</p>
-                <p className="text-[10px] text-rose-600 mt-0.5">Requires Targeted Remediation</p>
-              </div>
-            </div>
+            {/* Graphical Data Visualization Component */}
+            <MasteryCharts items={items} overallMPS={calculatedOverallMPS} />
 
             {/* Filter Tabs & Add Item Controls */}
             <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
@@ -669,128 +734,183 @@ export default function MasteryTrackerPage() {
                 </button>
               </div>
 
-              {/* Data Table */}
+              {/* Enhanced Data Table Grid */}
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold border-b border-slate-200">
-                      <th className="p-2.5 w-10 text-center">Rank</th>
-                      <th className="p-2.5 w-24">Code</th>
-                      <th className="p-2.5 min-w-[200px]">Learning Competency</th>
-                      <th className="p-2.5 w-20 text-center">Passed / Total</th>
+                      <th className="p-2.5 w-8 text-center">Rank</th>
+                      <th className="p-2.5 w-20">Code</th>
+                      <th className="p-2.5 min-w-[180px]">Learning Competency & Placement</th>
+                      <th className="p-2.5 w-16 text-center">Test Items</th>
+                      <th className="p-2.5 w-28 text-center">Correct / Total Possible</th>
                       <th className="p-2.5 w-16 text-center">MPS (%)</th>
-                      <th className="p-2.5 w-24 text-center">Status</th>
+                      <th className="p-2.5 w-20 text-center">Category</th>
                       <th className="p-2.5 min-w-[180px]">Action Plan / Intervention</th>
-                      <th className="p-2.5 w-10 text-center">Action</th>
+                      <th className="p-2.5 w-8 text-center">✕</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 text-slate-800">
                     {filteredItems.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="text-center py-8 text-slate-400 italic text-xs">
-                          No competencies found in this view. Click "+ Add Competency" or load from a Curriculum Guide.
+                        <td colSpan={9} className="text-center py-8 text-slate-400 italic text-xs">
+                          No competencies found in this view. Click "+ Add Competency" or import a TOS file.
                         </td>
                       </tr>
                     ) : (
-                      filteredItems.map((item, idx) => (
-                        <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="p-2.5 text-center font-bold text-slate-500">{item.rank || idx + 1}</td>
-                          <td className="p-2.5">
-                            <input
-                              type="text"
-                              value={item.code || ''}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                setItems(items.map((i) => (i.id === item.id ? { ...i, code: val } : i)));
-                              }}
-                              className="w-full p-1 border border-slate-200 rounded font-mono text-[11px] font-bold text-slate-800"
-                            />
-                          </td>
-                          <td className="p-2.5">
-                            <textarea
-                              rows={2}
-                              value={item.description}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                setItems(items.map((i) => (i.id === item.id ? { ...i, description: val } : i)));
-                              }}
-                              className="w-full p-1 border border-slate-200 rounded text-xs leading-tight text-slate-800"
-                            />
-                          </td>
-                          <td className="p-2.5 text-center">
-                            <div className="flex items-center justify-center gap-1">
+                      filteredItems.map((item, idx) => {
+                        const totalPossible = totalStudents * (item.totalItems || 1);
+                        return (
+                          <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
+                            <td className="p-2 text-center font-bold text-slate-500">{item.rank || idx + 1}</td>
+                            <td className="p-2">
+                              <input
+                                type="text"
+                                value={item.code || ''}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setItems(items.map((i) => (i.id === item.id ? { ...i, code: val } : i)));
+                                }}
+                                className="w-full p-1 border border-slate-200 rounded font-mono text-[11px] font-bold text-slate-800"
+                              />
+                            </td>
+                            <td className="p-2 space-y-1">
+                              <textarea
+                                rows={2}
+                                value={item.description}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setItems(items.map((i) => (i.id === item.id ? { ...i, description: val } : i)));
+                                }}
+                                className="w-full p-1 border border-slate-200 rounded text-xs leading-tight text-slate-800"
+                              />
+                              <div className="flex gap-2 text-[10px]">
+                                <input
+                                  type="text"
+                                  placeholder="Placement e.g. Items 1-5"
+                                  value={item.itemNumbers || ''}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setItems(items.map((i) => (i.id === item.id ? { ...i, itemNumbers: val } : i)));
+                                  }}
+                                  className="p-1 border border-slate-200 rounded text-[10px] text-slate-600 flex-1"
+                                />
+                                <select
+                                  value={item.cognitiveDomain || 'Understanding'}
+                                  onChange={(e) => {
+                                    const val = e.target.value as any;
+                                    setItems(items.map((i) => (i.id === item.id ? { ...i, cognitiveDomain: val } : i)));
+                                  }}
+                                  className="p-1 border border-slate-200 rounded text-[10px] font-bold text-slate-700 bg-white"
+                                >
+                                  <option value="Remembering">Remembering</option>
+                                  <option value="Understanding">Understanding</option>
+                                  <option value="Applying">Applying</option>
+                                  <option value="Analyzing">Analyzing</option>
+                                  <option value="Evaluating">Evaluating</option>
+                                  <option value="Creating">Creating</option>
+                                </select>
+                              </div>
+                            </td>
+                            <td className="p-2 text-center">
                               <input
                                 type="number"
-                                value={item.studentsPassed}
+                                min={1}
+                                value={item.totalItems || 1}
                                 onChange={(e) => {
-                                  const passed = Number(e.target.value);
+                                  const count = Number(e.target.value) || 1;
                                   setItems(
                                     items.map((i) => {
                                       if (i.id === item.id) {
-                                        const mps = item.totalStudentsTested > 0 ? (passed / item.totalStudentsTested) * 100 : i.mps;
-                                        return { ...i, studentsPassed: passed, mps };
+                                        const poss = totalStudents * count;
+                                        const mps = poss > 0 ? (i.correctAnswers / poss) * 100 : i.mps;
+                                        return { ...i, totalItems: count, mps };
                                       }
                                       return i;
                                     })
                                   );
                                 }}
-                                className="w-10 p-1 border border-slate-200 rounded text-center text-xs font-bold"
+                                className="w-12 p-1 border border-slate-200 rounded text-center text-xs font-bold"
                               />
-                              <span className="text-slate-400">/</span>
-                              <span className="text-slate-600 font-medium text-[11px]">{item.totalStudentsTested}</span>
-                            </div>
-                          </td>
-                          <td className="p-2.5 text-center font-extrabold text-xs">
-                            <span className={item.mps >= 80 ? 'text-emerald-700' : item.mps < 75 ? 'text-rose-700' : 'text-amber-700'}>
-                              {item.mps.toFixed(1)}%
-                            </span>
-                          </td>
-                          <td className="p-2.5 text-center">
-                            {item.category === 'most_mastered' && (
-                              <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-300">
-                                Most Mastered
+                            </td>
+                            <td className="p-2 text-center">
+                              <div className="flex items-center justify-center gap-1">
+                                <input
+                                  type="number"
+                                  value={item.correctAnswers}
+                                  onChange={(e) => {
+                                    const correct = Number(e.target.value);
+                                    setItems(
+                                      items.map((i) => {
+                                        if (i.id === item.id) {
+                                          const poss = totalStudents * (i.totalItems || 1);
+                                          const mps = poss > 0 ? (correct / poss) * 100 : i.mps;
+                                          return { ...i, correctAnswers: correct, mps };
+                                        }
+                                        return i;
+                                      })
+                                    );
+                                  }}
+                                  className="w-14 p-1 border border-slate-200 rounded text-center text-xs font-bold text-slate-900"
+                                />
+                                <span className="text-slate-400">/</span>
+                                <span className="text-slate-600 font-bold text-[11px]" title="Total Possible Points (Students × Items)">
+                                  {totalPossible}
+                                </span>
+                              </div>
+                            </td>
+                            <td className="p-2 text-center font-black text-xs">
+                              <span className={item.mps >= 80 ? 'text-emerald-700' : item.mps < 75 ? 'text-rose-700' : 'text-amber-700'}>
+                                {item.mps.toFixed(1)}%
                               </span>
-                            )}
-                            {item.category === 'least_mastered' && (
-                              <span className="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-300">
-                                Least Mastered
-                              </span>
-                            )}
-                            {item.category === 'average' && (
-                              <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">
-                                Average
-                              </span>
-                            )}
-                          </td>
-                          <td className="p-2.5">
-                            <textarea
-                              rows={2}
-                              value={item.interventionPlan}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                setItems(items.map((i) => (i.id === item.id ? { ...i, interventionPlan: val } : i)));
-                              }}
-                              className="w-full p-1 border border-slate-200 rounded text-[11px] leading-tight text-slate-800"
-                            />
-                          </td>
-                          <td className="p-2.5 text-center">
-                            <button
-                              onClick={() => handleDeleteItem(item.id)}
-                              className="text-rose-500 hover:text-rose-700 p-1 font-bold text-xs"
-                              title="Delete Row"
-                            >
-                              ✕
-                            </button>
-                          </td>
-                        </tr>
-                      ))
+                            </td>
+                            <td className="p-2 text-center">
+                              {item.category === 'most_mastered' && (
+                                <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-300">
+                                  Most Mastered
+                                </span>
+                              )}
+                              {item.category === 'least_mastered' && (
+                                <span className="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-300">
+                                  Least Mastered
+                                </span>
+                              )}
+                              {item.category === 'average' && (
+                                <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">
+                                  Average
+                                </span>
+                              )}
+                            </td>
+                            <td className="p-2">
+                              <textarea
+                                rows={2}
+                                value={item.interventionPlan}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setItems(items.map((i) => (i.id === item.id ? { ...i, interventionPlan: val } : i)));
+                                }}
+                                className="w-full p-1 border border-slate-200 rounded text-[11px] leading-tight text-slate-800"
+                              />
+                            </td>
+                            <td className="p-2 text-center">
+                              <button
+                                onClick={() => handleDeleteItem(item.id)}
+                                className="text-rose-500 hover:text-rose-700 p-1 font-bold text-xs"
+                                title="Delete Row"
+                              >
+                                ✕
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
               </div>
             </div>
 
-            {/* Saved Reports Table */}
+            {/* Saved Reports History Table */}
             {savedReports.length > 0 && (
               <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-3">
                 <h3 className="font-bold text-gray-800 text-xs uppercase tracking-wide">Saved Competency Reports in Browser</h3>
@@ -803,7 +923,7 @@ export default function MasteryTrackerPage() {
                           {rep.examName} • Overall MPS: <span className="font-bold text-emerald-700">{rep.overallMPS?.toFixed(1)}%</span> • {new Date(rep.createdAt).toLocaleDateString()}
                         </p>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex gap-1">
                         <button
                           onClick={() => {
                             setActiveReport(rep);

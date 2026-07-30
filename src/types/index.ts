@@ -109,14 +109,26 @@ export interface CompetencyMasteryItem {
   code?: string;
   description: string;
   totalStudentsTested: number;
-  studentsPassed: number;
-  mps: number; // Mean Percentage Score
+  totalItems: number; // Number of test items for this competency (e.g., 5 items)
+  correctAnswers: number; // Total correct answers scored across all students
+  studentsPassed: number; // Students achieving passing mark (>=75%)
+  itemNumbers?: string; // Placement e.g., "Items 1-5"
+  cognitiveDomain?: 'Remembering' | 'Understanding' | 'Applying' | 'Analyzing' | 'Evaluating' | 'Creating';
+  mps: number; // Mean Percentage Score: (correctAnswers / (totalStudentsTested * totalItems)) * 100
   category: 'most_mastered' | 'least_mastered' | 'average';
   rank?: number;
   rootCause?: string; // Identified Learning Gap / Barrier
   interventionPlan: string; // DepEd Remediation Strategy or Enrichment Plan
   timeframe?: string; // e.g. "Week 5-6 Remediation Block"
   targetOutput?: string; // e.g. "90% score improvement on re-test"
+}
+
+export interface TOSItem {
+  itemNumber: number;
+  competencyCode?: string;
+  competencyDescription: string;
+  cognitiveLevel?: 'Remembering' | 'Understanding' | 'Applying' | 'Analyzing' | 'Evaluating' | 'Creating';
+  weightPercent?: number;
 }
 
 export interface CompetencyMasteryReport {
@@ -130,8 +142,11 @@ export interface CompetencyMasteryReport {
   schoolYear: string;
   teacherName: string;
   totalStudents: number;
+  totalTestItems?: number;
   overallMPS: number;
   items: CompetencyMasteryItem[];
+  tosFileName?: string;
   signatories?: SelectedSignatory[];
 }
+
 

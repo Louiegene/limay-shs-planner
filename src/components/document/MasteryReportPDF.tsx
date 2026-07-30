@@ -126,7 +126,7 @@ export function MasteryReportPDF({ report }: MasteryReportPDFProps) {
       {/* Part A: Most Mastered Competencies Table */}
       <div className="mb-6">
         <h3 className="text-xs font-bold uppercase text-emerald-800 border-b border-emerald-700 pb-1 mb-2 flex items-center gap-1.5">
-          <span>PART A: MOST MASTERED LEARNING COMPETENCIES</span>
+          <span>PART A: MOST MASTERED LEARNING COMPETENCIES (MPS ≥ 80%)</span>
         </h3>
         {mostMastered.length === 0 ? (
           <p className="text-[10px] text-slate-500 italic py-2">No competencies categorized as Most Mastered (MPS ≥ 80%).</p>
@@ -134,23 +134,37 @@ export function MasteryReportPDF({ report }: MasteryReportPDFProps) {
           <table className="deped-table">
             <thead>
               <tr>
-                <th style={{ width: '8%' }}>Rank</th>
-                <th style={{ width: '14%' }}>Code / ID</th>
-                <th style={{ width: '42%' }}>Learning Competency Description</th>
-                <th style={{ width: '12%' }}>MPS (%)</th>
-                <th style={{ width: '24%' }}>Enrichment / Maintenance Strategy</th>
+                <th style={{ width: '5%' }}>Rank</th>
+                <th style={{ width: '12%' }}>Code</th>
+                <th style={{ width: '32%' }}>Learning Competency Description</th>
+                <th style={{ width: '11%' }}>Items Placement</th>
+                <th style={{ width: '13%' }}>Correct / Total</th>
+                <th style={{ width: '9%' }}>MPS (%)</th>
+                <th style={{ width: '18%' }}>Enrichment / Maintenance Strategy</th>
               </tr>
             </thead>
             <tbody>
-              {mostMastered.map((item, idx) => (
-                <tr key={item.id}>
-                  <td className="text-center font-bold">{idx + 1}</td>
-                  <td className="font-mono text-center font-semibold">{item.code || `COMP-${idx + 1}`}</td>
-                  <td>{item.description}</td>
-                  <td className="text-center font-bold text-emerald-800">{item.mps.toFixed(1)}%</td>
-                  <td>{item.interventionPlan || 'Peer tutoring & advanced enrichment exercises'}</td>
-                </tr>
-              ))}
+              {mostMastered.map((item, idx) => {
+                const totalPossible = (item.totalStudentsTested || report.totalStudents || 1) * (item.totalItems || 1);
+                return (
+                  <tr key={item.id}>
+                    <td className="text-center font-bold">{idx + 1}</td>
+                    <td className="font-mono text-center font-semibold">{item.code || `COMP-${idx + 1}`}</td>
+                    <td>
+                      <div>{item.description}</div>
+                      {item.cognitiveDomain && (
+                        <span className="text-[8px] uppercase font-bold text-slate-500 block mt-0.5">
+                          Domain: {item.cognitiveDomain}
+                        </span>
+                      )}
+                    </td>
+                    <td className="text-center font-medium">{item.itemNumbers || `${item.totalItems || 1} Item(s)`}</td>
+                    <td className="text-center font-semibold">{item.correctAnswers || 0} / {totalPossible}</td>
+                    <td className="text-center font-bold text-emerald-800">{item.mps.toFixed(1)}%</td>
+                    <td>{item.interventionPlan || 'Peer tutoring & advanced enrichment exercises'}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}
@@ -159,7 +173,7 @@ export function MasteryReportPDF({ report }: MasteryReportPDFProps) {
       {/* Part B: Least Mastered Competencies & Action Plan Table */}
       <div className="mb-8">
         <h3 className="text-xs font-bold uppercase text-rose-800 border-b border-rose-700 pb-1 mb-2 flex items-center gap-1.5">
-          <span>PART B: LEAST MASTERED COMPETENCIES & DEPED ACTION PLAN</span>
+          <span>PART B: LEAST MASTERED COMPETENCIES & DEPED ACTION PLAN (MPS &lt; 75%)</span>
         </h3>
         {leastMastered.length === 0 ? (
           <p className="text-[10px] text-slate-500 italic py-2">Great job! No competencies recorded under Least Mastered threshold (&lt;75%).</p>
@@ -167,25 +181,39 @@ export function MasteryReportPDF({ report }: MasteryReportPDFProps) {
           <table className="deped-table">
             <thead>
               <tr>
-                <th style={{ width: '6%' }}>Rank</th>
-                <th style={{ width: '12%' }}>Code</th>
-                <th style={{ width: '30%' }}>Learning Competency Description</th>
-                <th style={{ width: '10%' }}>MPS (%)</th>
-                <th style={{ width: '20%' }}>Identified Learning Gap / Root Cause</th>
-                <th style={{ width: '22%' }}>DepEd Action Plan / Targeted Intervention</th>
+                <th style={{ width: '5%' }}>Rank</th>
+                <th style={{ width: '11%' }}>Code</th>
+                <th style={{ width: '27%' }}>Learning Competency Description</th>
+                <th style={{ width: '10%' }}>Items Placement</th>
+                <th style={{ width: '12%' }}>Correct / Total</th>
+                <th style={{ width: '8%' }}>MPS (%)</th>
+                <th style={{ width: '13%' }}>Learning Barrier / Root Cause</th>
+                <th style={{ width: '14%' }}>DepEd Action Plan / Intervention</th>
               </tr>
             </thead>
             <tbody>
-              {leastMastered.map((item, idx) => (
-                <tr key={item.id}>
-                  <td className="text-center font-bold">{idx + 1}</td>
-                  <td className="font-mono text-center font-semibold">{item.code || `COMP-${idx + 1}`}</td>
-                  <td>{item.description}</td>
-                  <td className="text-center font-bold text-rose-700">{item.mps.toFixed(1)}%</td>
-                  <td className="italic text-slate-700">{item.rootCause || 'Abstract concept requiring concrete scaffolds & practice'}</td>
-                  <td className="font-medium text-slate-900">{item.interventionPlan}</td>
-                </tr>
-              ))}
+              {leastMastered.map((item, idx) => {
+                const totalPossible = (item.totalStudentsTested || report.totalStudents || 1) * (item.totalItems || 1);
+                return (
+                  <tr key={item.id}>
+                    <td className="text-center font-bold">{idx + 1}</td>
+                    <td className="font-mono text-center font-semibold">{item.code || `COMP-${idx + 1}`}</td>
+                    <td>
+                      <div>{item.description}</div>
+                      {item.cognitiveDomain && (
+                        <span className="text-[8px] uppercase font-bold text-slate-500 block mt-0.5">
+                          Domain: {item.cognitiveDomain}
+                        </span>
+                      )}
+                    </td>
+                    <td className="text-center font-medium">{item.itemNumbers || `${item.totalItems || 1} Item(s)`}</td>
+                    <td className="text-center font-semibold">{item.correctAnswers || 0} / {totalPossible}</td>
+                    <td className="text-center font-bold text-rose-700">{item.mps.toFixed(1)}%</td>
+                    <td className="italic text-slate-700">{item.rootCause || 'Abstract concept requiring concrete scaffolds & practice'}</td>
+                    <td className="font-medium text-slate-900">{item.interventionPlan}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}
