@@ -23,6 +23,91 @@ interface Curriculum {
   };
 }
 
+export const COT_CYCLES = {
+  '2025-2026': {
+    code: '2025-2026',
+    name: 'Cycle A: School Year 2025-2026',
+    focus: 'Core pedagogy, classroom structures, and baseline assessment designs',
+    indicators: [
+      { code: 'Indicator 1.1.2', full: 'Indicator 1.1.2: Apply knowledge of content within and across curriculum teaching areas', title: 'Content Knowledge & Integration' },
+      { code: 'Indicator 1.4.2', full: 'Indicator 1.4.2: Use a range of teaching strategies that enhance learner achievement in literacy and numeracy skills', title: 'Literacy & Numeracy Strategies' },
+      { code: 'Indicator 1.5.2', full: 'Indicator 1.5.2: Apply a range of teaching strategies to develop critical and creative thinking, as well as HOTS', title: 'Critical & Creative Thinking (HOTS)' },
+      { code: 'Indicator 2.3.2', full: 'Indicator 2.3.2: Manage classroom structure to engage learners in meaningful exploration, discovery and hands-on activities', title: 'Classroom Structure & Engagement' },
+      { code: 'Indicator 2.6.2', full: 'Indicator 2.6.2: Manage learner behavior constructively by applying positive and non-violent discipline', title: 'Positive Discipline & Behavior Management' },
+      { code: 'Indicator 3.1.2', full: 'Indicator 3.1.2: Use differentiated, developmentally appropriate learning experiences to address learners gender, needs, and interests', title: 'Differentiated Learning Experiences' },
+      { code: 'Indicator 4.1.2', full: 'Indicator 4.1.2: Plan, manage and implement developmentally sequenced teaching and learning process', title: 'Developmentally Sequenced Process' },
+      { code: 'Indicator 4.5.2', full: 'Indicator 4.5.2: Select, develop, organize and use appropriate teaching and learning resources, including ICT', title: 'Resources & ICT Utility' },
+      { code: 'Indicator 5.1.2', full: 'Indicator 5.1.2: Design, select, organize and use diagnostic, formative and summative assessment strategies', title: 'Diagnostic/Formative/Summative Assessment' }
+    ]
+  },
+  '2026-2027': {
+    code: '2026-2027',
+    name: 'Cycle B: School Year 2026-2027',
+    focus: 'Socio-linguistic contexts, environment security, diversity inclusion, and active feedback loops',
+    indicators: [
+      { code: 'Indicator 1.1.2', full: 'Indicator 1.1.2: Apply knowledge of content within and across curriculum teaching areas', title: 'Content Knowledge & Integration' },
+      { code: 'Indicator 1.4.2', full: 'Indicator 1.4.2: Use a range of teaching strategies that enhance learner achievement in literacy and numeracy skills', title: 'Literacy & Numeracy Strategies' },
+      { code: 'Indicator 1.5.2', full: 'Indicator 1.5.2: Apply a range of teaching strategies to develop critical and creative thinking, as well as HOTS', title: 'Critical & Creative Thinking (HOTS)' },
+      { code: 'Indicator 1.6.2', full: 'Indicator 1.6.2: Display proficient use of Mother Tongue, Filipino and English to facilitate teaching and learning', title: 'Socio-Linguistic Medium & Language Use' },
+      { code: 'Indicator 2.1.2', full: 'Indicator 2.1.2: Establish safe and secure learning environments through consistent implementation of policies', title: 'Safe & Secure Learning Environment' },
+      { code: 'Indicator 2.2.2', full: 'Indicator 2.2.2: Maintain learning environments that promote fairness, respect and care to encourage learning', title: 'Fairness, Respect & Care' },
+      { code: 'Indicator 3.2.2', full: 'Indicator 3.2.2: Establish a learner-centered culture responding to linguistic, cultural, socio-economic, and religious backgrounds', title: 'Learner-Centered Diversity Culture' },
+      { code: 'Indicator 3.5.2', full: 'Indicator 3.5.2: Adapt and use culturally appropriate teaching strategies to address the needs of learners from indigenous groups', title: 'Indigenous Group Culturally Appropriate Strategies' },
+      { code: 'Indicator 5.3.2', full: 'Indicator 5.3.2: Use strategies for providing timely, accurate and constructive feedback to improve learner performance', title: 'Timely & Constructive Feedback Loops' }
+    ]
+  },
+  '2027-2028': {
+    code: '2027-2028',
+    name: 'Cycle C: School Year 2027-2028',
+    focus: 'Advanced ICT utility, communicative engagement, independent learning optimization, and extreme vulnerabilities',
+    indicators: [
+      { code: 'Indicator 1.1.2', full: 'Indicator 1.1.2: Apply knowledge of content within and across curriculum teaching areas', title: 'Content Knowledge & Integration' },
+      { code: 'Indicator 1.4.2', full: 'Indicator 1.4.2: Use a range of teaching strategies that enhance learner achievement in literacy and numeracy skills', title: 'Literacy & Numeracy Strategies' },
+      { code: 'Indicator 1.3.2', full: 'Indicator 1.3.2: Ensure the positive use of ICT to facilitate the teaching and learning process', title: 'Positive & Advanced Use of ICT' },
+      { code: 'Indicator 1.7.2', full: 'Indicator 1.7.2: Use effective verbal and non-verbal classroom communication strategies to support learner participation', title: 'Verbal & Non-Verbal Communication' },
+      { code: 'Indicator 2.4.2', full: 'Indicator 2.4.2: Maintain supportive learning environments that nurture and inspire learners to cooperate and collaborate', title: 'Supportive & Collaborative Environment' },
+      { code: 'Indicator 2.5.2', full: 'Indicator 2.5.2: Apply successful strategies that motivate learners to work productively by assuming responsibility for learning', title: 'Autonomous & Independent Learner Motivation' },
+      { code: 'Indicator 3.3.2', full: 'Indicator 3.3.2: Design, adapt and implement teaching strategies responsive to learners with disabilities, giftedness and talents', title: 'Learners with Disabilities & Giftedness' },
+      { code: 'Indicator 3.4.2', full: 'Indicator 3.4.2: Plan and deliver teaching strategies responsive to special educational needs of learners in difficult circumstances', title: 'Learners in Difficult Circumstances' }
+    ]
+  }
+};
+
+export const CAREER_STAGES = {
+  'Beginning': {
+    code: 'Beginning',
+    track: 'Beginning towards Proficient',
+    ranks: 'Teacher I - III',
+    scoreRange: '2 to 6',
+    noDefaultRating: '2',
+    description: 'Entry level / Early career stage (Ratings 2 to 6 | Not Observed Default: 2)'
+  },
+  'Proficient': {
+    code: 'Proficient',
+    track: 'Proficient Teacher',
+    ranks: 'Teacher IV - VII',
+    scoreRange: '3 to 7',
+    noDefaultRating: '3',
+    description: 'Proficient career baseline (Ratings 3 to 7 | Not Observed Default: 3)'
+  },
+  'Highly Proficient': {
+    code: 'Highly Proficient',
+    track: 'Highly Proficient',
+    ranks: 'Master Teacher I - II',
+    scoreRange: '4 to 8',
+    noDefaultRating: '4',
+    description: 'Master Teacher I-II stage (Ratings 4 to 8 | Not Observed Default: 4)'
+  },
+  'Distinguished': {
+    code: 'Distinguished',
+    track: 'Distinguished Teacher',
+    ranks: 'Master Teacher III - V',
+    scoreRange: '5 to 9',
+    noDefaultRating: '5',
+    description: 'Master Teacher III-V stage (Ratings 5 to 9 | Not Observed Default: 5)'
+  }
+};
+
 interface GeneratorFormProps {
   onGenerate: (data: any) => void;
 }
@@ -44,14 +129,20 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const [lessonFormat, setLessonFormat] = useState<'ilaw_standard' | 'cot_observation'>('ilaw_standard');
   const [pedagogicalModel, setPedagogicalModel] = useState<string>('Standard DepEd Guidelines');
 
+  // COT Multi-Year Indicator Rotations & Career Stages
+  const [syCycle, setSyCycle] = useState<'2025-2026' | '2026-2027' | '2027-2028'>('2025-2026');
+  const [careerStage, setCareerStage] = useState<'Beginning' | 'Proficient' | 'Highly Proficient' | 'Distinguished'>('Beginning');
+
   const [selectedPPST, setSelectedPPST] = useState<string[]>([
-    'PPST 1.1.2: Apply knowledge of content within and across curriculum areas',
-    'PPST 1.4.2: Use teaching strategies that enhance literacy and numeracy skills',
-    'PPST 1.5.2: Develop critical, analytical, and creative thinking skills (HOTS)',
-    'PPST 1.6.2: Display proficient use of verbal/non-verbal communication',
-    'PPST 2.1.2: Establish safe and secure learning environments',
-    'PPST 2.2.2: Promote fairness, respect, and care in the learning environment',
-    'PPST 3.1.2: Use differentiated, track-specific learning experiences'
+    'Indicator 1.1.2: Apply knowledge of content within and across curriculum teaching areas',
+    'Indicator 1.4.2: Use a range of teaching strategies that enhance learner achievement in literacy and numeracy skills',
+    'Indicator 1.5.2: Apply a range of teaching strategies to develop critical and creative thinking, as well as HOTS',
+    'Indicator 2.3.2: Manage classroom structure to engage learners in meaningful exploration, discovery and hands-on activities',
+    'Indicator 2.6.2: Manage learner behavior constructively by applying positive and non-violent discipline',
+    'Indicator 3.1.2: Use differentiated, developmentally appropriate learning experiences to address learners gender, needs, and interests',
+    'Indicator 4.1.2: Plan, manage and implement developmentally sequenced teaching and learning process',
+    'Indicator 4.5.2: Select, develop, organize and use appropriate teaching and learning resources, including ICT',
+    'Indicator 5.1.2: Design, select, organize and use diagnostic, formative and summative assessment strategies'
   ]);
 
   // Part 2: Curriculum Ingestion & Intentions (Central Area)
@@ -818,7 +909,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               "grade_level_section": "${gradeLevel}",
               "duration": "${noOfSessions} Session(s) - 60 Minutes",
               "references": ${JSON.stringify(referenceList.join('; '))},
-              "declaration_of_ai_use": "AI was used to structurally organize this layout, optimize differentiated instruction stems, and map out the target PPST indicator gutters based on teacher-selected COT targets: ${selectedPPST.map(p => p.split(':')[0]).join(', ')}."
+              "declaration_of_ai_use": "AI was used to structurally organize this layout, optimize differentiated instruction stems, and map out target PPST indicator gutters based on ${COT_CYCLES[syCycle].name} rotation for ${CAREER_STAGES[careerStage].track}.",
+              "school_year_cycle": "${COT_CYCLES[syCycle].name}",
+              "career_stage_rank": "${CAREER_STAGES[careerStage].track} (${CAREER_STAGES[careerStage].ranks})",
+              "rating_score_range": "Rating Range: ${CAREER_STAGES[careerStage].scoreRange} (Not Observed Default: ${CAREER_STAGES[careerStage].noDefaultRating})"
             },
             "part1_standards_and_context": {
               "competencies_and_standards": {
@@ -1146,63 +1240,96 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
               {/* Interactive Target PPST Indicators Selection for COT Observation */}
               {lessonFormat === 'cot_observation' && (
-                <div className="bg-amber-50/90 border border-amber-300 rounded-xl p-4 space-y-3 mt-3 animate-fadeIn">
+                <div className="bg-amber-50/90 border border-amber-300 rounded-xl p-4 space-y-4 mt-3 animate-fadeIn">
+                  {/* Row 1: School Year Cycle & Career Stage Selectors */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-amber-200 pb-3">
+                    {/* School Year Rotation Cycle */}
+                    <div>
+                      <label className="block text-[10px] font-black text-amber-950 uppercase tracking-wide mb-1 flex items-center gap-1">
+                        <span>🗓️ COT School Year Rotation Cycle</span>
+                      </label>
+                      <select
+                        value={syCycle}
+                        onChange={(e) => {
+                          const newCycle = e.target.value as '2025-2026' | '2026-2027' | '2027-2028';
+                          setSyCycle(newCycle);
+                          setSelectedPPST(COT_CYCLES[newCycle].indicators.map(i => i.full));
+                        }}
+                        className="w-full text-xs p-2 bg-white border border-amber-300 rounded-lg font-bold text-amber-950 shadow-xs focus:ring-2 focus:ring-amber-500 cursor-pointer"
+                      >
+                        <option value="2025-2026">Cycle A: School Year 2025-2026</option>
+                        <option value="2026-2027">Cycle B: School Year 2026-2027</option>
+                        <option value="2027-2028">Cycle C: School Year 2027-2028</option>
+                      </select>
+                      <p className="text-[10px] text-amber-800 italic mt-1 leading-tight">
+                        <strong>Focus:</strong> {COT_CYCLES[syCycle].focus}
+                      </p>
+                    </div>
+
+                    {/* Career Stage Registry & Target DepEd Ranks */}
+                    <div>
+                      <label className="block text-[10px] font-black text-amber-950 uppercase tracking-wide mb-1 flex items-center gap-1">
+                        <span>📈 Teacher Career Stage Track & DepEd Rank</span>
+                      </label>
+                      <select
+                        value={careerStage}
+                        onChange={(e) => setCareerStage(e.target.value as any)}
+                        className="w-full text-xs p-2 bg-white border border-amber-300 rounded-lg font-bold text-amber-950 shadow-xs focus:ring-2 focus:ring-amber-500 cursor-pointer"
+                      >
+                        <option value="Beginning">Beginning towards Proficient (Teacher I - III)</option>
+                        <option value="Proficient">Proficient Teacher (Teacher IV - VII)</option>
+                        <option value="Highly Proficient">Highly Proficient (Master Teacher I - II)</option>
+                        <option value="Distinguished">Distinguished Teacher (Master Teacher III - V)</option>
+                      </select>
+                      <div className="flex items-center gap-2 mt-1.5 flex-wrap text-[10px]">
+                        <span className="bg-amber-200/90 text-amber-950 px-2 py-0.5 rounded font-mono font-bold">
+                          Rating Spectrum: {CAREER_STAGES[careerStage].scoreRange}
+                        </span>
+                        <span className="bg-amber-200/90 text-amber-950 px-2 py-0.5 rounded font-mono font-bold">
+                          "Not Observed" Default: {CAREER_STAGES[careerStage].noDefaultRating}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Row 2: Active Indicators Checklist Controls */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200 pb-2">
                     <div>
                       <h4 className="text-xs font-black text-amber-950 uppercase tracking-wide flex items-center gap-1.5">
-                        <span>🎯 Targeted PPST Indicators (COT Observation Alignment)</span>
+                        <span>🎯 Active {syCycle} Rotation Indicator Blocks ({selectedPPST.length} Selected)</span>
                       </h4>
                       <p className="text-[10px] text-amber-800 leading-tight">
-                        Check the specific PPST indicators targeted by your Master Teacher / Observer for this COT cycle before drafting your lesson plan.
+                        DepEd COT indicator rotation automatically updated for {COT_CYCLES[syCycle].name}.
                       </p>
                     </div>
                     <div className="flex items-center gap-2 self-start shrink-0">
                       <button
                         type="button"
-                        onClick={() => setSelectedPPST([
-                          'PPST 1.1.2: Apply knowledge of content within and across curriculum areas',
-                          'PPST 1.4.2: Use teaching strategies that enhance literacy and numeracy skills',
-                          'PPST 1.5.2: Develop critical, analytical, and creative thinking skills (HOTS)',
-                          'PPST 1.6.2: Display proficient use of verbal/non-verbal communication',
-                          'PPST 2.1.2: Establish safe and secure learning environments',
-                          'PPST 2.2.2: Promote fairness, respect, and care in the learning environment',
-                          'PPST 3.1.2: Use differentiated, track-specific learning experiences',
-                          'PPST 4.1.2: Plan and implement developmentally sequenced teaching processes',
-                          'PPST 5.1.2: Design and use diagnostic, formative, and summative assessments'
-                        ])}
-                        className="text-[9px] font-bold text-amber-900 bg-amber-200/80 hover:bg-amber-300 px-2 py-1 rounded cursor-pointer transition-all"
+                        onClick={() => setSelectedPPST(COT_CYCLES[syCycle].indicators.map(i => i.full))}
+                        className="text-[9px] font-bold text-amber-900 bg-amber-200/80 hover:bg-amber-300 px-2.5 py-1 rounded cursor-pointer transition-all"
                       >
-                        Select All
+                        Select All Active
                       </button>
                       <button
                         type="button"
                         onClick={() => setSelectedPPST([])}
-                        className="text-[9px] font-bold text-slate-600 bg-slate-200/80 hover:bg-slate-300 px-2 py-1 rounded cursor-pointer transition-all"
+                        className="text-[9px] font-bold text-slate-600 bg-slate-200/80 hover:bg-slate-300 px-2.5 py-1 rounded cursor-pointer transition-all"
                       >
                         Clear All
                       </button>
                     </div>
                   </div>
 
+                  {/* Row 3: Active Indicator Checklist Cards */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
-                    {[
-                      { code: 'PPST 1.1.2', full: 'PPST 1.1.2: Apply knowledge of content within and across curriculum areas', title: 'Content Knowledge & Integration' },
-                      { code: 'PPST 1.4.2', full: 'PPST 1.4.2: Use teaching strategies that enhance literacy and numeracy skills', title: 'Literacy & Numeracy Strategies' },
-                      { code: 'PPST 1.5.2', full: 'PPST 1.5.2: Develop critical, analytical, and creative thinking skills (HOTS)', title: 'Critical & Creative Thinking / HOTS' },
-                      { code: 'PPST 1.6.2', full: 'PPST 1.6.2: Display proficient use of verbal/non-verbal communication', title: 'Effective Communication' },
-                      { code: 'PPST 2.1.2', full: 'PPST 2.1.2: Establish safe and secure learning environments', title: 'Safe & Secure Learning Environment' },
-                      { code: 'PPST 2.2.2', full: 'PPST 2.2.2: Promote fairness, respect, and care in the learning environment', title: 'Fairness, Respect & Care' },
-                      { code: 'PPST 3.1.2', full: 'PPST 3.1.2: Use differentiated, track-specific learning experiences', title: 'Learner Diversity & Track Differentiation' },
-                      { code: 'PPST 4.1.2', full: 'PPST 4.1.2: Plan and implement developmentally sequenced teaching processes', title: 'Sequenced Instructional Flow' },
-                      { code: 'PPST 5.1.2', full: 'PPST 5.1.2: Design and use diagnostic, formative, and summative assessments', title: 'Formative & Summative Evaluation' }
-                    ].map((opt) => {
+                    {COT_CYCLES[syCycle].indicators.map((opt) => {
                       const isChecked = selectedPPST.includes(opt.full);
                       return (
                         <label
                           key={opt.code}
                           className={`flex items-start gap-2 p-2.5 rounded-lg border text-xs cursor-pointer transition-all ${
                             isChecked
-                              ? 'bg-amber-100/90 border-amber-400 text-amber-950 shadow-xs font-bold'
+                              ? 'bg-amber-100/95 border-amber-400 text-amber-950 shadow-xs font-bold'
                               : 'bg-white border-slate-200 text-slate-600 hover:border-amber-300'
                           }`}
                         >

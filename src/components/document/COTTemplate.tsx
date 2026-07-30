@@ -150,6 +150,24 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
             <td className="p-2 border border-slate-300 font-bold bg-slate-50">References</td>
             <td className="p-2 border border-slate-300 italic">{admin.references}</td>
           </tr>
+          {admin.school_year_cycle && (
+            <tr>
+              <td className="p-2 border border-slate-300 font-bold bg-slate-50 text-[10px]">COT Rotation Cycle & SY</td>
+              <td className="p-2 border border-slate-300 text-[11px] font-bold text-amber-900">{admin.school_year_cycle}</td>
+            </tr>
+          )}
+          {admin.career_stage_rank && (
+            <tr>
+              <td className="p-2 border border-slate-300 font-bold bg-slate-50 text-[10px]">Career Stage Track & Rank</td>
+              <td className="p-2 border border-slate-300 text-[11px] font-semibold text-slate-800">{admin.career_stage_rank}</td>
+            </tr>
+          )}
+          {admin.rating_score_range && (
+            <tr>
+              <td className="p-2 border border-slate-300 font-bold bg-slate-50 text-[10px]">Rating Sheet Score Range</td>
+              <td className="p-2 border border-slate-300 text-[10px] font-mono text-emerald-900 font-bold">{admin.rating_score_range}</td>
+            </tr>
+          )}
           <tr>
             <td className="p-2 border border-slate-300 font-bold bg-slate-50 text-[10px]">Declaration of AI Use</td>
             <td className="p-2 border border-slate-300 text-[10px] text-slate-600 italic leading-relaxed">{admin.declaration_of_ai_use}</td>

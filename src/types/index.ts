@@ -32,6 +32,9 @@ export interface COTData {
     duration: string;
     references: string;
     declaration_of_ai_use: string;
+    school_year_cycle?: string;
+    career_stage_rank?: string;
+    rating_score_range?: string;
   };
   part1_standards_and_context: {
     competencies_and_standards: {
