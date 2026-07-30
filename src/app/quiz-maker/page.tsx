@@ -381,41 +381,55 @@ export default function QuizMakerPage() {
         - **Plausible Distractors:** Distractors must be logical, grammatically correct, and represent common learner misconceptions. Avoid obviously wrong options.
         - **No clues:** The stem of one question must not hint at the answer to another.
         
-        Structure your output precisely in this order:
+        Structure your output PRECISELY following this Document Design Blueprint layout structure:
         
-        1. **OFFICIAL EXAMINATION HEADER**:
-           - Centered header text:
-             ### REPUBLIC OF THE PHILIPPINES
-             ### DEPARTMENT OF EDUCATION
-             ### REGION III - CENTRAL LUZON
-             ### SCHOOLS DIVISION OF BATAAN
-             ### LIMAY SENIOR HIGH SCHOOL
-             ### Limay, Bataan
-           - A horizontal line divider (---).
-           - Title in bold: **${quizTitle}**
-           - Table/fields for: Student Name, Grade & Section, Date, Score.
-           - General Directions: Realistic examination instructions.
-           
+        # ${quizTitle.toUpperCase()}
+        **Limay Senior High School**  
+        *Republic of the Philippines | Department of Education | Region III Central Luzon | Schools Division of Bataan*
+
+        ---
+
+        **Student Name:** ___________________________   **Grade & Section:** ________________________  
+        **Date:** ___________________________________   **Score:** __________________________________  
+
+        **General Directions:** Read each question carefully. Choose the best answer from the given options and write the corresponding letter on the space provided before each number. Avoid erasures.
+
+        ---
+
         ${includeTOS ? `
-        2. **TABLE OF SPECIFICATIONS (TOS)** (Rendered as a markdown table):
-           - Columns: | Learning Competency | Hours Taught | Weight (%) | No. of Items | Remembering | Understanding | Applying | Analyzing | Evaluating | Creating | Item Placement |
-           - Ensure rows sum up correctly to the totals.` : ''}
-           
-        3. **THE QUESTIONS SECTION**:
-           - Numbered questions sequentially from 1 to ${quizItems}.
-           - For Multiple Choice: provide 4 choices labeled A, B, C, D on separate lines.
-           - For True/False: clear, curriculum-aligned statements.
-           - For Identification: descriptive sentences with a blank space or clear prompt.
-           - For Matching Type: Column A and Column B.
-           - For Mixed format: Divide the items consecutively (1 to ${quizItems}).
-             
+        ## 📊 Table of Specifications (TOS)
+
+        Render a markdown table mapping the competencies:
+        | Learning Competency | Hours | Weight (%) | Items | Cognitive Dimensions (Rem → Cre) | Placement |
+        | :--- | :---: | :---: | :---: | :---: | :---: |
+        ... rows ...
+        | **TOTAL** | **32** | **100%** | **${quizItems}** | **...** | |
+
+        ---
+        ` : ''}
+
+        ## 📝 Questions Section
+
+        Numbered sequentially from 1 to ${quizItems}:
+        ### 1. Question Stem Text
+        *   A. Option Variant Alpha
+        *   B. Option Variant Beta
+        *   C. Option Variant Gamma
+        *   D. Option Variant Delta
+
+        CRITICAL MONOSPACED ENCAPSULATION RULE:
+        - For all source code syntax, HTML tags (e.g., \`<table>\`, \`<thead>\`, \`<video>\`), CSS selectors (\`#main-header\`, \`main > div\`), attributes (\`colspan="2"\`), network commands (\`ping\`, \`ipconfig\`), or technical code variables, you MUST enclose them in monospaced inline backticks (\`code\`) or multi-line fenced code blocks (\`\`\`html or \`\`\`css or \`\`\`js).
+
         ${includeKey ? `
-        4. **ANSWER KEY SECTION**:
-           - Separated from the exam by a horizontal rule '---'.
-           - Centered title: "ANSWER KEY & EXPLANATIONS"
-           - Provide the correct answer, followed by a brief 1-sentence pedagogical explanation.` : ''}
-           
-        5. **LMS INTEGRATION (AIKEN FORMAT)**:
+        ---
+
+        ## 🔑 Answer Key Section
+
+        ### ANSWER KEY & EXPLANATIONS
+        1. **A** - Pedagogical explanation.
+        ` : ''}
+
+        5. LMS INTEGRATION (AIKEN FORMAT):
            - At the absolute bottom of the output, insert a dedicated block enclosed precisely between \`---AIKEN_START---\` and \`---AIKEN_END---\`.
            - Inside this block, output ONLY the multiple-choice questions in strict Aiken format:
              Question stem on a single line.
@@ -1682,13 +1696,45 @@ function parseMarkdownToHtml(markdown: string): string {
 
   let html = markdown;
 
-  // Escape basic tags to avoid HTML issues but keep format safe
+  // 1. Extract Fenced Code Blocks (```html ... ```) BEFORE HTML character escaping
+  const codeBlocks: string[] = [];
+  html = html.replace(/```([a-z0-9_]*)\n([\s\S]*?)```/gi, (_, lang, code) => {
+    const escapedCode = code
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    const blockHtml = `<pre class="code-block-container" style="background-color: #1e293b; color: #f8fafc; padding: 12px 16px; border-radius: 8px; font-family: 'Courier New', Courier, monospace; font-size: 9.5pt; line-height: 1.45; overflow-x: auto; margin: 12px 0; border: 1px solid #334155; tab-size: 2;"><code class="language-${lang || 'text'}">${escapedCode}</code></pre>`;
+    codeBlocks.push(blockHtml);
+    return `__CODE_BLOCK_${codeBlocks.length - 1}__`;
+  });
+
+  // 2. Extract Inline Backtick Code (`tag`) BEFORE HTML character escaping
+  const inlineCodes: string[] = [];
+  html = html.replace(/`([^`]+)`/g, (_, codeText) => {
+    const escapedText = codeText
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    const inlineHtml = `<code style="font-family: 'Courier New', Courier, monospace; background-color: #f1f5f9; color: #004A83; padding: 2px 6px; border-radius: 4px; border: 1px solid #cbd5e1; font-size: 9.5pt; font-weight: bold;">${escapedText}</code>`;
+    inlineCodes.push(inlineHtml);
+    return `__INLINE_CODE_${inlineCodes.length - 1}__`;
+  });
+
+  // 3. Escape raw < and > outside code blocks
   html = html
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-  // Parse Tables
+  // Restore inline codes & code blocks
+  inlineCodes.forEach((codeHtml, idx) => {
+    html = html.replace(`__INLINE_CODE_${idx}__`, codeHtml);
+  });
+  codeBlocks.forEach((blockHtml, idx) => {
+    html = html.replace(`__CODE_BLOCK_${idx}__`, blockHtml);
+  });
+
+  // 4. Parse Tables
   const lines = html.split('\n');
   let inTable = false;
   let tableRows: string[] = [];
@@ -1715,11 +1761,11 @@ function parseMarkdownToHtml(markdown: string): string {
   }
   html = processedLines.join('\n');
 
-  // Headers
-  html = html.replace(/^# (.*$)/gim, '<h1 class="print-title">$1</h1>');
-  html = html.replace(/^## (.*$)/gim, '<h2 class="print-section">$1</h2>');
-  html = html.replace(/^### (.*$)/gim, '<h3 class="print-subtitle">$1</h3>');
-  html = html.replace(/^#### (.*$)/gim, '<h4 class="print-subsubtitle">$1</h4>');
+  // 5. Headers & Institutional Metadata
+  html = html.replace(/^# (.*$)/gim, '<h1 class="print-title" style="font-size: 13pt; font-weight: 900; text-align: center; margin-top: 10px; margin-bottom: 2px; text-transform: uppercase; color: #0f172a;">$1</h1>');
+  html = html.replace(/^## (.*$)/gim, '<h2 class="print-section" style="font-size: 11pt; font-weight: bold; border-bottom: 2px solid #0f172a; padding-bottom: 4px; margin-top: 20px; margin-bottom: 10px; text-transform: uppercase; color: #0f172a;">$1</h2>');
+  html = html.replace(/^### (.*$)/gim, '<h3 class="print-subtitle" style="font-size: 10pt; font-weight: bold; margin-top: 12px; margin-bottom: 4px; color: #1e293b;">$1</h3>');
+  html = html.replace(/^#### (.*$)/gim, '<h4 class="print-subsubtitle" style="font-size: 9.5pt; font-weight: bold; margin-top: 8px; margin-bottom: 2px;">$1</h4>');
 
   // Bold / Italic
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -1727,28 +1773,35 @@ function parseMarkdownToHtml(markdown: string): string {
   html = html.replace(/__([^_]+)__/g, '<strong>$1</strong>');
   html = html.replace(/_([^_]+)_/g, '<em>$1</em>');
 
-  // Lists (unordered list)
-  html = html.replace(/^\s*[-*+]\s+(.*$)/gim, '<li class="list-item-bullet">$1</li>');
-  html = html.replace(/(<li class="list-item-bullet">.*<\/li>)\n?(?!<li class="list-item-bullet">)/g, '$1</ul>');
-  html = html.replace(/(?<!<\/ul>\n?)(<li class="list-item-bullet">)/g, '<ul class="print-list">$1');
-
-  // Ordered list
-  html = html.replace(/^\s*\d+\.\s+(.*$)/gim, '<li class="list-item-order">$1</li>');
-  html = html.replace(/(<li class="list-item-order">.*<\/li>)\n?(?!<li class="list-item-order">)/g, '$1</ol>');
-  html = html.replace(/(?<!<\/ol>\n?)(<li class="list-item-order">)/g, '<ol class="print-list-ordered">$1');
+  // 6. Format Option Lists (* A. Option stem)
+  html = html.replace(/^\s*[-*+]\s+([A-D]\.\s+.*$)/gim, '<li class="option-item" style="list-style: none; margin-left: 20px; margin-bottom: 4px; font-size: 10pt;"><strong style="color: #0f172a;">$1</strong></li>');
+  html = html.replace(/^\s*[-*+]\s+(.*$)/gim, '<li class="list-item-bullet" style="margin-left: 20px; margin-bottom: 4px; font-size: 10pt;">$1</li>');
 
   // Page Breaks
-  html = html.replace(/---/g, '<div class="page-break"></div>');
+  html = html.replace(/---/g, '<div class="page-break" style="border-top: 1px dashed #94a3b8; margin: 24px 0;"></div>');
 
   // Paragraphs
   const paragraphLines = html.split('\n');
-  const finalHtmlLines = paragraphLines.map(line => {
+  const finalHtmlLines = paragraphLines.map((line) => {
     const trimmed = line.trim();
     if (!trimmed) return '';
-    if (trimmed.startsWith('<h') || trimmed.startsWith('<div') || trimmed.startsWith('<table') || trimmed.startsWith('<ul') || trimmed.startsWith('<ol') || trimmed.startsWith('<li') || trimmed.startsWith('</ul') || trimmed.startsWith('</ol') || trimmed.startsWith('<tr') || trimmed.startsWith('</tr') || trimmed.startsWith('</td') || trimmed.startsWith('</th')) {
+    if (
+      trimmed.startsWith('<h') ||
+      trimmed.startsWith('<div') ||
+      trimmed.startsWith('<table') ||
+      trimmed.startsWith('<ul') ||
+      trimmed.startsWith('<ol') ||
+      trimmed.startsWith('<li') ||
+      trimmed.startsWith('<pre') ||
+      trimmed.startsWith('</ul') ||
+      trimmed.startsWith('</ol') ||
+      trimmed.startsWith('</tr') ||
+      trimmed.startsWith('</td') ||
+      trimmed.startsWith('</th')
+    ) {
       return line;
     }
-    return `<p class="print-p">${line}</p>`;
+    return `<p class="print-p" style="margin-bottom: 6px; line-height: 1.4; font-size: 10pt;">${line}</p>`;
   });
   html = finalHtmlLines.join('\n');
 
@@ -1758,25 +1811,29 @@ function parseMarkdownToHtml(markdown: string): string {
 function buildHtmlTable(rows: string[]): string {
   if (rows.length === 0) return '';
   
-  let tableHtml = '<table class="print-table">';
+  let tableHtml = '<table class="print-table" style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 9.5pt;">';
   let headerProcessed = false;
 
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
-    const cols = row.split('|').map(c => c.trim()).filter((c, idx, arr) => idx > 0 && idx < arr.length - 1);
+    const cols = row.split('|').map(c => c.trim()).filter((_, idx, arr) => idx > 0 && idx < arr.length - 1);
     
     const isSeparator = cols.every(c => /^:-*:$/.test(c) || /^-+$/.test(c));
     if (isSeparator) {
       continue;
     }
 
-    tableHtml += '<tr>';
+    const isTotalRow = cols.some(c => c.toUpperCase().includes('TOTAL'));
+
+    tableHtml += `<tr style="${isTotalRow ? 'background-color: #f1f5f9; font-weight: bold; border-top: 2px solid #0f172a;' : ''}">`;
     for (let j = 0; j < cols.length; j++) {
       const colText = cols[j];
       if (!headerProcessed) {
-        tableHtml += `<th class="print-th">${colText}</th>`;
+        tableHtml += `<th class="print-th" style="background-color: #1e293b; color: white; font-weight: bold; border: 1px solid #475569; padding: 6px 10px; text-align: center;">${colText}</th>`;
       } else {
-        tableHtml += `<td class="print-td">${colText}</td>`;
+        const isNumeric = /^\d+(\.\d+)?%?$/.test(colText);
+        const alignStyle = isNumeric ? 'text-align: center;' : 'text-align: left;';
+        tableHtml += `<td class="print-td" style="border: 1px solid #cbd5e1; padding: 6px 10px; ${alignStyle}">${colText}</td>`;
       }
     }
     tableHtml += '</tr>';
