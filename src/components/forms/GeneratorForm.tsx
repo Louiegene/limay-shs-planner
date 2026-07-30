@@ -23,10 +23,9 @@ interface Curriculum {
   };
 }
 
-export const COT_CYCLES = {
-  '2025-2026': {
-    code: '2025-2026',
-    name: 'Cycle A: School Year 2025-2026',
+export const COT_CYCLE_DEFS = {
+  'Cycle A': {
+    cycleKey: 'Cycle A',
     focus: 'Core pedagogy, classroom structures, and baseline assessment designs',
     indicators: [
       { code: 'Indicator 1.1.2', full: 'Indicator 1.1.2: Apply knowledge of content within and across curriculum teaching areas', title: 'Content Knowledge & Integration' },
@@ -40,9 +39,8 @@ export const COT_CYCLES = {
       { code: 'Indicator 5.1.2', full: 'Indicator 5.1.2: Design, select, organize and use diagnostic, formative and summative assessment strategies', title: 'Diagnostic/Formative/Summative Assessment' }
     ]
   },
-  '2026-2027': {
-    code: '2026-2027',
-    name: 'Cycle B: School Year 2026-2027',
+  'Cycle B': {
+    cycleKey: 'Cycle B',
     focus: 'Socio-linguistic contexts, environment security, diversity inclusion, and active feedback loops',
     indicators: [
       { code: 'Indicator 1.1.2', full: 'Indicator 1.1.2: Apply knowledge of content within and across curriculum teaching areas', title: 'Content Knowledge & Integration' },
@@ -56,9 +54,8 @@ export const COT_CYCLES = {
       { code: 'Indicator 5.3.2', full: 'Indicator 5.3.2: Use strategies for providing timely, accurate and constructive feedback to improve learner performance', title: 'Timely & Constructive Feedback Loops' }
     ]
   },
-  '2027-2028': {
-    code: '2027-2028',
-    name: 'Cycle C: School Year 2027-2028',
+  'Cycle C': {
+    cycleKey: 'Cycle C',
     focus: 'Advanced ICT utility, communicative engagement, independent learning optimization, and extreme vulnerabilities',
     indicators: [
       { code: 'Indicator 1.1.2', full: 'Indicator 1.1.2: Apply knowledge of content within and across curriculum teaching areas', title: 'Content Knowledge & Integration' },
@@ -72,6 +69,22 @@ export const COT_CYCLES = {
     ]
   }
 };
+
+export function getCOTCycleForYear(startYear: number) {
+  // Base year for Cycle A is 2025 (SY 2025-2026)
+  const offset = ((startYear - 2025) % 3 + 3) % 3;
+  const cycleKey = offset === 0 ? 'Cycle A' : offset === 1 ? 'Cycle B' : 'Cycle C';
+  const def = COT_CYCLE_DEFS[cycleKey];
+  const syLabel = `SY ${startYear}-${startYear + 1}`;
+  return {
+    startYear,
+    syLabel,
+    cycleKey,
+    name: `${cycleKey}: School Year ${startYear}-${startYear + 1}`,
+    focus: def.focus,
+    indicators: def.indicators
+  };
+}
 
 export const CAREER_STAGES = {
   'Beginning': {
@@ -129,21 +142,16 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const [lessonFormat, setLessonFormat] = useState<'ilaw_standard' | 'cot_observation'>('ilaw_standard');
   const [pedagogicalModel, setPedagogicalModel] = useState<string>('Standard DepEd Guidelines');
 
-  // COT Multi-Year Indicator Rotations & Career Stages
-  const [syCycle, setSyCycle] = useState<'2025-2026' | '2026-2027' | '2027-2028'>('2025-2026');
+  // COT Multi-Year Indicator Rotations & Career Stages (3 Cycles at a time)
+  const [trienniumBaseYear, setTrienniumBaseYear] = useState<number>(2025);
+  const [cotStartYear, setCotStartYear] = useState<number>(2025);
   const [careerStage, setCareerStage] = useState<'Beginning' | 'Proficient' | 'Highly Proficient' | 'Distinguished'>('Beginning');
 
-  const [selectedPPST, setSelectedPPST] = useState<string[]>([
-    'Indicator 1.1.2: Apply knowledge of content within and across curriculum teaching areas',
-    'Indicator 1.4.2: Use a range of teaching strategies that enhance learner achievement in literacy and numeracy skills',
-    'Indicator 1.5.2: Apply a range of teaching strategies to develop critical and creative thinking, as well as HOTS',
-    'Indicator 2.3.2: Manage classroom structure to engage learners in meaningful exploration, discovery and hands-on activities',
-    'Indicator 2.6.2: Manage learner behavior constructively by applying positive and non-violent discipline',
-    'Indicator 3.1.2: Use differentiated, developmentally appropriate learning experiences to address learners gender, needs, and interests',
-    'Indicator 4.1.2: Plan, manage and implement developmentally sequenced teaching and learning process',
-    'Indicator 4.5.2: Select, develop, organize and use appropriate teaching and learning resources, including ICT',
-    'Indicator 5.1.2: Design, select, organize and use diagnostic, formative and summative assessment strategies'
-  ]);
+  const activeCOTCycle = getCOTCycleForYear(cotStartYear);
+
+  const [selectedPPST, setSelectedPPST] = useState<string[]>(
+    activeCOTCycle.indicators.map(i => i.full)
+  );
 
   // Part 2: Curriculum Ingestion & Intentions (Central Area)
   // BOW Extraction inputs
@@ -909,8 +917,8 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               "grade_level_section": "${gradeLevel}",
               "duration": "${noOfSessions} Session(s) - 60 Minutes",
               "references": ${JSON.stringify(referenceList.join('; '))},
-              "declaration_of_ai_use": "AI was used to structurally organize this layout, optimize differentiated instruction stems, and map out target PPST indicator gutters based on ${COT_CYCLES[syCycle].name} rotation for ${CAREER_STAGES[careerStage].track}.",
-              "school_year_cycle": "${COT_CYCLES[syCycle].name}",
+              "declaration_of_ai_use": "AI was used to structurally organize this layout, optimize differentiated instruction stems, and map out target PPST indicator gutters based on ${activeCOTCycle.name} rotation for ${CAREER_STAGES[careerStage].track}.",
+              "school_year_cycle": "${activeCOTCycle.name}",
               "career_stage_rank": "${CAREER_STAGES[careerStage].track} (${CAREER_STAGES[careerStage].ranks})",
               "rating_score_range": "Rating Range: ${CAREER_STAGES[careerStage].scoreRange} (Not Observed Default: ${CAREER_STAGES[careerStage].noDefaultRating})"
             },
@@ -1241,28 +1249,68 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               {/* Interactive Target PPST Indicators Selection for COT Observation */}
               {lessonFormat === 'cot_observation' && (
                 <div className="bg-amber-50/90 border border-amber-300 rounded-xl p-4 space-y-4 mt-3 animate-fadeIn">
-                  {/* Row 1: School Year Cycle & Career Stage Selectors */}
+                  {/* Row 1: Adaptive School Year & Career Stage Selectors */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-amber-200 pb-3">
-                    {/* School Year Rotation Cycle */}
+                    {/* School Year Rotation Cycle (3 Cycles at a time) */}
                     <div>
-                      <label className="block text-[10px] font-black text-amber-950 uppercase tracking-wide mb-1 flex items-center gap-1">
-                        <span>🗓️ COT School Year Rotation Cycle</span>
-                      </label>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="block text-[10px] font-black text-amber-950 uppercase tracking-wide flex items-center gap-1">
+                          <span>🗓️ COT School Year Cycle (3 Cycles at a Time)</span>
+                        </label>
+                        <div className="flex items-center gap-1 text-[9px]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextBase = Math.max(2025, trienniumBaseYear - 3);
+                              setTrienniumBaseYear(nextBase);
+                              setCotStartYear(nextBase);
+                              const newCycle = getCOTCycleForYear(nextBase);
+                              setSelectedPPST(newCycle.indicators.map(i => i.full));
+                            }}
+                            disabled={trienniumBaseYear <= 2025}
+                            className="px-1.5 py-0.5 rounded bg-amber-200/80 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed font-bold text-amber-950 cursor-pointer transition-all"
+                            title="Previous 3 Cycles"
+                          >
+                            ◀ Prev 3
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextBase = trienniumBaseYear + 3;
+                              setTrienniumBaseYear(nextBase);
+                              setCotStartYear(nextBase);
+                              const newCycle = getCOTCycleForYear(nextBase);
+                              setSelectedPPST(newCycle.indicators.map(i => i.full));
+                            }}
+                            className="px-1.5 py-0.5 rounded bg-amber-200/80 hover:bg-amber-300 font-bold text-amber-950 cursor-pointer transition-all"
+                            title="Next 3 Cycles"
+                          >
+                            Next 3 ▶
+                          </button>
+                        </div>
+                      </div>
                       <select
-                        value={syCycle}
+                        value={cotStartYear}
                         onChange={(e) => {
-                          const newCycle = e.target.value as '2025-2026' | '2026-2027' | '2027-2028';
-                          setSyCycle(newCycle);
-                          setSelectedPPST(COT_CYCLES[newCycle].indicators.map(i => i.full));
+                          const newYear = Number(e.target.value);
+                          setCotStartYear(newYear);
+                          const newCycle = getCOTCycleForYear(newYear);
+                          setSelectedPPST(newCycle.indicators.map(i => i.full));
                         }}
                         className="w-full text-xs p-2 bg-white border border-amber-300 rounded-lg font-bold text-amber-950 shadow-xs focus:ring-2 focus:ring-amber-500 cursor-pointer"
                       >
-                        <option value="2025-2026">Cycle A: School Year 2025-2026</option>
-                        <option value="2026-2027">Cycle B: School Year 2026-2027</option>
-                        <option value="2027-2028">Cycle C: School Year 2027-2028</option>
+                        {[trienniumBaseYear, trienniumBaseYear + 1, trienniumBaseYear + 2].map((year) => {
+                          const cyc = getCOTCycleForYear(year);
+                          return (
+                            <option key={year} value={year}>
+                              {cyc.syLabel} ➔ {cyc.cycleKey} {year >= 2028 ? '(Adaptive Loop)' : ''}
+                            </option>
+                          );
+                        })}
                       </select>
                       <p className="text-[10px] text-amber-800 italic mt-1 leading-tight">
-                        <strong>Focus:</strong> {COT_CYCLES[syCycle].focus}
+                        <strong>Active Rotation:</strong> <span className="font-bold text-amber-950">{activeCOTCycle.name}</span><br />
+                        <strong>Focus:</strong> {activeCOTCycle.focus}
                       </p>
                     </div>
 
@@ -1296,16 +1344,16 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200 pb-2">
                     <div>
                       <h4 className="text-xs font-black text-amber-950 uppercase tracking-wide flex items-center gap-1.5">
-                        <span>🎯 Active {syCycle} Rotation Indicator Blocks ({selectedPPST.length} Selected)</span>
+                        <span>🎯 Active {activeCOTCycle.cycleKey} Indicators for {activeCOTCycle.syLabel} ({selectedPPST.length} Selected)</span>
                       </h4>
                       <p className="text-[10px] text-amber-800 leading-tight">
-                        DepEd COT indicator rotation automatically updated for {COT_CYCLES[syCycle].name}.
+                        DepEd COT multi-year rotation automatically calculates Cycle A ➔ B ➔ C ➔ A adaptively across school years.
                       </p>
                     </div>
                     <div className="flex items-center gap-2 self-start shrink-0">
                       <button
                         type="button"
-                        onClick={() => setSelectedPPST(COT_CYCLES[syCycle].indicators.map(i => i.full))}
+                        onClick={() => setSelectedPPST(activeCOTCycle.indicators.map(i => i.full))}
                         className="text-[9px] font-bold text-amber-900 bg-amber-200/80 hover:bg-amber-300 px-2.5 py-1 rounded cursor-pointer transition-all"
                       >
                         Select All Active
@@ -1322,7 +1370,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
                   {/* Row 3: Active Indicator Checklist Cards */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
-                    {COT_CYCLES[syCycle].indicators.map((opt) => {
+                    {activeCOTCycle.indicators.map((opt) => {
                       const isChecked = selectedPPST.includes(opt.full);
                       return (
                         <label
