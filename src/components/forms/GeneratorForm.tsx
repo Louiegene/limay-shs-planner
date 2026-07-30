@@ -42,6 +42,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
   const [noOfSessions, setNoOfSessions] = useState<number>(4);
   const [mediumOfInstruction, setMediumOfInstruction] = useState('English (Default)');
   const [lessonFormat, setLessonFormat] = useState<'ilaw_standard' | 'cot_observation'>('ilaw_standard');
+  const [pedagogicalModel, setPedagogicalModel] = useState<string>('Standard DepEd Guidelines');
 
   const [selectedPPST, setSelectedPPST] = useState<string[]>([
     'PPST 1.1.2: Apply knowledge of content within and across curriculum areas',
@@ -701,7 +702,8 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         Number of Sessions: ${noOfSessions}
         Medium of Instruction: ${mediumOfInstruction}
 
-        --- CURRICULUM INTENTIONS ---
+        --- CURRICULUM INTENTIONS & PEDAGOGICAL MODEL ---
+        Target Pedagogical Model / Instructional Strategy: ${pedagogicalModel}
         Learning Competency: ${learningCompetency}
         Content Standards: ${contentStandards}
         Performance Standards: ${performanceStandards}
@@ -1071,6 +1073,33 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   <option value="Filipino">Filipino</option>
                   <option value="Bilingual (Taglish)">Bilingual (Taglish)</option>
                 </select>
+              </div>
+
+              <div className="md:col-span-2 lg:col-span-3">
+                <label className="block text-[10px] font-bold text-[#004A83] uppercase mb-1 flex items-center gap-1.5">
+                  <span>🎓 Pedagogical Model & Instructional Strategy</span>
+                  <span className="text-emerald-700 font-extrabold bg-emerald-100 text-[9px] px-1.5 py-0.5 rounded">NEW</span>
+                </label>
+                <select
+                  value={pedagogicalModel}
+                  onChange={(e) => setPedagogicalModel(e.target.value)}
+                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-300 rounded-md focus:ring-2 focus:ring-[#004A83] text-slate-900 font-bold shadow-xs cursor-pointer"
+                >
+                  <option value="Standard DepEd Guidelines">Standard DepEd Guidelines (Default DLL / ILAW Matrix)</option>
+                  <option value="4A's Approach">4A's Approach (Activity, Analysis, Abstraction, Application)</option>
+                  <option value="5E's Model">5E's Model (Engage, Explore, Explain, Elaborate, Evaluate)</option>
+                  <option value="7E's Model">7E's Model (Elicit, Engage, Explore, Explain, Elaborate, Evaluate, Extend)</option>
+                  <option value="Explicit Instruction">Explicit Instruction (Direct Instruction / Teacher Modeling)</option>
+                  <option value="Inquiry-Based Learning">Inquiry-Based Learning (Questioning & Student Investigation)</option>
+                  <option value="Cooperative Learning">Cooperative Learning (Structured Peer Collaboration)</option>
+                  <option value="Differentiated Instruction">Differentiated Instruction (Tiered Content, Process & Product)</option>
+                  <option value="Problem-Based Learning">Problem-Based Learning (PBL - Real-World Scenarios)</option>
+                  <option value="Project-Based Learning">Project-Based Learning (PjBL - Sustained Hands-on Artifact)</option>
+                  <option value="I Do, We Do, You Do">I Do, We Do, You Do (Gradual Release of Responsibility)</option>
+                </select>
+                <p className="text-[10px] text-slate-500 mt-1 italic">
+                  Selected strategy: <strong className="text-[#004A83]">{pedagogicalModel}</strong> — The AI will structure your lesson delivery flow around this specific pedagogical model.
+                </p>
               </div>
             </div>
 
