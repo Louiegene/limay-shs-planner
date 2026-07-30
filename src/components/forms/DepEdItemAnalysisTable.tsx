@@ -22,7 +22,6 @@ export function DepEdItemAnalysisTable({
     const newEntry: ItemAnalysisEntry = {
       id: crypto.randomUUID(),
       itemNumber: nextItemNum,
-      competencyCode: '',
       competencyDescription: '',
       cognitiveDomain: 'Understanding',
       correctCount: 0,
@@ -52,16 +51,14 @@ export function DepEdItemAnalysisTable({
           const P = N > 0 ? item.correctCount / N : 0;
           item.difficultyIndex = P;
 
-          // Compute Difficulty Level Classification
           if (P >= 0.86) item.difficultyLevel = 'Very Easy';
           else if (P >= 0.66) item.difficultyLevel = 'Easy';
           else if (P >= 0.36) item.difficultyLevel = 'Average';
           else if (P >= 0.16) item.difficultyLevel = 'Difficult';
           else item.difficultyLevel = 'Very Difficult';
 
-          // Compute Discrimination Index if Upper/Lower groups are provided
           if (item.upperGroupCorrect !== undefined && item.lowerGroupCorrect !== undefined) {
-            const groupN = Math.round(N * 0.27) || 1; // Standard 27% upper/lower group sizing
+            const groupN = Math.round(N * 0.27) || 1;
             const D = (item.upperGroupCorrect - item.lowerGroupCorrect) / groupN;
             item.discriminationIndex = D;
 
@@ -89,7 +86,7 @@ export function DepEdItemAnalysisTable({
             DepEd Format Item Analysis Matrix
           </h3>
           <p className="text-xs text-slate-500 font-medium mt-0.5">
-            Input correct response counts to compute item difficulty index ($P$) & discrimination level ($D$). Blank guided placeholders for seasoned teachers.
+            Input correct response counts to compute item difficulty index ($P$) & discrimination level ($D$).
           </p>
         </div>
 
@@ -127,14 +124,13 @@ export function DepEdItemAnalysisTable({
         </div>
       </div>
 
-      {/* Item Analysis Grid */}
+      {/* Item Analysis Grid (WITHOUT Code Column) */}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold border-b border-slate-200">
               <th className="p-2.5 w-12 text-center">Item #</th>
-              <th className="p-2.5 w-28">Code</th>
-              <th className="p-2.5 min-w-[200px]">Competency Description</th>
+              <th className="p-2.5 min-w-[240px]">Competency Description</th>
               <th className="p-2.5 w-28 text-center">Correct Count / Total</th>
               <th className="p-2.5 w-20 text-center">Difficulty Index ($P$)</th>
               <th className="p-2.5 w-24 text-center">Difficulty Level</th>
@@ -145,7 +141,7 @@ export function DepEdItemAnalysisTable({
           <tbody className="divide-y divide-slate-200 text-slate-800">
             {entries.length === 0 ? (
               <tr>
-                <td colSpan={8} className="text-center py-8 text-slate-400 italic text-xs">
+                <td colSpan={7} className="text-center py-8 text-slate-400 italic text-xs">
                   No item analysis entries recorded yet. Click "+ Add Test Item" or "Auto-Sync from TOS Grid" to populate.
                 </td>
               </tr>
@@ -155,7 +151,6 @@ export function DepEdItemAnalysisTable({
                 const isVeryEasy = entry.difficultyLevel === 'Very Easy';
                 const isEasy = entry.difficultyLevel === 'Easy';
                 const isAverage = entry.difficultyLevel === 'Average';
-                const isDifficult = entry.difficultyLevel === 'Difficult' || entry.difficultyLevel === 'Very Difficult';
 
                 const diffBadgeClass = isVeryEasy || isEasy
                   ? 'bg-blue-100 text-blue-800 border-blue-300'
@@ -166,15 +161,6 @@ export function DepEdItemAnalysisTable({
                 return (
                   <tr key={entry.id} className="hover:bg-slate-50 transition-colors">
                     <td className="p-2 text-center font-bold text-slate-600">{idx + 1}</td>
-                    <td className="p-2">
-                      <input
-                        type="text"
-                        placeholder="e.g. M11GM-Ia-1"
-                        value={entry.competencyCode || ''}
-                        onChange={(e) => handleUpdateEntry(entry.id, 'competencyCode', e.target.value)}
-                        className="w-full p-1.5 border border-slate-200 rounded font-mono text-[11px] font-bold text-slate-800 placeholder:text-slate-300"
-                      />
-                    </td>
                     <td className="p-2">
                       <input
                         type="text"

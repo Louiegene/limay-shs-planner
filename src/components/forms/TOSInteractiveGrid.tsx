@@ -16,7 +16,6 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
     const newRow: TOSGridRow = {
       id: crypto.randomUUID(),
       itemNumber: nextNum,
-      competencyCode: '',
       competencyDescription: '',
       hoursTaught: 4,
       weightPercent: 0,
@@ -29,7 +28,7 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
       numberOfItems: 0,
       itemPlacement: ''
     };
-    recalculateGrid([ ...rows, newRow ]);
+    recalculateGrid([...rows, newRow]);
   };
 
   // Delete row
@@ -40,16 +39,13 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
 
   // Helper to recalculate Weights, Number of Items, and Item Placements across the grid
   const recalculateGrid = (currentRows: TOSGridRow[]) => {
-    // 1. Calculate total hours taught across all competencies
     const totalHours = currentRows.reduce((sum, r) => sum + (r.hoursTaught || 0), 0);
 
     let cumulativeItemIndex = 1;
 
     const updatedRows = currentRows.map((r, idx) => {
-      // Auto-compute Weight % = (hoursTaught / totalHours) * 100
       const weight = totalHours > 0 ? ((r.hoursTaught || 0) / totalHours) * 100 : 0;
 
-      // Auto-compute No. of Items = Rem + Und + App + Ana + Eva + Cre
       const itemsCount =
         (r.rem || 0) +
         (r.und || 0) +
@@ -58,7 +54,6 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
         (r.eva || 0) +
         (r.cre || 0);
 
-      // Auto-compute Item Placement string (e.g. "1 - 3" or "4")
       let placement = '';
       if (itemsCount > 0) {
         const start = cumulativeItemIndex;
@@ -67,7 +62,6 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
         cumulativeItemIndex += itemsCount;
       }
 
-      // Determine predominant cognitive level
       let maxCognitive: TOSGridRow['cognitiveLevel'] = 'Understanding';
       const cogs = [
         { level: 'Remembering' as const, count: r.rem || 0 },
@@ -104,14 +98,14 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
     recalculateGrid(updated);
   };
 
-  // Download DepEd TOS CSV Template
+  // Download DepEd TOS CSV Template (WITHOUT Competency Code column)
   const handleDownloadCSVTemplate = () => {
     const csvContent =
-      'Competency Code,Learning Competency Description,Hours Taught,Rem (Remembering),Und (Understanding),App (Applying),Ana (Analyzing),Eva (Evaluating),Cre (Creating)\n' +
-      'M11GM-Ia-1,"Represents real-life situations using functions, including piece-wise functions.",4,1,1,1,1,0,0\n' +
-      'M11GM-Ia-2,"Evaluates functions accurately given specific domain values.",4,1,2,1,0,0,0\n' +
-      'M11GM-Ib-1,"Performs addition, subtraction, multiplication, division, and composition of functions.",6,0,1,2,1,1,0\n' +
-      'M11GM-Ic-1,"Solves rational equations and inequalities using algebraic methods.",6,0,1,1,2,1,0\n';
+      'Learning Competency Description,Hours Taught,Rem (Remembering),Und (Understanding),App (Applying),Ana (Analyzing),Eva (Evaluating),Cre (Creating)\n' +
+      '"Represents real-life situations using functions, including piece-wise functions.",4,1,1,1,1,0,0\n' +
+      '"Evaluates functions accurately given specific domain values.",4,1,2,1,0,0,0\n' +
+      '"Performs addition, subtraction, multiplication, division, and composition of functions.",6,0,1,2,1,1,0\n' +
+      '"Solves rational equations and inequalities using algebraic methods.",6,0,1,1,2,1,0\n';
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -193,13 +187,12 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
       {/* Spreadsheet Grid Table */}
       <div className="overflow-x-auto border border-slate-300 rounded-xl shadow-inner">
         <table className="w-full text-left text-xs border-collapse font-sans">
-          {/* Double-Layered Sticky Matrix Header */}
+          {/* Double-Layered Sticky Matrix Header (WITHOUT Competency Code column) */}
           <thead className="bg-[#2d3748] text-white uppercase text-[10px] font-bold sticky top-0 z-20 shadow">
             {/* Tier 1 Header */}
             <tr>
               <th rowSpan={2} className="p-2 border border-slate-600 text-center w-10">Item #</th>
-              <th rowSpan={2} className="p-2 border border-slate-600 w-28">Code</th>
-              <th rowSpan={2} className="p-2 border border-slate-600 min-w-[220px]">Learning Competency</th>
+              <th rowSpan={2} className="p-2 border border-slate-600 min-w-[240px]">Learning Competency</th>
               <th rowSpan={2} className="p-2 border border-slate-600 w-20 text-center">Hours Taught</th>
               <th rowSpan={2} className="p-2 border border-slate-600 w-20 text-center">Weight (%)</th>
               <th colSpan={6} className="p-2 border border-slate-600 text-center bg-[#1a202c]">
@@ -224,7 +217,7 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
           <tbody className="divide-y divide-slate-300 text-slate-800 bg-white">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={14} className="text-center py-10 text-slate-400 italic text-xs bg-slate-50">
+                <td colSpan={13} className="text-center py-10 text-slate-400 italic text-xs bg-slate-50">
                   No TOS entries. Click <strong>"+ Add Competency"</strong> to manually type your TOS or <strong>"Upload TOS File"</strong> to import CSV.
                 </td>
               </tr>
@@ -233,17 +226,6 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
                 <tr key={row.id} className="hover:bg-[#ebf8ff] transition-colors">
                   {/* Item Number */}
                   <td className="p-2 text-center font-bold text-slate-600 border border-slate-300 bg-slate-50">{idx + 1}</td>
-
-                  {/* Competency Code */}
-                  <td className="p-1.5 border border-slate-300">
-                    <input
-                      type="text"
-                      placeholder="e.g. M11GM-Ia-1"
-                      value={row.competencyCode || ''}
-                      onChange={(e) => handleUpdateField(row.id, 'competencyCode', e.target.value)}
-                      className="w-full p-1 border border-slate-300 rounded font-mono text-[11px] font-bold text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-[#3182ce] focus:ring-1 focus:ring-[#3182ce]"
-                    />
-                  </td>
 
                   {/* Learning Competency Description */}
                   <td className="p-1.5 border border-slate-300">
@@ -275,7 +257,7 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
                     {(row.weightPercent || 0).toFixed(2)}%
                   </td>
 
-                  {/* Cognitive Levels (Rem, Und, App, Ana, Eva, Cre) */}
+                  {/* Cognitive Levels */}
                   <td className="p-1 border border-slate-300 text-center">
                     <input
                       type="number"
@@ -380,7 +362,7 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
             <tfoot className="bg-[#edf2f7] text-slate-900 font-bold border-t-2 border-slate-600 text-xs">
               {/* Row 1: TOTAL */}
               <tr className="border-b border-slate-300">
-                <td colSpan={3} className="p-2.5 text-right uppercase tracking-wider text-slate-800">
+                <td colSpan={2} className="p-2.5 text-right uppercase tracking-wider text-slate-800">
                   TOTAL:
                 </td>
                 <td className="p-2.5 text-center font-mono text-xs">{totalHoursTaught} hrs</td>
@@ -401,7 +383,7 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
 
               {/* Row 2: PERCENTAGE PER COGNITIVE LEVEL */}
               <tr className="text-[10px] text-slate-700 bg-slate-200">
-                <td colSpan={5} className="p-2 text-right uppercase font-bold text-slate-800">
+                <td colSpan={4} className="p-2 text-right uppercase font-bold text-slate-800">
                   PERCENTAGE PER COGNITIVE LEVEL (%):
                 </td>
                 <td className="p-2 text-center font-mono font-bold text-blue-900">{remPct.toFixed(1)}%</td>

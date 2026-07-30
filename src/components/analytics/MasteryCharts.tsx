@@ -96,7 +96,6 @@ export function MasteryCharts({ items, overallMPS }: MasteryChartsProps) {
                 <div key={item.id} className="space-y-1.5">
                   <div className="flex justify-between items-center text-xs font-bold">
                     <span className="text-slate-800 truncate max-w-[75%]" title={item.description}>
-                      <span className="font-mono text-slate-500 mr-2">[{item.code || `COMP-${idx + 1}`}]</span>
                       {item.description}
                     </span>
                     <span className={`font-mono text-xs ${textColor}`}>

@@ -862,8 +862,7 @@ export default function MasteryTrackerPage() {
                       <thead>
                         <tr className="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold border-b border-slate-200">
                           <th className="p-2.5 w-8 text-center">Rank</th>
-                          <th className="p-2.5 w-20">Code</th>
-                          <th className="p-2.5 min-w-[180px]">Learning Competency</th>
+                          <th className="p-2.5 min-w-[220px]">Learning Competency</th>
                           <th className="p-2.5 w-16 text-center">Items</th>
                           <th className="p-2.5 w-24 text-center">Correct / Total</th>
                           <th className="p-2.5 w-16 text-center">MPS (%)</th>
@@ -875,7 +874,7 @@ export default function MasteryTrackerPage() {
                       <tbody className="divide-y divide-gray-200 text-slate-800">
                         {filteredItems.length === 0 ? (
                           <tr>
-                            <td colSpan={9} className="text-center py-8 text-slate-400 italic text-xs">
+                            <td colSpan={8} className="text-center py-8 text-slate-400 italic text-xs">
                               No competencies in matrix yet. Add TOS items in Tab 1 or click "+ Add Competency".
                             </td>
                           </tr>
@@ -885,18 +884,6 @@ export default function MasteryTrackerPage() {
                             return (
                               <tr key={item.id} className="hover:bg-slate-50 transition-colors">
                                 <td className="p-2 text-center font-bold text-slate-500">{item.rank || idx + 1}</td>
-                                <td className="p-2">
-                                  <input
-                                    type="text"
-                                    placeholder="e.g. M11GM-Ia-1"
-                                    value={item.code || ''}
-                                    onChange={(e) => {
-                                      const val = e.target.value;
-                                      setItems(items.map((i) => (i.id === item.id ? { ...i, code: val } : i)));
-                                    }}
-                                    className="w-full p-1 border border-slate-200 rounded font-mono text-[11px] font-bold text-slate-800 placeholder:text-slate-300"
-                                  />
-                                </td>
                                 <td className="p-2">
                                   <input
                                     type="text"

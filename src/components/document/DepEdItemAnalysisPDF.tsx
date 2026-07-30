@@ -58,8 +58,7 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
             <thead>
               <tr className="bg-slate-200 text-slate-900 font-bold border-b border-slate-400 text-center">
                 <th rowSpan={2} className="p-1 border border-slate-400 w-8">#</th>
-                <th rowSpan={2} className="p-1 border border-slate-400 w-20">Code</th>
-                <th rowSpan={2} className="p-1 border border-slate-400 text-left">Learning Competency</th>
+                <th rowSpan={2} className="p-1 border border-slate-400 text-left">Learning Competency Description</th>
                 <th rowSpan={2} className="p-1 border border-slate-400 w-12">Hours</th>
                 <th rowSpan={2} className="p-1 border border-slate-400 w-12">Weight</th>
                 <th colSpan={6} className="p-1 border border-slate-400">Cognitive Process Dimensions</th>
@@ -79,7 +78,6 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
               {tosGrid.map((row, idx) => (
                 <tr key={row.id || idx} className="border-b border-slate-300">
                   <td className="p-1 border border-slate-300 text-center font-bold">{idx + 1}</td>
-                  <td className="p-1 border border-slate-300 font-mono font-semibold">{row.competencyCode || `COMP-${idx + 1}`}</td>
                   <td className="p-1 border border-slate-300">{row.competencyDescription}</td>
                   <td className="p-1 border border-slate-300 text-center">{row.hoursTaught || 0}</td>
                   <td className="p-1 border border-slate-300 text-center font-bold">{(row.weightPercent || 0).toFixed(1)}%</td>
@@ -108,7 +106,6 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
             <thead>
               <tr className="bg-slate-200 text-slate-900 font-bold border-b border-slate-400">
                 <th className="p-1.5 border border-slate-400 text-center w-10">Item #</th>
-                <th className="p-1.5 border border-slate-400 w-24">Code</th>
                 <th className="p-1.5 border border-slate-400">Competency Description</th>
                 <th className="p-1.5 border border-slate-400 w-20 text-center">Correct ($R$)</th>
                 <th className="p-1.5 border border-slate-400 w-20 text-center">Difficulty ($P$)</th>
@@ -120,7 +117,6 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
               {itemAnalysis.map((entry, idx) => (
                 <tr key={entry.id || idx} className="border-b border-slate-300">
                   <td className="p-1.5 border border-slate-300 text-center font-bold">{idx + 1}</td>
-                  <td className="p-1.5 border border-slate-300 font-mono font-semibold">{entry.competencyCode || `COMP-${idx + 1}`}</td>
                   <td className="p-1.5 border border-slate-300">{entry.competencyDescription}</td>
                   <td className="p-1.5 border border-slate-300 text-center font-bold">{entry.correctCount} / {entry.totalStudents || report.totalStudents}</td>
                   <td className="p-1.5 border border-slate-300 text-center font-mono font-bold">{(entry.difficultyIndex * 100).toFixed(1)}%</td>
@@ -146,7 +142,6 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
             <thead>
               <tr className="bg-emerald-100 text-emerald-900 font-bold border-b border-slate-400">
                 <th className="p-1.5 border border-slate-400 w-10 text-center">Rank</th>
-                <th className="p-1.5 border border-slate-400 w-24">Code</th>
                 <th className="p-1.5 border border-slate-400">Learning Competency</th>
                 <th className="p-1.5 border border-slate-400 w-16 text-center">MPS (%)</th>
                 <th className="p-1.5 border border-slate-400 w-44">Enrichment Strategy</th>
@@ -154,12 +149,11 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
             </thead>
             <tbody>
               {mostMastered.length === 0 ? (
-                <tr><td colSpan={5} className="p-2 text-center text-slate-500 italic">No competencies categorized as Most Mastered (MPS ≥ 80%).</td></tr>
+                <tr><td colSpan={4} className="p-2 text-center text-slate-500 italic">No competencies categorized as Most Mastered (MPS ≥ 80%).</td></tr>
               ) : (
                 mostMastered.map((item, idx) => (
                   <tr key={item.id} className="border-b border-slate-300">
                     <td className="p-1.5 border border-slate-300 text-center font-bold">{idx + 1}</td>
-                    <td className="p-1.5 border border-slate-300 font-mono font-semibold">{item.code || `COMP-${idx + 1}`}</td>
                     <td className="p-1.5 border border-slate-300">{item.description}</td>
                     <td className="p-1.5 border border-slate-300 text-center font-bold text-emerald-800">{item.mps.toFixed(1)}%</td>
                     <td className="p-1.5 border border-slate-300">{item.interventionPlan || 'Peer tutoring & extension problem sets'}</td>
@@ -177,7 +171,6 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
             <thead>
               <tr className="bg-rose-100 text-rose-900 font-bold border-b border-slate-400">
                 <th className="p-1.5 border border-slate-400 w-10 text-center">Rank</th>
-                <th className="p-1.5 border border-slate-400 w-24">Code</th>
                 <th className="p-1.5 border border-slate-400">Learning Competency</th>
                 <th className="p-1.5 border border-slate-400 w-16 text-center">MPS (%)</th>
                 <th className="p-1.5 border border-slate-400 w-36">Identified Learning Gap</th>
@@ -186,12 +179,11 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
             </thead>
             <tbody>
               {leastMastered.length === 0 ? (
-                <tr><td colSpan={6} className="p-2 text-center text-slate-500 italic">No competencies categorized as Least Mastered (&lt;75%). Great work!</td></tr>
+                <tr><td colSpan={5} className="p-2 text-center text-slate-500 italic">No competencies categorized as Least Mastered (&lt;75%). Great work!</td></tr>
               ) : (
                 leastMastered.map((item, idx) => (
                   <tr key={item.id} className="border-b border-slate-300">
                     <td className="p-1.5 border border-slate-300 text-center font-bold">{idx + 1}</td>
-                    <td className="p-1.5 border border-slate-300 font-mono font-semibold">{item.code || `COMP-${idx + 1}`}</td>
                     <td className="p-1.5 border border-slate-300">{item.description}</td>
                     <td className="p-1.5 border border-slate-300 text-center font-bold text-rose-800">{item.mps.toFixed(1)}%</td>
                     <td className="p-1.5 border border-slate-300 italic">{item.rootCause || 'Concept difficulty requiring remedial practice'}</td>

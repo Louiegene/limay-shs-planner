@@ -2,108 +2,48 @@ import React from 'react';
 import { CompetencyMasteryReport } from '@/types';
 
 interface MasteryReportPDFProps {
-  report: CompetencyMasteryReport | null;
+  report: CompetencyMasteryReport;
 }
 
 export function MasteryReportPDF({ report }: MasteryReportPDFProps) {
-  if (!report) return null;
-
-  const mostMastered = report.items.filter((i) => i.category === 'most_mastered');
-  const leastMastered = report.items.filter((i) => i.category === 'least_mastered');
-  const averageMastered = report.items.filter((i) => i.category === 'average');
+  const items = report.items || [];
+  const mostMastered = items.filter((i) => i.category === 'most_mastered');
+  const leastMastered = items.filter((i) => i.category === 'least_mastered');
+  const averageMastered = items.filter((i) => i.category === 'average');
 
   return (
-    <div className="pdf-mastery-document bg-white text-black p-8 font-sans max-w-[1000px] mx-auto text-xs leading-relaxed">
-      <style>{`
-        @media print {
-          @page {
-            size: 8.5in 11in;
-            margin: 0.5in;
-          }
-          body {
-            background-color: white !important;
-            color: black !important;
-          }
-          .no-print {
-            display: none !important;
-          }
-        }
-        .deped-table {
-          width: 100%;
-          border-collapse: collapse;
-          margin-top: 10px;
-          margin-bottom: 16px;
-        }
-        .deped-table th, .deped-table td {
-          border: 1px solid #1e293b;
-          padding: 6px 8px;
-          vertical-align: top;
-          font-size: 10px;
-        }
-        .deped-table th {
-          background-color: #f1f5f9;
-          font-weight: bold;
-          text-align: center;
-          text-transform: uppercase;
-        }
-      `}</style>
-
-      {/* DepEd Header */}
-      <div className="text-center border-b-2 border-slate-900 pb-4 mb-4 space-y-1">
-        <div className="flex items-center justify-between px-4">
-          <img src="/assets/lshs-logo.png" alt="DepEd Logo" className="h-14 w-14 object-contain" />
-          <div className="text-center flex-1">
-            <p className="text-[10px] uppercase tracking-widest font-semibold text-slate-600">Republic of the Philippines</p>
-            <h1 className="text-sm font-bold uppercase tracking-wider text-slate-900">Department of Education</h1>
-            <p className="text-[11px] font-medium text-slate-700">Region III – Central Luzon • Division of Bataan</p>
-            <h2 className="text-xs font-bold uppercase tracking-wide text-[#004A83] mt-0.5">
-              LIMAY NATIONAL HIGH SCHOOL – SENIOR HIGH SCHOOL
-            </h2>
-            <p className="text-[9px] text-slate-500 italic">Limay, Bataan</p>
-          </div>
-          <div className="h-14 w-14 flex items-center justify-center font-bold text-[#004A83] border border-[#004A83] rounded-full text-[10px]">
-            L.I.G.H.T.
-          </div>
-        </div>
+    <div className="bg-white text-black p-8 font-sans max-w-[8.5in] mx-auto text-xs leading-normal">
+      {/* DepEd Official Header */}
+      <div className="text-center border-b-2 border-slate-900 pb-3 mb-4 space-y-1">
+        <p className="text-[10px] uppercase font-bold tracking-wider text-slate-700">Republic of the Philippines</p>
+        <p className="text-[12px] uppercase font-extrabold text-slate-900">Department of Education</p>
+        <p className="text-[10px] font-semibold text-slate-700">REGION III – CENTRAL LUZON • DIVISION OF BATAAN</p>
+        <p className="text-[12px] font-black text-[#004A83] uppercase tracking-wide">LIMAY NATIONAL HIGH SCHOOL – SENIOR HIGH SCHOOL</p>
+        <p className="text-[9px] italic text-slate-500">Project L.I.G.H.T. — Lesson Innovation & Generative Hub for Teachers</p>
       </div>
 
-      {/* Title */}
-      <div className="text-center my-4 space-y-1">
-        <h2 className="text-sm font-extrabold uppercase tracking-wide text-slate-900">
-          REPORT ON MOST AND LEAST MASTERED COMPETENCIES
+      {/* Document Title */}
+      <div className="text-center mb-5">
+        <h2 className="text-sm font-black uppercase tracking-wider text-slate-900">
+          REPORT ON LEAST & MOST MASTERED LEARNING COMPETENCIES
         </h2>
-        <p className="text-[10px] font-semibold text-slate-600">
-          S.Y. {report.schoolYear || '2025-2026'} • {report.term.toUpperCase()}
+        <p className="text-[10px] font-bold text-slate-600 uppercase mt-0.5">
+          {report.term} • SY {report.schoolYear}
         </p>
       </div>
 
-      {/* Subject Information Header Box */}
-      <div className="border border-slate-800 rounded p-3 mb-4 bg-slate-50/50 grid grid-cols-2 gap-x-6 gap-y-2 text-[10px]">
+      {/* Metadata Matrix */}
+      <div className="grid grid-cols-2 gap-4 mb-5 border border-slate-300 p-3 rounded bg-slate-50/50 text-[10px]">
         <div>
-          <span className="font-bold text-slate-700">Learning Area / Subject:</span>{' '}
-          <span className="font-semibold text-slate-900">{report.subject}</span>
+          <p><span className="font-bold">Learning Area / Subject:</span> {report.subject}</p>
+          <p><span className="font-bold">Grade Level & Section:</span> {report.gradeLevelSection}</p>
+          <p><span className="font-bold">Track & Strand:</span> {report.trackPathway}</p>
         </div>
         <div>
-          <span className="font-bold text-slate-700">Grade Level & Section:</span>{' '}
-          <span className="font-semibold text-slate-900">{report.gradeLevelSection}</span>
-        </div>
-        <div>
-          <span className="font-bold text-slate-700">Track & Strand:</span>{' '}
-          <span className="font-semibold text-slate-900">{report.trackPathway}</span>
-        </div>
-        <div>
-          <span className="font-bold text-slate-700">Assessment Name:</span>{' '}
-          <span className="font-semibold text-slate-900">{report.examName}</span>
-        </div>
-        <div>
-          <span className="font-bold text-slate-700">Total Test Takers:</span>{' '}
-          <span className="font-semibold text-slate-900">{report.totalStudents} Students</span>
-        </div>
-        <div>
-          <span className="font-bold text-slate-700">Overall Subject MPS:</span>{' '}
-          <span className={`font-bold ${report.overallMPS >= 75 ? 'text-emerald-700' : 'text-rose-700'}`}>
-            {report.overallMPS.toFixed(1)}%
-          </span>
+          <p><span className="font-bold">Assessment Title:</span> {report.examName}</p>
+          <p><span className="font-bold">Subject Teacher:</span> {report.teacherName}</p>
+          <p><span className="font-bold">Total Test Takers:</span> {report.totalStudents} Students</p>
+          <p><span className="font-bold">Overall Subject MPS:</span> <strong className={report.overallMPS >= 75 ? 'text-emerald-800' : 'text-rose-800'}>{report.overallMPS.toFixed(1)}%</strong></p>
         </div>
       </div>
 
@@ -134,13 +74,12 @@ export function MasteryReportPDF({ report }: MasteryReportPDFProps) {
           <table className="deped-table">
             <thead>
               <tr>
-                <th style={{ width: '5%' }}>Rank</th>
-                <th style={{ width: '12%' }}>Code</th>
-                <th style={{ width: '32%' }}>Learning Competency Description</th>
-                <th style={{ width: '11%' }}>Items Placement</th>
-                <th style={{ width: '13%' }}>Correct / Total</th>
-                <th style={{ width: '9%' }}>MPS (%)</th>
-                <th style={{ width: '18%' }}>Enrichment / Maintenance Strategy</th>
+                <th style={{ width: '6%' }}>Rank</th>
+                <th style={{ width: '40%' }}>Learning Competency Description</th>
+                <th style={{ width: '14%' }}>Items Placement</th>
+                <th style={{ width: '16%' }}>Correct / Total</th>
+                <th style={{ width: '10%' }}>MPS (%)</th>
+                <th style={{ width: '14%' }}>Enrichment Strategy</th>
               </tr>
             </thead>
             <tbody>
@@ -149,7 +88,6 @@ export function MasteryReportPDF({ report }: MasteryReportPDFProps) {
                 return (
                   <tr key={item.id}>
                     <td className="text-center font-bold">{idx + 1}</td>
-                    <td className="font-mono text-center font-semibold">{item.code || `COMP-${idx + 1}`}</td>
                     <td>
                       <div>{item.description}</div>
                       {item.cognitiveDomain && (
@@ -161,7 +99,7 @@ export function MasteryReportPDF({ report }: MasteryReportPDFProps) {
                     <td className="text-center font-medium">{item.itemNumbers || `${item.totalItems || 1} Item(s)`}</td>
                     <td className="text-center font-semibold">{item.correctAnswers || 0} / {totalPossible}</td>
                     <td className="text-center font-bold text-emerald-800">{item.mps.toFixed(1)}%</td>
-                    <td>{item.interventionPlan || 'Peer tutoring & advanced enrichment exercises'}</td>
+                    <td>{item.interventionPlan || 'Peer tutoring & extension exercises'}</td>
                   </tr>
                 );
               })}
@@ -181,14 +119,13 @@ export function MasteryReportPDF({ report }: MasteryReportPDFProps) {
           <table className="deped-table">
             <thead>
               <tr>
-                <th style={{ width: '5%' }}>Rank</th>
-                <th style={{ width: '11%' }}>Code</th>
-                <th style={{ width: '27%' }}>Learning Competency Description</th>
-                <th style={{ width: '10%' }}>Items Placement</th>
-                <th style={{ width: '12%' }}>Correct / Total</th>
-                <th style={{ width: '8%' }}>MPS (%)</th>
-                <th style={{ width: '13%' }}>Learning Barrier / Root Cause</th>
-                <th style={{ width: '14%' }}>DepEd Action Plan / Intervention</th>
+                <th style={{ width: '6%' }}>Rank</th>
+                <th style={{ width: '32%' }}>Learning Competency Description</th>
+                <th style={{ width: '12%' }}>Items Placement</th>
+                <th style={{ width: '14%' }}>Correct / Total</th>
+                <th style={{ width: '10%' }}>MPS (%)</th>
+                <th style={{ width: '13%' }}>Identified Learning Gap</th>
+                <th style={{ width: '13%' }}>DepEd Action Plan</th>
               </tr>
             </thead>
             <tbody>
@@ -197,7 +134,6 @@ export function MasteryReportPDF({ report }: MasteryReportPDFProps) {
                 return (
                   <tr key={item.id}>
                     <td className="text-center font-bold">{idx + 1}</td>
-                    <td className="font-mono text-center font-semibold">{item.code || `COMP-${idx + 1}`}</td>
                     <td>
                       <div>{item.description}</div>
                       {item.cognitiveDomain && (
@@ -209,7 +145,7 @@ export function MasteryReportPDF({ report }: MasteryReportPDFProps) {
                     <td className="text-center font-medium">{item.itemNumbers || `${item.totalItems || 1} Item(s)`}</td>
                     <td className="text-center font-semibold">{item.correctAnswers || 0} / {totalPossible}</td>
                     <td className="text-center font-bold text-rose-700">{item.mps.toFixed(1)}%</td>
-                    <td className="italic text-slate-700">{item.rootCause || 'Abstract concept requiring concrete scaffolds & practice'}</td>
+                    <td className="italic text-slate-700">{item.rootCause || 'Concept difficulty requiring practice'}</td>
                     <td className="font-medium text-slate-900">{item.interventionPlan}</td>
                   </tr>
                 );
@@ -244,10 +180,6 @@ export function MasteryReportPDF({ report }: MasteryReportPDFProps) {
           </p>
           <p className="text-slate-500 italic">{report.signatories?.[1]?.title || 'Secondary School Principal IV'}</p>
         </div>
-      </div>
-
-      <div className="mt-8 text-center text-[9px] text-slate-400 italic">
-        Generated via Limay SHS Project L.I.G.H.T. Competency Mastery Tracker • DepEd Order Aligned
       </div>
     </div>
   );
