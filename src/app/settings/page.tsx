@@ -24,11 +24,14 @@ export default function SettingsPage() {
         if (data && data.models) {
           const availableNames = data.models.map((m: any) => m.name);
           const PREFERRED_MODELS = [
+            'models/gemini-flash-latest',
+            'models/gemini-3-flash-preview',
             'models/gemini-2.5-flash',
+            'models/gemini-2.5-pro',
+            'models/gemini-2.5-flash-lite',
             'models/gemini-2.0-flash',
             'models/gemini-1.5-flash',
-            'models/gemini-1.5-pro',
-            'models/gemini-3-flash-preview'
+            'models/gemini-1.5-pro'
           ];
           for (const pref of PREFERRED_MODELS) {
             if (availableNames.includes(pref)) {

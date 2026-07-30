@@ -232,9 +232,13 @@ export default function PresentationPage() {
           const activeModelName = selectedModel || localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
           const modelsToTry = Array.from(new Set([
             activeModelName,
+            'gemini-flash-latest',
+            'gemini-3-flash-preview',
             'gemini-2.5-flash',
-            'gemini-1.5-flash',
+            'gemini-2.5-pro',
+            'gemini-2.5-flash-lite',
             'gemini-2.0-flash',
+            'gemini-1.5-flash',
             'gemini-1.5-pro'
           ]));
 
