@@ -27,7 +27,7 @@ export default function MasteryTrackerPage() {
   const [subject, setSubject] = useState('');
   const [gradeLevelSection, setGradeLevelSection] = useState('');
   const [trackPathway, setTrackPathway] = useState('');
-  const [term, setTerm] = useState('Term 1 (1st Quarter)');
+  const [term, setTerm] = useState('Term 1');
   const [examName, setExamName] = useState('');
   const [schoolYear, setSchoolYear] = useState('2025-2026');
   const [teacherName, setTeacherName] = useState('');
@@ -40,9 +40,26 @@ export default function MasteryTrackerPage() {
   // Modal State
   const [isTOSModalOpen, setIsTOSModalOpen] = useState(false);
 
-  // Signatory states
-  const [headTeacher, setHeadTeacher] = useState('');
-  const [principalName, setPrincipalName] = useState('');
+  // Dynamic Signatories state
+  const [signatories, setSignatories] = useState<SelectedSignatory[]>([
+    { role: 'Prepared by', name: '', title: 'Subject Teacher' },
+    { role: 'Checked & Reviewed by', name: '', title: 'Master Teacher / Dept Head' },
+    { role: 'Approved by', name: '', title: 'School Principal' }
+  ]);
+
+  const handleAddSignatory = () => {
+    setSignatories([...signatories, { role: 'Reviewed by', name: '', title: 'Coordinator' }]);
+  };
+
+  const handleRemoveSignatory = (idx: number) => {
+    setSignatories(signatories.filter((_, i) => i !== idx));
+  };
+
+  const handleUpdateSignatory = (idx: number, field: keyof SelectedSignatory, val: string) => {
+    setSignatories(
+      signatories.map((sig, i) => (i === idx ? { ...sig, [field]: val } : sig))
+    );
+  };
 
   // 1. TOS Grid State (Clean placeholders, no hardcoded sample data)
   const [tosGridRows, setTosGridRows] = useState<TOSGridRow[]>([]);
@@ -385,11 +402,6 @@ export default function MasteryTrackerPage() {
 
   // Save Report to Local Storage
   const handleSaveReport = () => {
-    const signatories: SelectedSignatory[] = [
-      { role: 'Checked by', name: headTeacher.split('/')[0].trim() || 'Master Teacher', title: headTeacher.split('/')[1]?.trim() || 'Master Teacher / Dept Head' },
-      { role: 'Approved by', name: principalName.split('/')[0].trim() || 'School Principal', title: principalName.split('/')[1]?.trim() || 'School Principal IV' }
-    ];
-
     const newReport: CompetencyMasteryReport = {
       id: activeReport?.id || crypto.randomUUID(),
       createdAt: new Date().toISOString(),
@@ -445,10 +457,7 @@ export default function MasteryTrackerPage() {
       itemAnalysisData: itemAnalysisEntries,
       tosGridData: tosGridRows,
       tosFileName,
-      signatories: [
-        { role: 'Checked by', name: headTeacher.split('/')[0].trim() || 'Master Teacher', title: headTeacher.split('/')[1]?.trim() || 'Master Teacher' },
-        { role: 'Approved by', name: principalName.split('/')[0].trim() || 'School Principal', title: principalName.split('/')[1]?.trim() || 'School Principal' }
-      ]
+      signatories
     };
 
     const printWindow = window.open('', '_blank');
@@ -620,11 +629,11 @@ export default function MasteryTrackerPage() {
                     <select
                       value={term}
                       onChange={(e) => setTerm(e.target.value)}
-                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800"
+                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 font-medium"
                     >
-                      <option value="Term 1 (1st Quarter)">Term 1 (1st Quarter)</option>
-                      <option value="Term 2 (2nd Quarter)">Term 2 (2nd Quarter)</option>
-                      <option value="Term 3 (3rd Quarter)">Term 3 (3rd Quarter)</option>
+                      <option value="Term 1">Term 1</option>
+                      <option value="Term 2">Term 2</option>
+                      <option value="Term 3">Term 3</option>
                     </select>
                   </div>
                   <div>
@@ -652,7 +661,7 @@ export default function MasteryTrackerPage() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">Total Test Takers ($N$)</label>
+                    <label className="block font-bold text-gray-700 mb-1">Total Test Takers</label>
                     <input
                       type="number"
                       value={totalStudents}
@@ -673,22 +682,58 @@ export default function MasteryTrackerPage() {
                   </div>
                 </div>
 
-                <div className="pt-2 space-y-2 border-t">
-                  <label className="block font-bold text-gray-700">Signatories (DepEd Approval)</label>
-                  <input
-                    type="text"
-                    value={headTeacher}
-                    onChange={(e) => setHeadTeacher(e.target.value)}
-                    placeholder="e.g. Maria Santos, Ph.D. / Master Teacher I"
-                    className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 text-[11px] placeholder:text-gray-300"
-                  />
-                  <input
-                    type="text"
-                    value={principalName}
-                    onChange={(e) => setPrincipalName(e.target.value)}
-                    placeholder="e.g. Dr. Roberto Garcia / School Principal IV"
-                    className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 text-[11px] placeholder:text-gray-300"
-                  />
+                {/* Dynamic Signatories Section */}
+                <div className="pt-3 space-y-3 border-t">
+                  <div className="flex items-center justify-between">
+                    <label className="block font-bold text-gray-700">Signatories</label>
+                    <button
+                      type="button"
+                      onClick={handleAddSignatory}
+                      className="text-emerald-700 font-bold text-xs flex items-center gap-1 hover:underline cursor-pointer"
+                    >
+                      + Add Signatory
+                    </button>
+                  </div>
+
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {signatories.map((sig, idx) => (
+                      <div key={idx} className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 relative group">
+                        <div className="flex justify-between items-center">
+                          <input
+                            type="text"
+                            placeholder="Role e.g. Prepared by"
+                            value={sig.role}
+                            onChange={(e) => handleUpdateSignatory(idx, 'role', e.target.value)}
+                            className="font-bold text-slate-800 bg-transparent text-[11px] outline-none border-b border-dashed border-slate-300 focus:border-emerald-600 w-[80%]"
+                          />
+                          {signatories.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveSignatory(idx)}
+                              className="text-rose-500 hover:text-rose-700 font-bold text-xs"
+                              title="Remove Signatory"
+                            >
+                              ✕
+                            </button>
+                          )}
+                        </div>
+                        <input
+                          type="text"
+                          placeholder="Name e.g. Juan Dela Cruz"
+                          value={sig.name}
+                          onChange={(e) => handleUpdateSignatory(idx, 'name', e.target.value)}
+                          className="w-full p-1 border border-gray-200 rounded text-xs bg-white text-gray-800"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Title e.g. Master Teacher I"
+                          value={sig.title}
+                          onChange={(e) => handleUpdateSignatory(idx, 'title', e.target.value)}
+                          className="w-full p-1 border border-gray-200 rounded text-[11px] bg-white text-gray-600"
+                        />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>

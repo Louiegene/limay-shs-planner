@@ -196,31 +196,43 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
         </div>
       </div>
 
-      {/* Signatories Block */}
-      <div className="pt-6 border-t border-slate-400 grid grid-cols-3 gap-6 text-[10px]">
-        <div>
-          <p className="text-slate-600 font-medium mb-8">Prepared by:</p>
-          <p className="font-bold uppercase text-slate-900 border-b border-slate-900 pb-0.5 inline-block min-w-[160px]">
-            {report.teacherName || 'Subject Teacher'}
-          </p>
-          <p className="text-slate-500 italic">Subject Teacher</p>
-        </div>
-
-        <div>
-          <p className="text-slate-600 font-medium mb-8">Checked & Reviewed by:</p>
-          <p className="font-bold uppercase text-slate-900 border-b border-slate-900 pb-0.5 inline-block min-w-[160px]">
-            {report.signatories?.[0]?.name || 'Department Head / Master Teacher'}
-          </p>
-          <p className="text-slate-500 italic">{report.signatories?.[0]?.title || 'Master Teacher / SHS Coordinator'}</p>
-        </div>
-
-        <div>
-          <p className="text-slate-600 font-medium mb-8">Approved by:</p>
-          <p className="font-bold uppercase text-slate-900 border-b border-slate-900 pb-0.5 inline-block min-w-[160px]">
-            {report.signatories?.[1]?.name || 'School Principal'}
-          </p>
-          <p className="text-slate-500 italic">{report.signatories?.[1]?.title || 'Secondary School Principal IV'}</p>
-        </div>
+      {/* Dynamic Signatories Block */}
+      <div className="pt-6 border-t border-slate-400 flex flex-wrap justify-between gap-6 text-[10px] page-break-inside-avoid">
+        {(!report.signatories || report.signatories.length === 0) ? (
+          <>
+            <div>
+              <p className="text-slate-600 font-medium mb-8">Prepared by:</p>
+              <p className="font-bold uppercase text-slate-900 border-b border-slate-900 pb-0.5 inline-block min-w-[160px]">
+                {report.teacherName || 'Subject Teacher'}
+              </p>
+              <p className="text-slate-500 italic">Subject Teacher</p>
+            </div>
+            <div>
+              <p className="text-slate-600 font-medium mb-8">Checked & Reviewed by:</p>
+              <p className="font-bold uppercase text-slate-900 border-b border-slate-900 pb-0.5 inline-block min-w-[160px]">
+                Master Teacher / Dept Head
+              </p>
+              <p className="text-slate-500 italic">Master Teacher / SHS Coordinator</p>
+            </div>
+            <div>
+              <p className="text-slate-600 font-medium mb-8">Approved by:</p>
+              <p className="font-bold uppercase text-slate-900 border-b border-slate-900 pb-0.5 inline-block min-w-[160px]">
+                School Principal
+              </p>
+              <p className="text-slate-500 italic">Secondary School Principal IV</p>
+            </div>
+          </>
+        ) : (
+          report.signatories.map((sig, idx) => (
+            <div key={idx} className="min-w-[150px] flex-1">
+              <p className="text-slate-600 font-medium mb-8">{sig.role || 'Signatory'}:</p>
+              <p className="font-bold uppercase text-slate-900 border-b border-slate-900 pb-0.5 inline-block w-full">
+                {sig.name || '—'}
+              </p>
+              <p className="text-slate-500 italic mt-0.5">{sig.title || '—'}</p>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
