@@ -126,10 +126,19 @@ export interface CompetencyMasteryItem {
 export interface TOSGridRow {
   id: string;
   itemNumber: number;
-  competencyCode: string;
+  competencyCode?: string;
   competencyDescription: string;
-  cognitiveLevel: 'Remembering' | 'Understanding' | 'Applying' | 'Analyzing' | 'Evaluating' | 'Creating';
+  hoursTaught?: number;
   weightPercent?: number;
+  rem?: number; // Remembering
+  und?: number; // Understanding
+  app?: number; // Applying
+  ana?: number; // Analyzing
+  eva?: number; // Evaluating
+  cre?: number; // Creating
+  numberOfItems?: number; // Read-only sum of Rem + Und + App + Ana + Eva + Cre
+  itemPlacement?: string; // e.g. "1 - 3" or "1, 2, 3"
+  cognitiveLevel?: 'Remembering' | 'Understanding' | 'Applying' | 'Analyzing' | 'Evaluating' | 'Creating';
 }
 
 export type TOSItem = TOSGridRow;

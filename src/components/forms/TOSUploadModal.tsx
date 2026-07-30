@@ -44,20 +44,32 @@ export function TOSUploadModal({ isOpen, onClose, onImportTOS, totalStudents }: 
         const row = lines[i].split(',').map((c) => c.replace(/^"|"$/g, '').trim());
         if (row.length < 2) continue;
 
-        const itemNum = parseInt(row[0]) || i;
-        const compCode = row.length >= 3 ? row[1] : `COMP-${i}`;
-        const compDesc = row.length >= 3 ? row[2] : row[1];
-        const cogDomain = row.length >= 4 ? row[3] : 'Understanding';
-        const numItems = row.length >= 5 ? parseInt(row[4]) || 1 : 1;
+        const compCode = row[0] || `COMP-${i}`;
+        const compDesc = row.length >= 2 ? row[1] : row[0];
+        const hoursTaught = row.length >= 3 ? parseInt(row[2]) || 4 : 4;
+        const rem = row.length >= 4 ? parseInt(row[3]) || 0 : 0;
+        const und = row.length >= 5 ? parseInt(row[4]) || 0 : 0;
+        const app = row.length >= 6 ? parseInt(row[5]) || 0 : 0;
+        const ana = row.length >= 7 ? parseInt(row[6]) || 0 : 0;
+        const eva = row.length >= 8 ? parseInt(row[7]) || 0 : 0;
+        const cre = row.length >= 9 ? parseInt(row[8]) || 0 : 0;
+
+        const totalItemsInRow = rem + und + app + ana + eva + cre || 1;
 
         tosList.push({
           id: crypto.randomUUID(),
-          itemNumber: itemNum,
+          itemNumber: i,
           competencyCode: compCode,
           competencyDescription: compDesc,
-          cognitiveLevel: (['Remembering', 'Understanding', 'Applying', 'Analyzing', 'Evaluating', 'Creating'].includes(cogDomain)
-            ? cogDomain
-            : 'Understanding') as any
+          hoursTaught,
+          rem,
+          und,
+          app,
+          ana,
+          eva,
+          cre,
+          numberOfItems: totalItemsInRow,
+          cognitiveLevel: rem > 0 ? 'Remembering' : und > 0 ? 'Understanding' : app > 0 ? 'Applying' : ana > 0 ? 'Analyzing' : eva > 0 ? 'Evaluating' : 'Creating'
         });
       }
 

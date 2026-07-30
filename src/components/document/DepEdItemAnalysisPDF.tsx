@@ -48,30 +48,49 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
         </div>
       </div>
 
-      {/* Section 1: Table of Specifications (TOS) Grid */}
+      {/* Section 1: Table of Specifications (TOS) Blueprint */}
       {tosGrid.length > 0 && (
         <div className="mb-6">
           <h3 className="text-xs font-bold uppercase border-b-2 border-slate-800 pb-1 mb-2 text-slate-900">
-            SECTION I: TABLE OF SPECIFICATIONS (TOS) MATRIX
+            SECTION I: TABLE OF SPECIFICATIONS (TOS) BLUEPRINT
           </h3>
-          <table className="w-full text-left border-collapse border border-slate-400 text-[10px]">
+          <table className="w-full text-left border-collapse border border-slate-400 text-[9px]">
             <thead>
-              <tr className="bg-slate-200 text-slate-900 font-bold border-b border-slate-400">
-                <th className="p-1.5 border border-slate-400 text-center w-10">Item #</th>
-                <th className="p-1.5 border border-slate-400 w-24">Code</th>
-                <th className="p-1.5 border border-slate-400">Learning Competency Description</th>
-                <th className="p-1.5 border border-slate-400 w-28 text-center">Cognitive Level</th>
-                <th className="p-1.5 border border-slate-400 w-16 text-center">Weight %</th>
+              <tr className="bg-slate-200 text-slate-900 font-bold border-b border-slate-400 text-center">
+                <th rowSpan={2} className="p-1 border border-slate-400 w-8">#</th>
+                <th rowSpan={2} className="p-1 border border-slate-400 w-20">Code</th>
+                <th rowSpan={2} className="p-1 border border-slate-400 text-left">Learning Competency</th>
+                <th rowSpan={2} className="p-1 border border-slate-400 w-12">Hours</th>
+                <th rowSpan={2} className="p-1 border border-slate-400 w-12">Weight</th>
+                <th colSpan={6} className="p-1 border border-slate-400">Cognitive Process Dimensions</th>
+                <th rowSpan={2} className="p-1 border border-slate-400 w-12">Items</th>
+                <th rowSpan={2} className="p-1 border border-slate-400 w-16">Placement</th>
+              </tr>
+              <tr className="bg-slate-300 text-center text-[8px] font-bold">
+                <th className="p-0.5 border border-slate-400 w-7">Rem</th>
+                <th className="p-0.5 border border-slate-400 w-7">Und</th>
+                <th className="p-0.5 border border-slate-400 w-7">App</th>
+                <th className="p-0.5 border border-slate-400 w-7">Ana</th>
+                <th className="p-0.5 border border-slate-400 w-7">Eva</th>
+                <th className="p-0.5 border border-slate-400 w-7">Cre</th>
               </tr>
             </thead>
             <tbody>
               {tosGrid.map((row, idx) => (
                 <tr key={row.id || idx} className="border-b border-slate-300">
-                  <td className="p-1.5 border border-slate-300 text-center font-bold">{idx + 1}</td>
-                  <td className="p-1.5 border border-slate-300 font-mono font-semibold">{row.competencyCode || `COMP-${idx + 1}`}</td>
-                  <td className="p-1.5 border border-slate-300">{row.competencyDescription}</td>
-                  <td className="p-1.5 border border-slate-300 text-center font-medium">{row.cognitiveLevel}</td>
-                  <td className="p-1.5 border border-slate-300 text-center font-bold">{row.weightPercent || 0}%</td>
+                  <td className="p-1 border border-slate-300 text-center font-bold">{idx + 1}</td>
+                  <td className="p-1 border border-slate-300 font-mono font-semibold">{row.competencyCode || `COMP-${idx + 1}`}</td>
+                  <td className="p-1 border border-slate-300">{row.competencyDescription}</td>
+                  <td className="p-1 border border-slate-300 text-center">{row.hoursTaught || 0}</td>
+                  <td className="p-1 border border-slate-300 text-center font-bold">{(row.weightPercent || 0).toFixed(1)}%</td>
+                  <td className="p-1 border border-slate-300 text-center">{row.rem || 0}</td>
+                  <td className="p-1 border border-slate-300 text-center">{row.und || 0}</td>
+                  <td className="p-1 border border-slate-300 text-center">{row.app || 0}</td>
+                  <td className="p-1 border border-slate-300 text-center">{row.ana || 0}</td>
+                  <td className="p-1 border border-slate-300 text-center">{row.eva || 0}</td>
+                  <td className="p-1 border border-slate-300 text-center">{row.cre || 0}</td>
+                  <td className="p-1 border border-slate-300 text-center font-bold">{row.numberOfItems || 0}</td>
+                  <td className="p-1 border border-slate-300 text-center font-mono">{row.itemPlacement || '—'}</td>
                 </tr>
               ))}
             </tbody>
