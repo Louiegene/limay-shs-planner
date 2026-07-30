@@ -831,7 +831,7 @@ export default function QuizMakerPage() {
         <header className="text-center space-y-2">
           <h1 className="text-3xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-4xl flex items-center justify-center gap-3">
             Project L.I.G.H.T. Assessment Maker
-            <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-250 normal-case tracking-normal">Preview</span>
+            <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-200 normal-case tracking-normal">Preview</span>
           </h1>
           <p className="text-xs font-bold text-gray-400 uppercase tracking-wider -mt-1">
             Lesson Innovation and Generative Hub for Teachers
@@ -840,7 +840,7 @@ export default function QuizMakerPage() {
             An Automated Workflow Co-Pilot for Limay SHS Educators
           </h2>
           <div className="py-1">
-            <span className="text-xs font-bold italic text-amber-800 bg-amber-50 border border-amber-250 px-3 py-1 rounded-full shadow-sm">
+            <span className="text-xs font-bold italic text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full shadow-sm">
               Less time prepping, more time teaching.
             </span>
           </div>
@@ -976,7 +976,7 @@ export default function QuizMakerPage() {
                 <div>
                   <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">TOS Mode</label>
                   <select
-                    className="w-full bg-slate-50 border border-slate-250 border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-bold text-emerald-800"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-bold text-emerald-800"
                     value={tosMode}
                     onChange={(e) => {
                       const mode = e.target.value as any;
@@ -993,7 +993,7 @@ export default function QuizMakerPage() {
                 </div>
 
                 {tosMode === 'upload' && (
-                  <div className="border border-slate-250 border-emerald-100 p-3.5 rounded-xl bg-slate-50/50 space-y-3">
+                  <div className="border border-emerald-100 p-3.5 rounded-xl bg-slate-50/50 space-y-3">
                     <div className="flex justify-between items-center border-b border-slate-200 pb-1.5">
                       <span className="text-[10px] font-extrabold text-slate-500 uppercase">TOS CSV File</span>
                       <button

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getGeminiModel } from '@/lib/gemini';
 import { supabase } from '@/lib/supabase';
+import { safeParseJson } from '@/lib/utils';
 
 export async function POST(req: NextRequest) {
   try {
@@ -63,23 +64,24 @@ export async function POST(req: NextRequest) {
     ]);
 
     const responseText = result.response.text();
-    
-    // Clean JSON response (Gemini sometimes adds markdown backticks)
-    const jsonString = responseText.replace(/```json|```/g, '').trim();
-    const extractedData = JSON.parse(jsonString);
+    const extractedData = safeParseJson(responseText);
 
-    // Save to Supabase
-    const { error: dbError } = await supabase
-      .from('curriculums')
-      .upsert(
-        { 
-          subject_name: subject, 
-          extracted_data: extractedData 
-        }, 
-        { onConflict: 'subject_name' }
-      );
-
-    if (dbError) throw dbError;
+    // Save to Supabase if configured
+    try {
+      if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+        await supabase
+          .from('curriculums')
+          .upsert(
+            { 
+              subject_name: subject, 
+              extracted_data: extractedData 
+            }, 
+            { onConflict: 'subject_name' }
+          );
+      }
+    } catch (dbError) {
+      console.warn('Supabase save skipped or encountered error:', dbError);
+    }
 
     return NextResponse.json({ success: true, data: extractedData });
 

@@ -681,7 +681,7 @@ export default function PresentationPage() {
         <header className="text-center space-y-3">
           <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl flex items-center justify-center gap-3">
             Project L.I.G.H.T. Presentation Creator
-            <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-250 normal-case tracking-normal">Preview</span>
+            <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-200 normal-case tracking-normal">Preview</span>
           </h1>
           <p className="text-xs font-bold text-gray-400 uppercase tracking-wider -mt-1">
             Lesson Innovation and Generative Hub for Teachers
@@ -690,7 +690,7 @@ export default function PresentationPage() {
             An Automated Workflow Co-Pilot for Limay SHS Educators
           </h2>
           <div className="py-1">
-            <span className="text-xs font-bold italic text-amber-800 bg-amber-50 border border-amber-250 px-3 py-1 rounded-full shadow-sm">
+            <span className="text-xs font-bold italic text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full shadow-sm">
               Less time prepping, more time teaching.
             </span>
           </div>

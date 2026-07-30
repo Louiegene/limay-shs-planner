@@ -457,7 +457,7 @@ export default function ActivitySheetsPage() {
         <header className="text-center space-y-3">
           <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl flex items-center justify-center gap-3">
             Project L.I.G.H.T. Worksheet Maker
-            <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-250 normal-case tracking-normal">Preview</span>
+            <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-200 normal-case tracking-normal">Preview</span>
           </h1>
           <p className="text-xs font-bold text-gray-400 uppercase tracking-wider -mt-1">
             Lesson Innovation and Generative Hub for Teachers
@@ -466,7 +466,7 @@ export default function ActivitySheetsPage() {
             An Automated Workflow Co-Pilot for Limay SHS Educators
           </h2>
           <div className="py-1">
-            <span className="text-xs font-bold italic text-amber-800 bg-amber-50 border border-amber-250 px-3 py-1 rounded-full shadow-sm">
+            <span className="text-xs font-bold italic text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full shadow-sm">
               Less time prepping, more time teaching.
             </span>
           </div>
@@ -481,7 +481,7 @@ export default function ActivitySheetsPage() {
           <div className="flex items-center gap-2 text-[#004A83] font-bold uppercase tracking-wider text-[11px]">
             <span className="flex h-2 w-2 relative">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-505"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
             </span>
             New Feature: Direct PDF Processing & Live Document Previews
           </div>
@@ -616,7 +616,7 @@ export default function ActivitySheetsPage() {
 
                   {/* Quiz Configuration (Conditional) */}
                   {sheetType === 'quiz' && (
-                    <div className="space-y-3 p-3 bg-slate-50 rounded-lg border border-gray-150 animate-fadeIn">
+                    <div className="space-y-3 p-3 bg-slate-50 rounded-lg border border-gray-200 animate-fadeIn">
                       <h4 className="text-[11px] font-bold text-gray-700 uppercase tracking-wide">Quiz Settings</h4>
                       
                       <div className="space-y-1">

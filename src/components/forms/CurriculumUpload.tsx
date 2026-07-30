@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { safeParseJson } from '@/lib/utils';
 
 interface CurriculumUploaderProps {
   onUploadComplete?: () => void;
@@ -362,8 +363,7 @@ export default function CurriculumUploader({
       if (isCancelledRef.current) return;
 
       const responseText = result.response.text();
-      const cleanJson = responseText.replace(/```json|```/g, '').trim();
-      const extractedData = JSON.parse(cleanJson);
+      const extractedData = safeParseJson(responseText);
 
       // Enforce 3-term constraint: merge any generated Term 4 into Term 3
       if (extractedData.terms && extractedData.terms.length > 0) {

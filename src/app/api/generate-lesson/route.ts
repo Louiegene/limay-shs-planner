@@ -1,29 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getGeminiModel } from '@/lib/gemini';
 import { supabase } from '@/lib/supabase';
+import { safeParseJson } from '@/lib/utils';
+
 export async function POST(req: NextRequest) {
   try {
     const { subject, term, week, signatories } = await req.json();
 
-    // 1. Fetch the extracted curriculum context from Supabase
-    const { data: curriculum, error: dbError } = await supabase
-      .from('curriculums')
-      .select('extracted_data')
-      .eq('subject_name', subject)
-      .single();
-
-    if (dbError || !curriculum) {
-      return NextResponse.json({ error: 'Curriculum guide not found for this subject' }, { status: 404 });
+    let curriculumData: any = null;
+    try {
+      if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+        const { data } = await supabase
+          .from('curriculums')
+          .select('extracted_data')
+          .eq('subject_name', subject)
+          .single();
+        if (data) curriculumData = data.extracted_data;
+      }
+    } catch (e) {
+      console.warn('Supabase fetch skipped or failed:', e);
     }
 
     // 2. Find the specific competencies for the selected Term and Week
-    const relevantWeek = curriculum.extracted_data.terms
-      .find((t: any) => t.term === term)
+    const relevantWeek = curriculumData?.terms
+      ?.find((t: any) => t.term === term)
       ?.weeks.find((w: any) => w.week === Number(week));
 
-    if (!relevantWeek) {
-      return NextResponse.json({ error: 'Competencies not found for selected week' }, { status: 404 });
-    }
+    const competencies = relevantWeek?.competencies || [`General topics for ${subject} ${term} Week ${week}`];
 
     // 3. Prompt Gemini to generate the lesson plan using this context
     const model = getGeminiModel();
@@ -34,7 +37,7 @@ export async function POST(req: NextRequest) {
       Subject: ${subject}
       Term: ${term}
       Week: ${week}
-      Target Competencies: ${relevantWeek.competencies.join(', ')}
+      Target Competencies: ${competencies.join(', ')}
 
       Return ONLY a JSON object with this exact structure based on the new DepEd 3-term template:
       {
@@ -52,7 +55,7 @@ export async function POST(req: NextRequest) {
           "intentions_block": "Explicit overarching educational target that learners must master by the end of the lesson block. Keep definitions clear, simple, and aligned with competencies.",
           "learner_centric_context_reminder": "Designers must understand the learners' evolving local context and design around it to ensure lessons connect natively with their daily lived realities.",
           "curriculum_standards": {
-            "learning_competency": ${JSON.stringify(relevantWeek.competencies.join(', '))},
+            "learning_competency": ${JSON.stringify(competencies.join(', '))},
             "content_standard": "Aligned content standards expectations",
             "performance_standard": "Aligned performance standards expectations"
           }
@@ -136,28 +139,30 @@ export async function POST(req: NextRequest) {
 
     const result = await model.generateContent(prompt);
     const responseText = result.response.text();
-    const jsonString = responseText.replace(/```json|```/g, '').trim();
-    const lessonPlan = JSON.parse(jsonString);
+    const lessonPlan = safeParseJson(responseText);
 
-    // 4. Save to database
-    const { data: savedPlan, error: saveError } = await supabase
-      .from('lesson_plans')
-      .insert([
-        {
-          subject,
-          term,
-          week: Number(week),
-          content: lessonPlan,
-          signatories,
-          status: 'draft'
-        }
-      ])
-      .select()
-      .single();
-
-    if (saveError) {
-      console.error('Error saving lesson plan:', saveError);
-      // We still return the lesson plan so the user can see it, even if save fails
+    // 4. Save to database if configured
+    let savedPlan: any = null;
+    try {
+      if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+        const { data } = await supabase
+          .from('lesson_plans')
+          .insert([
+            {
+              subject,
+              term,
+              week: Number(week),
+              content: lessonPlan,
+              signatories,
+              status: 'draft'
+            }
+          ])
+          .select()
+          .single();
+        savedPlan = data;
+      }
+    } catch (saveErr) {
+      console.warn('Supabase plan save skipped or encountered error:', saveErr);
     }
 
     return NextResponse.json({ success: true, lessonPlan, id: savedPlan?.id });

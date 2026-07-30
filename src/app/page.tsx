@@ -8,6 +8,7 @@ export default function Home() {
   const [savedPlans, setSavedPlans] = useState<any[]>([]);
   const [savedExams, setSavedExams] = useState<any[]>([]);
   const [savedCurriculums, setSavedCurriculums] = useState<any[]>([]);
+  const [savedMasteryReports, setSavedMasteryReports] = useState<any[]>([]);
   const [globalKey, setGlobalKey] = useState('');
   const [hasKey, setHasKey] = useState(false);
   const [showApiKeyModal, setShowApiKeyModal] = useState(false);
@@ -45,7 +46,17 @@ export default function Home() {
       const curriculums = JSON.parse(localStorage.getItem('extracted_curriculums') || '[]');
       setSavedCurriculums(curriculums);
     } catch(e) {}
+    try {
+      const masteries = JSON.parse(localStorage.getItem('mastery_reports') || '[]');
+      setSavedMasteryReports(masteries);
+    } catch(e) {}
   }, []);
+
+  const handleDeleteMasteryReport = (id: string) => {
+    const updated = savedMasteryReports.filter(m => m.id !== id);
+    setSavedMasteryReports(updated);
+    localStorage.setItem('mastery_reports', JSON.stringify(updated));
+  };
 
   const handleDeletePlan = (id: string) => {
     const updated = savedPlans.filter(p => p.id !== id);
@@ -93,7 +104,7 @@ export default function Home() {
             An Automated Workflow Co-Pilot for Limay SHS Educators
           </h2>
           <div className="py-2">
-            <span className="text-xs font-bold italic text-amber-800 bg-amber-50 border border-amber-250 px-3 py-1 rounded-full shadow-sm">
+            <span className="text-xs font-bold italic text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full shadow-sm">
               Less time prepping, more time teaching.
             </span>
           </div>
@@ -146,7 +157,7 @@ export default function Home() {
               {hasKey ? (
                 <span className="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-emerald-300">Active</span>
               ) : (
-                <span className="bg-amber-105 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-amber-300 animate-pulse">Required</span>
+                <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-amber-300 animate-pulse">Required</span>
               )}
             </h3>
             <p className="text-[11px] text-gray-500 font-medium leading-relaxed">
@@ -180,7 +191,7 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto w-full pt-4">
           <Link
             href="/generator"
-            className="group p-8 bg-white rounded-2xl shadow-sm border border-gray-200/80 hover:border-emerald-350 hover:shadow-xl transition-all hover:-translate-y-1 text-left space-y-4"
+            className="group p-8 bg-white rounded-2xl shadow-sm border border-gray-200/80 hover:border-emerald-300 hover:shadow-xl transition-all hover:-translate-y-1 text-left space-y-4"
           >
             <div className="h-12 w-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 group-hover:bg-[#004A83] group-hover:text-white transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
@@ -219,7 +230,7 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-2">
               <h2 className="text-2xl font-bold text-gray-800">Create Presentation</h2>
-              <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-250">Preview</span>
+              <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-200">Preview</span>
             </div>
             <p className="text-gray-500 text-sm leading-relaxed">
               Draft structured slide decks and presentation guides from your lessons to minimize preparation stress. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development; may generate inaccurate output)</span>
@@ -237,7 +248,7 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-2">
               <h2 className="text-2xl font-bold text-gray-800">Create Activity Sheets</h2>
-              <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-250">Preview</span>
+              <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-200">Preview</span>
             </div>
             <p className="text-gray-500 text-sm leading-relaxed">
               Co-piloting student activities. Focus on interaction while L.I.G.H.T. structures activity sheets and tasks. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development; may generate inaccurate output)</span>
@@ -255,10 +266,28 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-2">
               <h2 className="text-2xl font-bold text-gray-800">Quiz & Exam Maker</h2>
-              <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-250">Preview</span>
+              <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-200">Preview</span>
             </div>
             <p className="text-gray-500 text-sm leading-relaxed">
               Creating assessments tailored for your students. Draft tests, exams, and matching TOS tables. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development; may generate inaccurate output)</span>
+            </p>
+          </Link>
+
+          <Link
+            href="/mastery-tracker"
+            className="group p-8 bg-white rounded-2xl shadow-sm border border-gray-200/80 hover:border-emerald-400 hover:shadow-xl transition-all hover:-translate-y-1 text-left space-y-4"
+          >
+            <div className="h-12 w-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-700 group-hover:bg-emerald-700 group-hover:text-white transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m-9-6h9.75M9.75 9l3 3m0 0 3-3m-3 3V6" />
+              </svg>
+            </div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-2xl font-bold text-gray-800">Least & Most Mastered</h2>
+              <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-300">New Feature</span>
+            </div>
+            <p className="text-gray-500 text-sm leading-relaxed">
+              Track student MPS, identify least & most mastered competencies, and generate DepEd-aligned intervention action plans.
             </p>
           </Link>
         </div>
@@ -272,7 +301,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Column 1: Saved Lesson Plans */}
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-emerald-800 border-b border-emerald-50 pb-2">
@@ -384,7 +413,7 @@ export default function Home() {
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                 </svg>
-                <h3 className="text-xs font-bold uppercase tracking-wider">Ingested Curriculum Guides ({savedCurriculums.length})</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider">Curriculum Guides ({savedCurriculums.length})</h3>
               </div>
               {savedCurriculums.length === 0 ? (
                 <p className="text-[11px] text-gray-400 italic">No curriculum guides uploaded.</p>
@@ -395,8 +424,8 @@ export default function Home() {
                     return (
                       <div key={idx} className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 flex items-center justify-between text-[11px]">
                         <div className="space-y-0.5 truncate mr-2">
-                          <span className="font-semibold text-gray-800 block truncate">{curr.learningArea || 'Curriculum Guide'}</span>
-                          <span className="text-[10px] text-gray-500 font-medium">Grade {curr.gradeLevel} • {curr.competencies?.length || 0} competencies</span>
+                          <span className="font-semibold text-gray-800 block truncate">{curr.learningArea || curr.subject_name || 'Curriculum Guide'}</span>
+                          <span className="text-[10px] text-gray-500 font-medium">BOW Guide</span>
                         </div>
                         <div className="flex gap-1 shrink-0">
                           <Link 
@@ -421,6 +450,50 @@ export default function Home() {
                       </div>
                     );
                   })}
+                </div>
+              )}
+            </div>
+
+            {/* Column 4: Saved Mastery Reports */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-emerald-900 border-b border-emerald-100 pb-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m-9-6h9.75M9.75 9l3 3m0 0 3-3m-3 3V6" />
+                </svg>
+                <h3 className="text-xs font-bold uppercase tracking-wider">Mastery Reports ({savedMasteryReports.length})</h3>
+              </div>
+              {savedMasteryReports.length === 0 ? (
+                <p className="text-[11px] text-gray-400 italic">No mastery reports saved yet.</p>
+              ) : (
+                <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  {savedMasteryReports.map((rep) => (
+                    <div key={rep.id} className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 flex items-center justify-between text-[11px]">
+                      <div className="space-y-0.5 truncate mr-2">
+                        <span className="font-semibold text-gray-800 block truncate">{rep.subject}</span>
+                        <span className="text-[10px] text-gray-500 font-medium">MPS: <strong className="text-emerald-700">{rep.overallMPS?.toFixed(1)}%</strong> • {rep.term}</span>
+                      </div>
+                      <div className="flex gap-1 shrink-0">
+                        <Link 
+                          href="/mastery-tracker" 
+                          className="bg-white hover:bg-slate-100 text-slate-700 font-bold p-1 rounded border border-slate-200 transition-colors flex items-center justify-center w-6 h-6"
+                          title="Open Mastery Tracker"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                          </svg>
+                        </Link>
+                        <button
+                          onClick={() => handleDeleteMasteryReport(rep.id)}
+                          className="bg-red-50 hover:bg-red-100 text-red-650 p-1 rounded border border-red-200 transition-colors cursor-pointer flex items-center justify-center w-6 h-6"
+                          title="Delete Report"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

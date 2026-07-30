@@ -103,3 +103,35 @@ export interface AppSettings {
   key: string;
   value: any;
 }
+
+export interface CompetencyMasteryItem {
+  id: string;
+  code?: string;
+  description: string;
+  totalStudentsTested: number;
+  studentsPassed: number;
+  mps: number; // Mean Percentage Score
+  category: 'most_mastered' | 'least_mastered' | 'average';
+  rank?: number;
+  rootCause?: string; // Identified Learning Gap / Barrier
+  interventionPlan: string; // DepEd Remediation Strategy or Enrichment Plan
+  timeframe?: string; // e.g. "Week 5-6 Remediation Block"
+  targetOutput?: string; // e.g. "90% score improvement on re-test"
+}
+
+export interface CompetencyMasteryReport {
+  id: string;
+  createdAt: string;
+  subject: string;
+  gradeLevelSection: string;
+  trackPathway: string;
+  term: string; // e.g. "Term 1" or "1st Quarter"
+  examName: string; // e.g. "Summative Assessment 1"
+  schoolYear: string;
+  teacherName: string;
+  totalStudents: number;
+  overallMPS: number;
+  items: CompetencyMasteryItem[];
+  signatories?: SelectedSignatory[];
+}
+

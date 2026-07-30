@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { safeParseJson } from '@/lib/utils';
 
 interface Curriculum {
   subject_name: string;
@@ -557,8 +558,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       if (!result) throw lastError || new Error('All models failed');
 
       const responseText = result.response.text();
-      const cleanJson = responseText.replace(/```json|```/g, '').trim();
-      const extracted = JSON.parse(cleanJson);
+      const extracted = safeParseJson(responseText);
 
       if (extracted.learningCompetency) setLearningCompetency(extracted.learningCompetency);
       if (extracted.contentStandards) setContentStandards(extracted.contentStandards);
@@ -842,8 +842,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       if (!result) throw lastError || new Error('All models failed');
 
       const responseText = result.response.text();
-      const cleanJson = responseText.replace(/```json|```/g, '').trim();
-      const lessonPlan = JSON.parse(cleanJson);
+      const lessonPlan = safeParseJson(responseText);
 
       setProgressPercentage(100);
       
