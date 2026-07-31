@@ -384,10 +384,11 @@ export default function QuizMakerPage() {
         - Distribute difficulty so that students are forced to think critically.
         
         CRITICAL EXAM CREDIBILITY & PSYCHOMETRIC QUALITY RULES:
-        - **Balanced Answer Distribution:** The correct keys (A, B, C, D) must be distributed evenly and randomly (e.g., approximately equal occurrences of A, B, C, and D). Do NOT bias the answer key toward B or C.
-        - **Length Homogeneity:** The correct option must NOT be noticeably longer, more detailed, or more complex than the distractors. Test-wise students immediately guess long answers. Distractors must be of similar length, grammar, and detail.
-        - **Plausible Distractors:** Distractors must be logical, grammatically correct, and represent common learner misconceptions. Avoid obviously wrong options.
-        - **No clues:** The stem of one question must not hint at the answer to another.
+        - **Strictly Balanced Answer Key Distribution:** The correct answer options (A, B, C, D) MUST be distributed equally and randomly across all test items (e.g., for a 20-item test, produce exactly ~5 As, ~5 Bs, ~5 Cs, and ~5 Ds). Do NOT cluster answers or bias the answer key toward B or C.
+        - **Prevent Easy-to-Guess Answers & Option Homogeneity:**
+          - The correct option MUST NOT be noticeably longer, more detailed, or more complex than the distractors. Test-wise students immediately pick long options. Ensure all 4 choices (A, B, C, D) are of similar length, grammar, and detail level.
+          - Distractors must be highly plausible, logical, and target realistic student misconceptions. Avoid obviously wrong options.
+          - No stem clues across questions.
         
         Structure your output PRECISELY following this Document Design Blueprint layout structure:
         
@@ -412,8 +413,13 @@ export default function QuizMakerPage() {
         Render a markdown table mapping the competencies strictly using this exact 11-column DepEd blueprint:
         | Learning Competency | Hours Taught | Weight (%) | Rem | Und | App | Ana | Eva | Cre | No. of Items | Item Placement |
         | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-        | [Competency description] | 4 | 20.00% | 1 | 1 | 1 | 1 | 0 | 0 | 4 | 1 - 4 |
+        | [Competency 1 description] | 4 | 20.00% | 1 | 1 | 1 | 1 | 0 | 0 | 4 | 1, 4, 7, 12 |
+        | [Competency 2 description] | 4 | 20.00% | 1 | 1 | 1 | 1 | 0 | 0 | 4 | 2, 5, 8, 11 |
         | **TOTAL** | **20** | **100%** | **4** | **4** | **4** | **4** | **2** | **2** | **${quizItems}** | **1 - ${quizItems}** |
+
+        CRITICAL TOS ITEM PLACEMENT RULES:
+        1. **Scattered & Realistic Distribution**: Do NOT use plain sequential blocks (like 1-4, 5-8). Instead, distribute the question item numbers in a scattered, realistic order across competencies (e.g. "1, 4, 7, 12" for Competency 1; "2, 5, 8, 11" for Competency 2; "3, 6, 9, 10, 13" for Competency 3).
+        2. **Strict Question Synchronization**: The item placement numbers listed in the TOS table MUST match the exact question numbers created in the Questions Section! If Item Placement for a competency lists "1, 4, 7", then Question 1, Question 4, and Question 7 in the test paper MUST directly assess that specific competency.
 
         ---
         ` : ''}
@@ -1804,6 +1810,13 @@ function parseMarkdownToHtml(markdown: string): string {
 
   // 5. Headers & Institutional Metadata
   html = html.replace(/^# (.*$)/gim, '<h1 class="print-title" style="font-size: 13pt; font-weight: 900; text-align: center; margin-top: 10px; margin-bottom: 2px; text-transform: uppercase; color: #0f172a;">$1</h1>');
+
+  // Center-align Institutional Header lines (DEPARTMENT OF EDUCATION, REGION, DIVISION, SCHOOL, EXAM TITLE)
+  html = html.replace(/^## (DEPARTMENT OF EDUCATION.*$)/gim, '<h2 class="print-inst-header" style="font-size: 11pt; font-weight: 800; text-align: center; margin-top: 2px; margin-bottom: 2px; text-transform: uppercase; color: #0f172a; border: none; padding: 0;">$1</h2>');
+  html = html.replace(/^### (REGION.*|SCHOOLS DIVISION.*|LIMAY SENIOR HIGH SCHOOL.*)$/gim, '<h3 class="print-inst-subheader" style="font-size: 10pt; font-weight: bold; text-align: center; margin-top: 2px; margin-bottom: 2px; text-transform: uppercase; color: #1e293b;">$1</h3>');
+  html = html.replace(/^#### (.*EXAMINATION.*|.*QUIZ.*|.*TEST.*|.*ASSESSMENT.*)$/gim, '<h4 class="print-inst-title" style="font-size: 11pt; font-weight: 900; text-align: center; margin-top: 6px; margin-bottom: 4px; text-transform: uppercase; color: #0f172a;">$1</h4>');
+
+  // General Section Headers (TABLE OF SPECIFICATIONS, QUESTIONS SECTION, ANSWER KEY)
   html = html.replace(/^## (.*$)/gim, '<h2 class="print-section" style="font-size: 11pt; font-weight: bold; border-bottom: 2px solid #0f172a; padding-bottom: 4px; margin-top: 20px; margin-bottom: 10px; text-transform: uppercase; color: #0f172a;">$1</h2>');
   html = html.replace(/^### (.*$)/gim, '<h3 class="print-subtitle" style="font-size: 10pt; font-weight: bold; margin-top: 12px; margin-bottom: 4px; color: #1e293b;">$1</h3>');
   html = html.replace(/^#### (.*$)/gim, '<h4 class="print-subsubtitle" style="font-size: 9.5pt; font-weight: bold; margin-top: 8px; margin-bottom: 2px;">$1</h4>');
