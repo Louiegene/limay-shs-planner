@@ -2003,7 +2003,7 @@ function buildHtmlTable(rows: string[]): string {
       if (val > 0) {
         return `<td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 800; background-color: #f1f5f9; color: #0f172a;">${val}</td>`;
       }
-      return `<td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; color: #94a3b8;">0</td>`;
+      return `<td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; color: #64748b; font-weight: 500;">0</td>`;
     };
 
     tosHtml += `
@@ -2049,7 +2049,7 @@ function buildHtmlTable(rows: string[]): string {
   const pctCre = sumItems > 0 ? ((sumCre / sumItems) * 100).toFixed(1) : '0';
 
   tosHtml += `
-      <tr style="background-color: #f8fafc; font-size: 8pt; color: #475569; border-top: 1px solid #cbd5e1;">
+      <tr style="background-color: #f8fafc; font-size: 8pt; color: #0f172a; border-top: 1px solid #cbd5e1;">
         <td style="border: 1px solid #cbd5e1; padding: 6px 10px; text-align: right; font-weight: bold; text-transform: uppercase;">% PER COGNITIVE LEVEL</td>
         <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center;">-</td>
         <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center;">-</td>
@@ -2059,7 +2059,7 @@ function buildHtmlTable(rows: string[]): string {
         <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 700;">${pctAna}%</td>
         <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 700;">${pctEva}%</td>
         <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 700;">${pctCre}%</td>
-        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 700; background-color: #edf2f7;">100%</td>
+        <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center; font-weight: 700; background-color: #e2e8f0;">100%</td>
         <td style="border: 1px solid #cbd5e1; padding: 6px; text-align: center;">-</td>
       </tr>
     </tbody>
