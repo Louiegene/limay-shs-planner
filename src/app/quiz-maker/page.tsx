@@ -632,7 +632,11 @@ export default function QuizMakerPage() {
       return;
     }
 
-    const htmlContent = parseMarkdownToHtml(generatedContent);
+    const isPrintingTOS = activePreviewTab === 'tos';
+    const paperSizeCss = isPrintingTOS ? 'size: 13in 8.5in;' : 'size: 8.5in 13in;';
+    const parsed = splitTOSAndExam(generatedContent);
+    const contentToPrint = isPrintingTOS ? parsed.tos : parsed.exam;
+    const htmlContent = parseMarkdownToHtml(contentToPrint || generatedContent);
 
     // Capture stylesheet links
     let stylesHtml = '';
@@ -645,11 +649,11 @@ export default function QuizMakerPage() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>${quizTitle || 'Exam'}</title>
+          <title>${quizTitle || 'Exam'}${isPrintingTOS ? ' - TOS' : ''}</title>
           ${stylesHtml}
           <style>
             @page {
-              size: portrait;
+              ${paperSizeCss}
               margin: 0.4in;
             }
             @media print {
@@ -1675,59 +1679,73 @@ function splitTOSAndExam(content: string): { tos: string; exam: string } {
   const lines = content.split('\n');
   const tosLines: string[] = [];
   const examLines: string[] = [];
-  let inTOS = false;
-  
-  // Extract school header to duplicate at top of TOS
   const schoolHeader: string[] = [];
+  
+  let inTOSSection = false;
   let collectingHeader = true;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmed = line.trim();
+    const upper = trimmed.toUpperCase();
 
-    // Check if we hit the table
-    if (trimmed.startsWith('|') && (trimmed.toLowerCase().includes('learning competency') || trimmed.toLowerCase().includes('competency') || inTOS)) {
-      if (collectingHeader) {
+    // Check if we hit student details or questions or TOS heading
+    if (collectingHeader) {
+      if (
+        upper.includes('STUDENT NAME') ||
+        upper.includes('GENERAL DIRECTIONS') ||
+        upper.includes('TABLE OF SPECIFICATIONS') ||
+        (trimmed.startsWith('|') && upper.includes('COMPETENCY'))
+      ) {
         collectingHeader = false;
+      } else {
+        schoolHeader.push(line);
       }
-      inTOS = true;
-      tosLines.push(line);
-      continue;
     }
 
-    if (inTOS && !trimmed.startsWith('|') && trimmed !== '') {
-      inTOS = false; // We exited the table
+    // Detect TOS Section start
+    if (
+      upper.includes('TABLE OF SPECIFICATIONS') ||
+      (trimmed.startsWith('|') && (upper.includes('LEARNING COMPETENCY') || upper.includes('COGNITIVE') || upper.includes('HOURS TAUGHT')))
+    ) {
+      inTOSSection = true;
     }
 
-    if (collectingHeader && (
-      trimmed.startsWith('#') || 
-      trimmed.startsWith('---') || 
-      trimmed.toUpperCase().includes('REPUBLIC') || 
-      trimmed.toUpperCase().includes('DEPARTMENT') || 
-      trimmed.toUpperCase().includes('REGION') || 
-      trimmed.toUpperCase().includes('SCHOOLS DIVISION') || 
-      trimmed.toUpperCase().includes('SENIOR HIGH') || 
-      trimmed.includes('Limay, Bataan')
-    )) {
-      schoolHeader.push(line);
-    }
-
-    if (!inTOS) {
+    if (inTOSSection) {
+      // Detect end of TOS section (start of questions section or answer key)
+      if (
+        upper.includes('QUESTIONS SECTION') ||
+        upper.includes('ANSWER KEY') ||
+        trimmed.startsWith('### ___') ||
+        trimmed.startsWith('### 1.')
+      ) {
+        inTOSSection = false;
+        examLines.push(line);
+      } else {
+        tosLines.push(line);
+      }
+    } else {
       examLines.push(line);
     }
   }
 
+  // Filter out any lingering TOS lines/headings from examLines
+  const cleanExamLines = examLines.filter(
+    l => !l.toUpperCase().includes('TABLE OF SPECIFICATIONS')
+  );
+
   // Build TOS Markdown
   let tosMarkdown = '';
   if (tosLines.length > 0) {
+    const cleanTosBody = tosLines.filter(l => !l.toUpperCase().includes('TABLE OF SPECIFICATIONS'));
     tosMarkdown = [
       ...schoolHeader,
       '\n## TABLE OF SPECIFICATIONS (TOS)\n',
-      ...tosLines
+      ...cleanTosBody
     ].join('\n');
   }
 
-  const examMarkdown = examLines.join('\n');
+  const examMarkdown = cleanExamLines.join('\n');
 
   return {
     tos: tosMarkdown,
@@ -1817,9 +1835,9 @@ function parseMarkdownToHtml(markdown: string): string {
   html = html.replace(/^#### (.*EXAMINATION.*|.*QUIZ.*|.*TEST.*|.*ASSESSMENT.*)$/gim, '<h4 class="print-inst-title" style="font-size: 11pt; font-weight: 900; text-align: center; margin-top: 6px; margin-bottom: 4px; text-transform: uppercase; color: #0f172a;">$1</h4>');
 
   // General Section Headers (TABLE OF SPECIFICATIONS, QUESTIONS SECTION, ANSWER KEY)
-  html = html.replace(/^## (.*$)/gim, '<h2 class="print-section" style="font-size: 11pt; font-weight: bold; border-bottom: 2px solid #0f172a; padding-bottom: 4px; margin-top: 20px; margin-bottom: 10px; text-transform: uppercase; color: #0f172a;">$1</h2>');
-  html = html.replace(/^### (.*$)/gim, '<h3 class="print-subtitle" style="font-size: 10pt; font-weight: bold; margin-top: 12px; margin-bottom: 4px; color: #1e293b;">$1</h3>');
-  html = html.replace(/^#### (.*$)/gim, '<h4 class="print-subsubtitle" style="font-size: 9.5pt; font-weight: bold; margin-top: 8px; margin-bottom: 2px;">$1</h4>');
+  html = html.replace(/^## (.*$)/gim, '<h2 class="print-section" style="font-size: 11pt; font-weight: bold; font-style: normal; border-bottom: 2px solid #0f172a; padding-bottom: 4px; margin-top: 20px; margin-bottom: 10px; text-transform: uppercase; color: #0f172a;">$1</h2>');
+  html = html.replace(/^### (.*$)/gim, '<h3 class="print-subtitle" style="font-size: 10pt; font-weight: bold; font-style: normal; margin-top: 12px; margin-bottom: 4px; color: #0f172a;">$1</h3>');
+  html = html.replace(/^#### (.*$)/gim, '<h4 class="print-subsubtitle" style="font-size: 9.5pt; font-weight: bold; font-style: normal; margin-top: 8px; margin-bottom: 2px;">$1</h4>');
 
   // Bold / Italic
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -1828,11 +1846,11 @@ function parseMarkdownToHtml(markdown: string): string {
   html = html.replace(/_([^_]+)_/g, '<em>$1</em>');
 
   // Response Gutter Replacement (___ 1. or ___ item #)
-  html = html.replace(/___\s*(\d+\.)/g, '<span class="response-gutter" style="display: inline-block; min-width: 40px; border-bottom: 2px solid #0f172a; margin-right: 8px; text-align: center; font-family: monospace; font-weight: bold;">&nbsp;&nbsp;&nbsp;</span><strong style="color: #0f172a;">$1</strong>');
+  html = html.replace(/___\s*(\d+\.)/g, '<span class="response-gutter" style="display: inline-block; min-width: 40px; border-bottom: 2px solid #0f172a; margin-right: 8px; text-align: center; font-family: monospace; font-weight: bold;">&nbsp;&nbsp;&nbsp;</span><strong style="color: #0f172a; font-style: normal;">$1</strong>');
 
   // 6. Format Option Lists (* A. Option stem)
-  html = html.replace(/^\s*[-*+]\s+([A-D]\.\s+.*$)/gim, '<li class="option-item" style="list-style: none; margin-left: 24px; margin-bottom: 4px; font-size: 10pt;"><strong style="color: #0f172a;">$1</strong></li>');
-  html = html.replace(/^\s*[-*+]\s+(.*$)/gim, '<li class="list-item-bullet" style="margin-left: 20px; margin-bottom: 4px; font-size: 10pt;">$1</li>');
+  html = html.replace(/^\s*[-*+]\s+([A-D]\.\s+.*$)/gim, '<li class="option-item" style="list-style: none; margin-left: 24px; margin-bottom: 4px; font-size: 10pt; font-style: normal;"><strong style="color: #0f172a; font-style: normal;">$1</strong></li>');
+  html = html.replace(/^\s*[-*+]\s+(.*$)/gim, '<li class="list-item-bullet" style="margin-left: 20px; margin-bottom: 4px; font-size: 10pt; font-style: normal;">$1</li>');
 
   // Forced page breaks before Answer Key
   html = html.replace(/(<h2[^>]*>.*?Answer Key.*?<\/h2>)/gi, '<div class="page-break-forced" style="break-before: page; page-break-before: always; margin-top: 20px;"></div>$1');
@@ -1861,7 +1879,7 @@ function parseMarkdownToHtml(markdown: string): string {
     ) {
       return line;
     }
-    return `<p class="print-p" style="margin-bottom: 6px; line-height: 1.4; font-size: 10pt;">${line}</p>`;
+    return `<p class="print-p" style="margin-bottom: 6px; line-height: 1.4; font-size: 10pt; font-style: normal;">${line}</p>`;
   });
   html = finalHtmlLines.join('\n');
 
@@ -1877,6 +1895,27 @@ function buildHtmlTable(rows: string[]): string {
     (allText.includes('rem') && allText.includes('und') && allText.includes('app')) ||
     (allText.includes('remembering') && allText.includes('understanding')) ||
     (allText.includes('cognitive') && allText.includes('competency'));
+
+  // Check if this table is a Student Metadata Table (Name, Date, Score, Grade)
+  const isStudentMetaTable = allText.includes('student name') || allText.includes('grade & section');
+  if (isStudentMetaTable) {
+    let metaHtml = '<table class="student-meta-table" style="width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 10pt; font-family: sans-serif; font-weight: bold; color: #0f172a;">';
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const cols = row.split('|').map(c => c.trim()).filter((_, idx, arr) => idx > 0 && idx < arr.length - 1);
+      const isSeparator = cols.every(c => /^:-*:$/.test(c) || /^-+$/.test(c));
+      if (isSeparator || cols.length === 0) continue;
+
+      metaHtml += '<tr>';
+      for (let j = 0; j < cols.length; j++) {
+        const colText = cols[j];
+        metaHtml += `<td style="padding: 4px 0; text-align: left; width: 50%; vertical-align: middle;">${colText}</td>`;
+      }
+      metaHtml += '</tr>';
+    }
+    metaHtml += '</table>';
+    return metaHtml;
+  }
 
   if (!isTOSTable) {
     // Standard Markdown Table renderer for non-TOS tables
