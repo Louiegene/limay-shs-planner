@@ -1716,7 +1716,7 @@ function splitTOSAndExam(content: string): { tos: string; exam: string } {
   if (tosLines.length > 0) {
     tosMarkdown = [
       ...schoolHeader,
-      '\n<div class="print-title" style="margin-top: 15px;">TABLE OF SPECIFICATIONS (TOS)</div>\n',
+      '\n## TABLE OF SPECIFICATIONS (TOS)\n',
       ...tosLines
     ].join('\n');
   }
@@ -1911,8 +1911,25 @@ function buildHtmlTable(rows: string[]): string {
     if (isSeparator || cols.length === 0) continue;
 
     const rowText = cols.join(' ').toUpperCase();
-    if (rowText.includes('LEARNING COMPETENCY') || rowText.includes('COGNITIVE') || (rowText.includes('REM') && rowText.includes('UND'))) {
-      continue; // Skip header lines
+    const compText = (cols[0] || '').trim().toUpperCase();
+    const secondCol = (cols[1] || '').trim().toUpperCase();
+
+    // Skip all table header rows, sub-headers, and column label rows
+    if (
+      compText.includes('LEARNING COMPETENCY') ||
+      compText.includes('COGNITIVE') ||
+      compText.includes('BLOOM') ||
+      compText.startsWith('---') ||
+      compText.startsWith(':--') ||
+      compText === 'REM' ||
+      compText === 'UND' ||
+      secondCol.includes('HOURS') ||
+      secondCol.includes('WEIGHT') ||
+      secondCol === 'UND' ||
+      secondCol === 'APP' ||
+      rowText.includes('COGNITIVE PROCESS DIMENSIONS')
+    ) {
+      continue;
     }
 
     if (!rowText.includes('TOTAL') && !rowText.includes('PERCENTAGE') && !rowText.includes('% PER COGNITIVE')) {
