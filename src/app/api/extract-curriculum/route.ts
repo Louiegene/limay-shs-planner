@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getGeminiModel } from '@/lib/gemini';
+import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getModelFallbackList } from '@/lib/gemini';
 import { supabase } from '@/lib/supabase';
 import { safeParseJson } from '@/lib/utils';
 
@@ -17,7 +18,9 @@ export async function POST(req: NextRequest) {
     const arrayBuffer = await file.arrayBuffer();
     const base64Data = Buffer.from(arrayBuffer).toString('base64');
 
-    const model = getGeminiModel();
+    const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || 'placeholder-key';
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const modelsToTry = getModelFallbackList('gemini-2.5-pro');
 
     const prompt = `
       You are an expert DepEd curriculum analyst for Senior High School. 
@@ -53,7 +56,7 @@ export async function POST(req: NextRequest) {
       - Focus on high accuracy and completeness.
     `;
 
-    const result = await model.generateContent([
+    const contents = [
       {
         inlineData: {
           data: base64Data,
@@ -61,7 +64,22 @@ export async function POST(req: NextRequest) {
         }
       },
       { text: prompt }
-    ]);
+    ];
+
+    let result = null;
+    let lastError = null;
+    for (const mName of modelsToTry) {
+      try {
+        const model = genAI.getGenerativeModel({ model: mName });
+        result = await model.generateContent(contents);
+        break;
+      } catch (err: any) {
+        console.warn(`API extract-curriculum failed with model ${mName}, falling back...`, err);
+        lastError = err;
+      }
+    }
+
+    if (!result) throw lastError || new Error('All models failed to extract curriculum');
 
     const responseText = result.response.text();
     const extractedData = safeParseJson(responseText);

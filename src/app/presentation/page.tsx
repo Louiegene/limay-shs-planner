@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getModelFallbackList } from '@/lib/gemini';
 
 interface SavedLessonPlan {
   id: string;
@@ -200,14 +201,8 @@ export default function PresentationPage() {
       }
 
       const genAI = activeApiKey ? new GoogleGenerativeAI(activeApiKey) : null;
-      const activeModelName = selectedModel || localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
-      const modelsToTry = Array.from(new Set([
-        activeModelName,
-        'gemini-2.5-flash',
-        'gemini-1.5-flash',
-        'gemini-2.0-flash',
-        'gemini-1.5-pro'
-      ]));
+      const activeModelName = selectedModel || localStorage.getItem('gemini_model') || 'gemini-2.5-flash';
+      const modelsToTry = getModelFallbackList(activeModelName);
 
       let topic = '';
       let contentStandard = 'Understand and apply the core concepts of the topic.';
@@ -229,18 +224,8 @@ export default function PresentationPage() {
         if (pdfFile) {
           const pdfBase64 = await fileToBase64(pdfFile);
           const genAI = new GoogleGenerativeAI(activeApiKey || '');
-          const activeModelName = selectedModel || localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
-          const modelsToTry = Array.from(new Set([
-            activeModelName,
-            'gemini-flash-latest',
-            'gemini-3-flash-preview',
-            'gemini-2.5-flash',
-            'gemini-2.5-pro',
-            'gemini-2.5-flash-lite',
-            'gemini-2.0-flash',
-            'gemini-1.5-flash',
-            'gemini-1.5-pro'
-          ]));
+          const activeModelName = selectedModel || localStorage.getItem('gemini_model') || 'gemini-2.5-flash';
+          const modelsToTry = getModelFallbackList(activeModelName);
 
           const promptText = `
             You are an expert curriculum parser. Analyze the attached PDF lesson plan.

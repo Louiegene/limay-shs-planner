@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { safeParseJson } from '@/lib/utils';
+import { getModelFallbackList, detectBestGeminiModel, MODEL_OPTIONS } from '@/lib/gemini';
 
 interface Curriculum {
   subject_name: string;
@@ -276,35 +277,14 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
     if (!key || key === 'placeholder-key') return;
     setIsDetecting(true);
     try {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
-      if (response.ok) {
-        const data = await response.json();
-        if (data && data.models) {
-          const availableNames = data.models.map((m: any) => m.name);
-          const PREFERRED_MODELS = [
-            'models/gemini-2.5-flash',
-            'models/gemini-2.0-flash',
-            'models/gemini-1.5-flash',
-            'models/gemini-1.5-pro',
-            'models/gemini-3-flash-preview'
-          ];
-          for (const pref of PREFERRED_MODELS) {
-            if (availableNames.includes(pref)) {
-              const cleaned = pref.replace('models/', '');
-              setSelectedModel(cleaned);
-              localStorage.setItem('gemini_model', cleaned);
-              setIsDetecting(false);
-              return;
-            }
-          }
-        }
-      }
+      const best = await detectBestGeminiModel(key);
+      setSelectedModel(best);
+      localStorage.setItem('gemini_model', best);
     } catch (err) {
       console.error('Error auto-detecting model:', err);
+    } finally {
+      setIsDetecting(false);
     }
-    // Fallback default
-    setSelectedModel('gemini-flash-latest');
-    setIsDetecting(false);
   };
 
   // Load API Key, Model, and Local Storage objects on mount
@@ -641,14 +621,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       contents.push({ text: promptText });
 
       const genAI = new GoogleGenerativeAI(apiKey);
-      const modelsToTry = Array.from(new Set([
-        selectedModel,
-        'gemini-2.5-flash',
-        'gemini-1.5-flash',
-        'gemini-2.0-flash',
-        'gemini-1.5-pro',
-        'gemini-3-flash-preview'
-      ]));
+      const modelsToTry = getModelFallbackList(selectedModel);
 
       let result = null;
       let lastError = null;
@@ -994,17 +967,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
       const contents = [...inlineParts, { text: promptText }];
       
       const genAI = new GoogleGenerativeAI(apiKey);
-      const modelsToTry = Array.from(new Set([
-        selectedModel,
-        'gemini-flash-latest',
-        'gemini-3-flash-preview',
-        'gemini-2.5-flash',
-        'gemini-2.5-pro',
-        'gemini-2.5-flash-lite',
-        'gemini-2.0-flash',
-        'gemini-1.5-flash',
-        'gemini-1.5-pro'
-      ]));
+      const modelsToTry = getModelFallbackList(selectedModel);
 
       let result = null;
       let lastError = null;

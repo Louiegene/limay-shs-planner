@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getModelFallbackList } from '@/lib/gemini';
 
 interface SavedLessonPlan {
   id: string;
@@ -513,18 +514,8 @@ export default function QuizMakerPage() {
       setStatusText('Initializing Gemini AI...');
 
       const genAI = new GoogleGenerativeAI(activeApiKey);
-      
-      const modelsToTry = Array.from(new Set([
-        selectedModel,
-        'gemini-flash-latest',
-        'gemini-3-flash-preview',
-        'gemini-2.5-flash',
-        'gemini-2.5-pro',
-        'gemini-2.5-flash-lite',
-        'gemini-2.0-flash',
-        'gemini-1.5-flash',
-        'gemini-1.5-pro'
-      ]));
+      const activeModelName = selectedModel || localStorage.getItem('gemini_model') || 'gemini-2.5-flash';
+      const modelsToTry = getModelFallbackList(activeModelName);
 
       let responseText = '';
       let success = false;

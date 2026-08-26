@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getGeminiModel } from '@/lib/gemini';
+import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getModelFallbackList } from '@/lib/gemini';
 import { supabase } from '@/lib/supabase';
 import { safeParseJson } from '@/lib/utils';
 
@@ -29,7 +30,10 @@ export async function POST(req: NextRequest) {
     const competencies = relevantWeek?.competencies || [`General topics for ${subject} ${term} Week ${week}`];
 
     // 3. Prompt Gemini to generate the lesson plan using this context
-    const model = getGeminiModel();
+    const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || 'placeholder-key';
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const modelsToTry = getModelFallbackList('gemini-2.5-pro');
+
     const prompt = `
       You are an expert Senior High School teacher at Limay SHS, strictly following the 2026 Lesson Plan format (DO 3 s.2026).
       Generate a detailed Session-Based Lesson Plan based on these Learning Competencies:
@@ -137,7 +141,21 @@ export async function POST(req: NextRequest) {
       4. CRITICAL JSON SAFETY: Do NOT use double quotes (") inside any text values in the JSON. For dialogs, citations, or quotes, use single quotes (') to avoid JSON parsing errors.
     `;
 
-    const result = await model.generateContent(prompt);
+    let result = null;
+    let lastError = null;
+    for (const mName of modelsToTry) {
+      try {
+        const model = genAI.getGenerativeModel({ model: mName });
+        result = await model.generateContent(prompt);
+        break;
+      } catch (err: any) {
+        console.warn(`API generate-lesson failed with model ${mName}, trying next fallback...`, err);
+        lastError = err;
+      }
+    }
+
+    if (!result) throw lastError || new Error('All models failed to generate lesson plan');
+
     const responseText = result.response.text();
     const lessonPlan = safeParseJson(responseText);
 

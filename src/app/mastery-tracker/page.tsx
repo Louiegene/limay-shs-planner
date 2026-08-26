@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { renderToString } from 'react-dom/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { safeParseJson } from '@/lib/utils';
+import { getModelFallbackList } from '@/lib/gemini';
 import {
   CompetencyMasteryReport,
   CompetencyMasteryItem,
@@ -271,8 +272,8 @@ export default function MasteryTrackerPage() {
 
     try {
       const genAI = new GoogleGenerativeAI(apiKey);
-      const savedModel = localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
-      const model = genAI.getGenerativeModel({ model: savedModel });
+      const savedModel = localStorage.getItem('gemini_model') || 'gemini-2.5-flash';
+      const modelsToTry = getModelFallbackList(savedModel);
 
       const prompt = `
         You are an expert DepEd Senior High School Master Teacher and Curriculum Analyst at Limay SHS.
@@ -314,7 +315,21 @@ export default function MasteryTrackerPage() {
         ]
       `;
 
-      const result = await model.generateContent(prompt);
+      let result = null;
+      let lastError = null;
+      for (const mName of modelsToTry) {
+        try {
+          const model = genAI.getGenerativeModel({ model: mName });
+          result = await model.generateContent(prompt);
+          break;
+        } catch (err: any) {
+          console.warn(`Mastery analysis failed with model ${mName}, trying next fallback...`, err);
+          lastError = err;
+        }
+      }
+
+      if (!result) throw lastError || new Error('All models failed');
+
       const responseText = result.response.text();
       const aiResults = safeParseJson<any[]>(responseText);
 

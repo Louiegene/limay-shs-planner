@@ -1,4 +1,5 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getModelFallbackList } from './gemini';
 
 interface ApiKeys {
   geminiApiKey: string;
@@ -61,7 +62,7 @@ async function generateGroq(modelName: string, prompt: string, apiKey: string): 
  * Sequentially attempts generation across a fallback list of models.
  * Returns the exact text response from the first model that succeeds.
  * 
- * @param models Fallback models array: e.g. ["gemini-2.5-flash", "gemini-1.5-flash", "groq/llama-3.3-70b"]
+ * @param models Fallback models array: e.g. ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-1.5-flash", "groq/llama-3.3-70b"]
  * @param prompt The prompt to execute
  * @param keys API keys required for the models
  */
@@ -70,9 +71,10 @@ export async function generateWithFallback(
   prompt: string,
   keys: ApiKeys
 ): Promise<string> {
+  const modelsToTry = models && models.length > 0 ? models : getModelFallbackList();
   const errors: Array<{ model: string; error: string }> = [];
 
-  for (const model of models) {
+  for (const model of modelsToTry) {
     try {
       console.log(`Attempting generation with model: ${model}...`);
       

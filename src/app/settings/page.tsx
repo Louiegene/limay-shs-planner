@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import CurriculumUploader from '@/components/forms/CurriculumUpload';
+import { MODEL_OPTIONS, detectBestGeminiModel } from '@/lib/gemini';
 
 export default function SettingsPage() {
   const [savedCurriculums, setSavedCurriculums] = useState<any[]>([]);
@@ -10,51 +11,32 @@ export default function SettingsPage() {
   
   // API Config states
   const [apiKey, setApiKey] = useState('');
-  const [showApiKey, setShowApiKey] = useState(false);
-  const [selectedModel, setSelectedModel] = useState('gemini-2.5-flash-lite');
+  const [selectedModel, setSelectedModel] = useState('gemini-2.5-flash');
   const [isDetecting, setIsDetecting] = useState(false);
 
   const detectBestModel = async (key: string) => {
     if (!key || key === 'placeholder-key') return;
     setIsDetecting(true);
     try {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
-      if (response.ok) {
-        const data = await response.json();
-        if (data && data.models) {
-          const availableNames = data.models.map((m: any) => m.name);
-          const PREFERRED_MODELS = [
-            'models/gemini-flash-latest',
-            'models/gemini-3-flash-preview',
-            'models/gemini-2.5-flash',
-            'models/gemini-2.5-pro',
-            'models/gemini-2.5-flash-lite',
-            'models/gemini-2.0-flash',
-            'models/gemini-1.5-flash',
-            'models/gemini-1.5-pro'
-          ];
-          for (const pref of PREFERRED_MODELS) {
-            if (availableNames.includes(pref)) {
-              const cleaned = pref.replace('models/', '');
-              setSelectedModel(cleaned);
-              localStorage.setItem('gemini_model', cleaned);
-              setIsDetecting(false);
-              return;
-            }
-          }
-        }
-      }
+      const best = await detectBestGeminiModel(key);
+      setSelectedModel(best);
+      localStorage.setItem('gemini_model', best);
     } catch (err) {
       console.error('Error auto-detecting model:', err);
+    } finally {
+      setIsDetecting(false);
     }
-    setSelectedModel('gemini-flash-latest');
-    setIsDetecting(false);
   };
 
   const handleApiKeyChange = (val: string) => {
     setApiKey(val);
     localStorage.setItem('gemini_api_key', val);
     detectBestModel(val);
+  };
+
+  const handleModelChange = (val: string) => {
+    setSelectedModel(val);
+    localStorage.setItem('gemini_model', val);
   };
 
   const fetchCurriculums = () => {
@@ -138,23 +120,15 @@ export default function SettingsPage() {
                     ${w.is_opening_block 
                       ? 'Opening Block' 
                       : w.is_exam 
-                        ? (w.exam_type || 'Exam') 
+                        ? `<span style="color: #9B2C2C; font-weight: bold;">${w.exam_type || 'Summative Exam'}</span>` 
                         : `Week ${w.week}`}
-                    ${w.dates ? `<br/><span style="font-size: 10px; font-weight: normal; color: #555;">${w.dates}</span>` : ''}
+                    ${w.dates ? `<br/><span style="font-size: 10px; font-weight: normal; color: #555;">(${w.dates})</span>` : ''}
                   </td>
-                  <td>
-                    ${w.content_standard || ''}
-                  </td>
-                  <td>
-                    ${w.performance_standard || ''}
-                  </td>
+                  <td>${w.content_standard || ''}</td>
+                  <td>${w.performance_standard || ''}</td>
                   <td>
                     <ul>
-                      ${Array.isArray(w.competencies) 
-                        ? w.competencies.map((comp: string) => `<li>${comp}</li>`).join('')
-                        : w.competencies 
-                          ? `<li>${w.competencies}</li>` 
-                          : ''}
+                      ${w.competencies?.map((c: string) => `<li>${c}</li>`).join('') || ''}
                     </ul>
                   </td>
                 </tr>
@@ -290,7 +264,61 @@ export default function SettingsPage() {
           </Link>
         </header>
 
+        {/* AI Model Configuration Card */}
+        <div className="bg-white rounded-2xl p-6 border border-[#004A83]/20 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-lg font-bold text-[#004A83] flex items-center gap-2">
+                <span>🤖 Primary Gemini AI Model</span>
+                {isDetecting && (
+                  <span className="text-[10px] text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full animate-pulse">Detecting...</span>
+                )}
+              </h2>
+              <p className="text-xs text-slate-500 font-medium">
+                Choose your preferred model for lesson plan drafting, quizzes, and curriculum extraction. Automatic cascade fallback ensures your requests never fail.
+              </p>
+            </div>
+            {apiKey && (
+              <button
+                type="button"
+                onClick={() => detectBestModel(apiKey)}
+                disabled={isDetecting}
+                className="text-xs font-bold text-[#004A83] bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-xl border border-blue-200 transition-colors cursor-pointer"
+              >
+                {isDetecting ? 'Detecting...' : 'Auto-Detect Best Model'}
+              </button>
+            )}
+          </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1.5">
+                Active Gemini Model
+              </label>
+              <select
+                value={selectedModel}
+                onChange={(e) => handleModelChange(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl py-2.5 px-3 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-[#004A83] focus:outline-none"
+              >
+                {MODEL_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.name} {opt.badge ? `(${opt.badge})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs flex flex-col justify-center space-y-1">
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Model Strategy</span>
+              <p className="text-[11px] text-slate-700 leading-snug">
+                <strong>{MODEL_OPTIONS.find(m => m.id === selectedModel)?.name || selectedModel}</strong>: {MODEL_OPTIONS.find(m => m.id === selectedModel)?.description || 'High-performance AI model.'}
+              </p>
+              <p className="text-[10px] text-emerald-700 font-semibold pt-0.5">
+                🛡️ Automatic fallback cascade active (Pro → Flash 2.5 → Flash Latest → 2.0 → 1.5).
+              </p>
+            </div>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
           {/* Uploader Column */}

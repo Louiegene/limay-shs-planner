@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { safeParseJson } from '@/lib/utils';
+import { getModelFallbackList } from '@/lib/gemini';
 
 interface CurriculumUploaderProps {
   onUploadComplete?: () => void;
@@ -331,18 +332,8 @@ export default function CurriculumUploader({
       contents.push({ text: promptText });
 
       const genAI = new GoogleGenerativeAI(apiKey);
-      const savedModel = modelProp || localStorage.getItem('gemini_model') || 'gemini-1.5-flash';
-      const modelsToTry = Array.from(new Set([
-        savedModel,
-        'gemini-flash-latest',
-        'gemini-3-flash-preview',
-        'gemini-2.5-flash',
-        'gemini-2.5-pro',
-        'gemini-2.5-flash-lite',
-        'gemini-2.0-flash',
-        'gemini-1.5-flash',
-        'gemini-1.5-pro'
-      ]));
+      const savedModel = modelProp || localStorage.getItem('gemini_model') || 'gemini-2.5-flash';
+      const modelsToTry = getModelFallbackList(savedModel);
 
       let result = null;
       let lastError = null;
