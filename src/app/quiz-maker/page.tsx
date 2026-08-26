@@ -1261,6 +1261,7 @@ export default function QuizMakerPage() {
                       <option value="30">30 items</option>
                       <option value="40">40 items</option>
                       <option value="50">50 items</option>
+                      <option value="60">60 items</option>
                     </select>
                   </div>
                 </div>

@@ -656,6 +656,11 @@ export default function ActivitySheetsPage() {
                           <option value={10}>10 items</option>
                           <option value={15}>15 items</option>
                           <option value={20}>20 items</option>
+                          <option value={25}>25 items</option>
+                          <option value={30}>30 items</option>
+                          <option value={40}>40 items</option>
+                          <option value={50}>50 items</option>
+                          <option value={60}>60 items</option>
                         </select>
                       </div>
                     </div>
