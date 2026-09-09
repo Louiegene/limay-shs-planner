@@ -1,0 +1,21 @@
+{
+  "source_path": "docs/superpowers/specs/2026-05-14-signatories-module-design.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": false,
+  "title": "Design Spec: Signatories Module",
+  "summary": "Personnel pool and dynamic 4-column signatory assignment for lesson plan documents.",
+  "scope": [
+    "signatories module",
+    "personnel pool",
+    "role assignment",
+    "document layout",
+    "signatories table"
+  ],
+  "cross_refs": [
+    "docs/superpowers/specs/2026-05-13-limay-shs-planner-design.md"
+  ],
+  "locked": false,
+  "precedence": null,
+  "notes": ""
+}
