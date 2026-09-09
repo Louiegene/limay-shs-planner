@@ -13,7 +13,7 @@ Limay SHS Project L.I.G.H.T. has established its baseline operational capabiliti
 - [x] **Phase 5: Table of Specifications & Mastery Tracker** - Interactive TOS grid, DepEd Item Analysis, MPS charts, and remediation plans
 - [x] **Phase 6: Classroom Asset Studio & Feedback** - PPTX slide creator, activity sheets, quiz maker, and SMTP feedback widget
 - [x] **Phase 7: Test Coverage & Formula Hardening** - Comprehensive Vitest unit tests for TOS matrix calculations and Item Analysis indices (completed 2026-09-09)
-- [ ] **Phase 8: Schema Validation & AI Error Resilience** - Zod runtime schema validation for LLM responses and defensive error recovery
+- [x] **Phase 8: Schema Validation & AI Error Resilience** - Zod runtime schema validation for LLM responses and defensive error recovery (completed 2026-09-10)
 - [ ] **Phase 9: Data Portability & Storage Scaling** - One-click JSON backup/restore and IndexedDB migration for unlimited local storage
 - [ ] **Phase 10: Component Modularization** - Refactoring monolithic page components into focused sub-components and prompt factories
 
@@ -56,11 +56,11 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 08-01: Implement Zod schema contracts and integration in `safeParseJson`
+- [x] 08-01: Implement Zod schema contracts and integration in `safeParseJson`
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 08-02: Template safety boundary checks preventing runtime render crashes
+- [x] 08-02: Template safety boundary checks preventing runtime render crashes
 
 ### Phase 9: Data Portability & Storage Scaling
 
@@ -108,7 +108,7 @@ Plans:
 | 5. TOS & Mastery Tracker | 3/3 | Complete | 2026-06-28 |
 | 6. Classroom Asset Studio & Feedback | 3/3 | Complete | 2026-07-09 |
 | 7. Test Coverage & Formula Hardening | 2/2 | Complete    | 2026-09-09 |
-| 8. Schema Validation & AI Resilience | 0/2 | Pending | - |
+| 8. Schema Validation & AI Resilience | 2/2 | Complete    | 2026-09-10 |
 | 9. Data Portability & Storage Scaling | 0/2 | Pending | - |
 | 10. Component Modularization | 0/3 | Pending | - |
 
