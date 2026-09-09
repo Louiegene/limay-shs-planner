@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { TOSGridRow } from '@/types';
+import { recalculateTOSGrid, calculateTOSTotals } from '@/lib/assessment';
 
 interface TOSInteractiveGridProps {
   rows: TOSGridRow[];
@@ -39,51 +40,7 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
 
   // Helper to recalculate Weights, Number of Items, and Item Placements across the grid
   const recalculateGrid = (currentRows: TOSGridRow[]) => {
-    const totalHours = currentRows.reduce((sum, r) => sum + (r.hoursTaught || 0), 0);
-
-    let cumulativeItemIndex = 1;
-
-    const updatedRows = currentRows.map((r, idx) => {
-      const weight = totalHours > 0 ? ((r.hoursTaught || 0) / totalHours) * 100 : 0;
-
-      const itemsCount =
-        (r.rem || 0) +
-        (r.und || 0) +
-        (r.app || 0) +
-        (r.ana || 0) +
-        (r.eva || 0) +
-        (r.cre || 0);
-
-      let placement = '';
-      if (itemsCount > 0) {
-        const start = cumulativeItemIndex;
-        const end = cumulativeItemIndex + itemsCount - 1;
-        placement = start === end ? `${start}` : `${start} - ${end}`;
-        cumulativeItemIndex += itemsCount;
-      }
-
-      let maxCognitive: TOSGridRow['cognitiveLevel'] = 'Understanding';
-      const cogs = [
-        { level: 'Remembering' as const, count: r.rem || 0 },
-        { level: 'Understanding' as const, count: r.und || 0 },
-        { level: 'Applying' as const, count: r.app || 0 },
-        { level: 'Analyzing' as const, count: r.ana || 0 },
-        { level: 'Evaluating' as const, count: r.eva || 0 },
-        { level: 'Creating' as const, count: r.cre || 0 }
-      ];
-      cogs.sort((a, b) => b.count - a.count);
-      if (cogs[0].count > 0) maxCognitive = cogs[0].level;
-
-      return {
-        ...r,
-        itemNumber: idx + 1,
-        weightPercent: weight,
-        numberOfItems: itemsCount,
-        itemPlacement: placement,
-        cognitiveLevel: maxCognitive
-      };
-    });
-
+    const updatedRows = recalculateTOSGrid(currentRows);
     onChangeRows(updatedRows);
   };
 
@@ -118,23 +75,23 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
   };
 
   // Calculate Totals for Footer
-  const totalHoursTaught = rows.reduce((sum, r) => sum + (r.hoursTaught || 0), 0);
-  const totalWeightPercent = rows.reduce((sum, r) => sum + (r.weightPercent || 0), 0);
-  const totalRem = rows.reduce((sum, r) => sum + (r.rem || 0), 0);
-  const totalUnd = rows.reduce((sum, r) => sum + (r.und || 0), 0);
-  const totalApp = rows.reduce((sum, r) => sum + (r.app || 0), 0);
-  const totalAna = rows.reduce((sum, r) => sum + (r.ana || 0), 0);
-  const totalEva = rows.reduce((sum, r) => sum + (r.eva || 0), 0);
-  const totalCre = rows.reduce((sum, r) => sum + (r.cre || 0), 0);
-  const totalItems = rows.reduce((sum, r) => sum + (r.numberOfItems || 0), 0);
-
-  // Cognitive Percentages
-  const remPct = totalItems > 0 ? (totalRem / totalItems) * 100 : 0;
-  const undPct = totalItems > 0 ? (totalUnd / totalItems) * 100 : 0;
-  const appPct = totalItems > 0 ? (totalApp / totalItems) * 100 : 0;
-  const anaPct = totalItems > 0 ? (totalAna / totalItems) * 100 : 0;
-  const evaPct = totalItems > 0 ? (totalEva / totalItems) * 100 : 0;
-  const crePct = totalItems > 0 ? (totalCre / totalItems) * 100 : 0;
+  const {
+    totalHoursTaught,
+    totalWeightPercent,
+    totalRem,
+    totalUnd,
+    totalApp,
+    totalAna,
+    totalEva,
+    totalCre,
+    totalItems,
+    remPct,
+    undPct,
+    appPct,
+    anaPct,
+    evaPct,
+    crePct
+  } = calculateTOSTotals(rows);
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
