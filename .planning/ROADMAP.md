@@ -54,8 +54,12 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
+**Wave 1**
 
 - [ ] 08-01: Implement Zod schema contracts and integration in `safeParseJson`
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 08-02: Template safety boundary checks preventing runtime render crashes
 
 ### Phase 9: Data Portability & Storage Scaling
