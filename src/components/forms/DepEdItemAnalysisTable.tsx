@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { ItemAnalysisEntry } from '@/types';
+import { recalculateItemAnalysisEntry } from '@/lib/assessment';
 
 interface DepEdItemAnalysisTableProps {
   entries: ItemAnalysisEntry[];
@@ -46,26 +47,13 @@ export function DepEdItemAnalysisTable({
       if (entry.id === id) {
         const item = { ...entry, [field]: value };
 
-        if (field === 'correctCount' || field === 'totalStudents' || field === 'upperGroupCorrect' || field === 'lowerGroupCorrect') {
-          const N = item.totalStudents > 0 ? item.totalStudents : totalStudents;
-          const P = N > 0 ? item.correctCount / N : 0;
-          item.difficultyIndex = P;
-
-          if (P >= 0.86) item.difficultyLevel = 'Very Easy';
-          else if (P >= 0.66) item.difficultyLevel = 'Easy';
-          else if (P >= 0.36) item.difficultyLevel = 'Average';
-          else if (P >= 0.16) item.difficultyLevel = 'Difficult';
-          else item.difficultyLevel = 'Very Difficult';
-
-          if (item.upperGroupCorrect !== undefined && item.lowerGroupCorrect !== undefined) {
-            const groupN = Math.round(N * 0.27) || 1;
-            const D = (item.upperGroupCorrect - item.lowerGroupCorrect) / groupN;
-            item.discriminationIndex = D;
-
-            if (D >= 0.30) item.actionDecision = 'Retain';
-            else if (D >= 0.20) item.actionDecision = 'Revise';
-            else item.actionDecision = 'Reject';
-          }
+        if (
+          field === 'correctCount' ||
+          field === 'totalStudents' ||
+          field === 'upperGroupCorrect' ||
+          field === 'lowerGroupCorrect'
+        ) {
+          return recalculateItemAnalysisEntry(item, totalStudents);
         }
         return item;
       }
