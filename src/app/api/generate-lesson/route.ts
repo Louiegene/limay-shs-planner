@@ -3,6 +3,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import { getModelFallbackList } from '@/lib/gemini';
 import { supabase } from '@/lib/supabase';
 import { safeParseJson } from '@/lib/utils';
+import { depEdLessonPlanSchema } from '@/lib/schemas';
 
 export async function POST(req: NextRequest) {
   try {
@@ -157,7 +158,7 @@ export async function POST(req: NextRequest) {
     if (!result) throw lastError || new Error('All models failed to generate lesson plan');
 
     const responseText = result.response.text();
-    const lessonPlan = safeParseJson(responseText);
+    const lessonPlan = safeParseJson(responseText, depEdLessonPlanSchema);
 
     // 4. Save to database if configured
     let savedPlan: any = null;

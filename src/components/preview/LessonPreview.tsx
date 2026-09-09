@@ -4,12 +4,15 @@ import React, { useState } from 'react';
 import { renderToString } from 'react-dom/server';
 import { DepEdLessonPlan } from '@/types';
 import { PDFTemplate } from '../document/PDFTemplate';
+import { TemplateErrorBoundary } from '@/components/ui/TemplateErrorBoundary';
+import { ensureLessonPlanDefaults } from '@/lib/schemas';
 
 interface LessonPreviewProps {
   data: DepEdLessonPlan | null;
 }
 
-export default function LessonPreview({ data }: LessonPreviewProps) {
+export default function LessonPreview({ data: rawData }: LessonPreviewProps) {
+  const data = rawData ? ensureLessonPlanDefaults(rawData) : null;
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<'document' | 'reflections'>('document');
   const [copiedSession, setCopiedSession] = useState<string | null>(null);
@@ -208,7 +211,8 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
   const sessions = Array.from({ length: numSessions }, (_, i) => `session_${i + 1}`);
 
   return (
-    <div className="bg-slate-100 flex flex-col h-full text-xs">
+    <TemplateErrorBoundary fallbackTitle="Lesson Plan Preview Notice">
+      <div className="bg-slate-100 flex flex-col h-full text-xs">
       {/* Header bar */}
       <div className="bg-[#004A83] px-6 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center shrink-0 shadow-sm z-10">
         <div className="flex items-center gap-3">
@@ -352,5 +356,6 @@ export default function LessonPreview({ data }: LessonPreviewProps) {
         )}
       </div>
     </div>
+    </TemplateErrorBoundary>
   );
 }

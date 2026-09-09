@@ -3,6 +3,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import { getModelFallbackList } from '@/lib/gemini';
 import { supabase } from '@/lib/supabase';
 import { safeParseJson } from '@/lib/utils';
+import { curriculumExtractionSchema } from '@/lib/schemas';
 
 export async function POST(req: NextRequest) {
   try {
@@ -82,7 +83,7 @@ export async function POST(req: NextRequest) {
     if (!result) throw lastError || new Error('All models failed to extract curriculum');
 
     const responseText = result.response.text();
-    const extractedData = safeParseJson(responseText);
+    const extractedData = safeParseJson(responseText, curriculumExtractionSchema);
 
     // Save to Supabase if configured
     try {

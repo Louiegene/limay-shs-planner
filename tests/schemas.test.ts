@@ -13,6 +13,7 @@ import {
   quizGenerationSchema,
   ensureLessonPlanDefaults,
 } from '../src/lib/schemas';
+import { TemplateErrorBoundary } from '../src/components/ui/TemplateErrorBoundary';
 
 describe('JSON Auto-Healing Helpers', () => {
   it('escapes raw control characters within string literals while leaving outside whitespace intact', () => {
@@ -304,5 +305,95 @@ describe('Quiz Generation Zod Schema', () => {
     };
 
     expect(() => quizGenerationSchema.parse(invalidQuiz)).toThrow();
+  });
+});
+
+describe('Lesson Plan Normalization & Template Resilience', () => {
+  it('handles null or undefined input in ensureLessonPlanDefaults', () => {
+    const fromNull = ensureLessonPlanDefaults(null);
+    expect(fromNull.header.subject_header).toBe('LESSON PLAN');
+    expect(fromNull.header.no_of_sessions).toBe(4);
+    expect(fromNull.session_matrix.session_1).toBeDefined();
+    expect(fromNull.session_matrix.session_4).toBeDefined();
+
+    const fromUndefined = ensureLessonPlanDefaults(undefined);
+    expect(fromUndefined.header.lesson_title).toBe('Untitled Lesson');
+  });
+
+  it('guarantees all 9 DepEd DO 3 s.2026 rubric criteria are initialized', () => {
+    const plan = ensureLessonPlanDefaults({});
+    const rubric = plan.self_check_rubric;
+
+    expect(rubric.intentions_clearly_stated.state).toBe('Yes');
+    expect(rubric.intentions_coherent.state).toBe('Yes');
+    expect(rubric.learning_experience_clear.state).toBe('Yes');
+    expect(rubric.learning_experience_embedded_principles.state).toBe('Yes');
+    expect(rubric.learning_experience_integration.state).toBe('Yes');
+    expect(rubric.learning_experience_inclusive.state).toBe('Yes');
+    expect(rubric.assessment_strategies_integrated.state).toBe('Yes');
+    expect(rubric.assessment_strategies_successful.state).toBe('Yes');
+    expect(rubric.interventions_actionable.state).toBe('Yes');
+    expect(rubric.coaching_session_notes).toBe('');
+  });
+
+  it('generates the specified number of session slots dynamically', () => {
+    const plan = ensureLessonPlanDefaults({
+      header: {
+        subject_header: 'TEST',
+        lesson_title: 'Multi-session block',
+        learning_area: 'Science',
+        teachers: 'Teacher',
+        grade_level_section: '11',
+        no_of_sessions: 6,
+        references: [],
+        declaration_of_ai_use: 'AI',
+      },
+    });
+
+    expect(plan.header.no_of_sessions).toBe(6);
+    expect(plan.session_matrix.session_5).toBeDefined();
+    expect(plan.session_matrix.session_6).toBeDefined();
+    expect(plan.learning_experience_journey.session_5).toBeDefined();
+    expect(plan.learning_experience_journey.session_6).toBeDefined();
+    expect(plan.continuous_evaluation.session_5).toBeDefined();
+    expect(plan.continuous_evaluation.session_6).toBeDefined();
+  });
+
+  it('preserves existing custom session data during normalization', () => {
+    const plan = ensureLessonPlanDefaults({
+      session_matrix: {
+        learner_context_summary: 'Target summary',
+        session_1: { learning_objectives: 'Specific objective' },
+      },
+      learning_experience_journey: {
+        session_1: {
+          pre_lesson: 'Custom pre-lesson drill',
+          flow: { activities: 'Custom activity', design_principles_notes: 'Notes' },
+          learning_resources: { assets: ['Custom asset'], contingency_clause: 'Clause' },
+          integration_grid: {
+            entrepreneurship: 'Custom E',
+            work_immersion: 'Custom W',
+            mathematics: 'Custom M',
+            science: 'Custom S',
+          },
+          extended_learning_opportunities: 'Custom opp',
+        },
+      },
+    });
+
+    expect(plan.session_matrix.learner_context_summary).toBe('Target summary');
+    expect(plan.session_matrix.session_1.learning_objectives).toBe('Specific objective');
+    expect(plan.learning_experience_journey.session_1.pre_lesson).toBe('Custom pre-lesson drill');
+    expect(plan.learning_experience_journey.session_1.learning_resources.assets).toEqual(['Custom asset']);
+  });
+});
+
+describe('TemplateErrorBoundary Resilience', () => {
+  it('updates state via getDerivedStateFromError when template crashes', () => {
+    const error = new Error('Cannot read properties of undefined (reading session_matrix)');
+    const state = TemplateErrorBoundary.getDerivedStateFromError(error);
+
+    expect(state.hasError).toBe(true);
+    expect(state.error).toBe(error);
   });
 });
