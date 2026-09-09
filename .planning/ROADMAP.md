@@ -12,7 +12,7 @@ Limay SHS Project L.I.G.H.T. has established its baseline operational capabiliti
 - [x] **Phase 4: Dynamic Signatories Management** - Personnel pool in settings and 4-column document sign-off layout
 - [x] **Phase 5: Table of Specifications & Mastery Tracker** - Interactive TOS grid, DepEd Item Analysis, MPS charts, and remediation plans
 - [x] **Phase 6: Classroom Asset Studio & Feedback** - PPTX slide creator, activity sheets, quiz maker, and SMTP feedback widget
-- [ ] **Phase 7: Test Coverage & Formula Hardening** - Comprehensive Vitest unit tests for TOS matrix calculations and Item Analysis indices
+- [x] **Phase 7: Test Coverage & Formula Hardening** - Comprehensive Vitest unit tests for TOS matrix calculations and Item Analysis indices (completed 2026-09-09)
 - [ ] **Phase 8: Schema Validation & AI Error Resilience** - Zod runtime schema validation for LLM responses and defensive error recovery
 - [ ] **Phase 9: Data Portability & Storage Scaling** - One-click JSON backup/restore and IndexedDB migration for unlimited local storage
 - [ ] **Phase 10: Component Modularization** - Refactoring monolithic page components into focused sub-components and prompt factories
@@ -35,11 +35,11 @@ Limay SHS Project L.I.G.H.T. has established its baseline operational capabiliti
 Plans:
 **Wave 1**
 
-- [ ] 07-01: Unit test suite for TOS Interactive Grid calculations and placement ranges
+- [x] 07-01: Unit test suite for TOS Interactive Grid calculations and placement ranges
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 07-02: Unit test suite for DepEd Item Analysis Difficulty and Discrimination metrics
+- [x] 07-02: Unit test suite for DepEd Item Analysis Difficulty and Discrimination metrics
 
 ### Phase 8: Schema Validation & AI Error Resilience
 
@@ -103,7 +103,7 @@ Plans:
 | 4. Dynamic Signatories Management | 2/2 | Complete | 2026-05-14 |
 | 5. TOS & Mastery Tracker | 3/3 | Complete | 2026-06-28 |
 | 6. Classroom Asset Studio & Feedback | 3/3 | Complete | 2026-07-09 |
-| 7. Test Coverage & Formula Hardening | 0/2 | Ready to plan | - |
+| 7. Test Coverage & Formula Hardening | 2/2 | Complete    | 2026-09-09 |
 | 8. Schema Validation & AI Resilience | 0/2 | Pending | - |
 | 9. Data Portability & Storage Scaling | 0/2 | Pending | - |
 | 10. Component Modularization | 0/3 | Pending | - |
