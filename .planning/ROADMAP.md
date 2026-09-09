@@ -20,55 +20,75 @@ Limay SHS Project L.I.G.H.T. has established its baseline operational capabiliti
 ## Phase Details
 
 ### Phase 7: Test Coverage & Formula Hardening
+
 **Goal**: Ensure 100% mathematical and statistical accuracy for all DepEd Table of Specifications and Item Analysis formulas.
 **Depends on**: Phase 5
 **Requirements**: ARCH-03
 **Success Criteria**:
+
   1. Unit tests verify Difficulty Index `P = R / N` and discrimination index classifications across all boundary conditions.
   2. TOS grid automatic weight distribution and cumulative item placement intervals tested against edge cases.
   3. Vitest test runner runs in CI/local with zero regressions.
+
 **Plans**: 2 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 07-01: Unit test suite for TOS Interactive Grid calculations and placement ranges
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 07-02: Unit test suite for DepEd Item Analysis Difficulty and Discrimination metrics
 
 ### Phase 8: Schema Validation & AI Error Resilience
+
 **Goal**: Guard document templates against missing fields or unexpected formatting variations from generative AI models.
 **Depends on**: Phase 3, Phase 7
 **Requirements**: ARCH-01
 **Success Criteria**:
+
   1. Zod schemas validate `DepEdLessonPlan`, `COTData`, and quiz structures before saving to state.
   2. Fallback parser auto-heals corrupted JSON with missing closing brackets or unescaped interior quotes.
+
 **Plans**: 2 plans
 
 Plans:
+
 - [ ] 08-01: Implement Zod schema contracts and integration in `safeParseJson`
 - [ ] 08-02: Template safety boundary checks preventing runtime render crashes
 
 ### Phase 9: Data Portability & Storage Scaling
+
 **Goal**: Enable teachers to export, import, and backup all local instructional assets with zero storage quota limitations.
 **Depends on**: Phase 8
 **Requirements**: DATA-01, DATA-02
 **Success Criteria**:
+
   1. One-click "Export All Data (JSON)" and "Import Backup" buttons in Settings.
   2. IndexedDB adapter seamlessly handles large curriculum guides and multiple lesson plans without QuotaExceededError.
+
 **Plans**: 2 plans
 
 Plans:
+
 - [ ] 09-01: One-click JSON backup and restore utility in Settings
 - [ ] 09-02: IndexedDB storage engine wrapper for persistent client assets
 
 ### Phase 10: Component Modularization
+
 **Goal**: Refactor 2,000+ line components into clean, maintainable modular structures.
 **Depends on**: Phase 8, Phase 9
 **Requirements**: ARCH-02
 **Success Criteria**:
+
   1. `GeneratorForm.tsx` decomposed into dedicated step forms, prompt templates, and custom hooks.
   2. `quiz-maker/page.tsx` and `presentation/page.tsx` decoupled into modular views.
+
 **Plans**: 3 plans
 
 Plans:
+
 - [ ] 10-01: Extract prompt engineering templates into dedicated `src/prompts/` directory
 - [ ] 10-02: Decompose `GeneratorForm.tsx` into modular sub-components and hooks
 - [ ] 10-03: Decompose Quiz Maker and Presentation studio pages
