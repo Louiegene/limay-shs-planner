@@ -43,6 +43,23 @@
 
 ---
 
+## Remediation Status (Applied 2026-09-12)
+
+- [x] **Fix 1: Architectural Error Boundary Gap & Infinite Retry Loop (Resolved in `1b023a2`)**
+  - Updated [`src/app/generator/page.tsx`](file:///Users/louiegenedonato/Antigravity/limay-shs-planner/src/app/generator/page.tsx) to render `<LessonPlanPreview data={lessonPlan} onReset={() => setLessonPlan(null)} />`.
+  - Added `onReset?: () => void` prop to [`src/components/document/LessonPlanPreview.tsx`](file:///Users/louiegenedonato/Antigravity/limay-shs-planner/src/components/document/LessonPlanPreview.tsx) and passed it to `TemplateErrorBoundary` and `LessonPreview`.
+  - Wrapped `ensureLessonPlanDefaults` in defensive `try/catch` inside [`src/components/preview/LessonPreview.tsx`](file:///Users/louiegenedonato/Antigravity/limay-shs-planner/src/components/preview/LessonPreview.tsx) so errors are caught by `TemplateErrorBoundary`.
+- [x] **Fix 2: WCAG AA Contrast Failure & Invalid CSS Classes (Resolved in `1b023a2`)**
+  - Updated retry button in [`src/components/ui/TemplateErrorBoundary.tsx`](file:///Users/louiegenedonato/Antigravity/limay-shs-planner/src/components/ui/TemplateErrorBoundary.tsx) to `bg-amber-800 hover:bg-amber-900 text-white` (>= 4.5:1 contrast).
+  - Replaced undefined `text-amber-950` with `text-amber-900` across `TemplateErrorBoundary.tsx` and `LessonPreview.tsx`.
+  - Replaced invalid `border-gray-150` with `border-gray-200` in `LessonPreview.tsx`.
+  - Added `aria-hidden="true"` to decorative warning icon in `TemplateErrorBoundary.tsx`.
+- [x] **Fix 3: Zoom / Responsive Scale-to-Fit for 13-inch Document Preview (Resolved in `1b023a2`)**
+  - Added interactive zoom toolbar (`75%`, `85%`, `100%`) to [`src/components/preview/LessonPreview.tsx`](file:///Users/louiegenedonato/Antigravity/limay-shs-planner/src/components/preview/LessonPreview.tsx).
+  - Applied proportional container sizing with CSS `transform: scale(zoom)` and `transformOrigin: top left` to prevent horizontal clipping and eliminate dual-axis scrolling on laptop screens.
+
+---
+
 ## Detailed Findings
 
 ### Pillar 1: Copywriting (3/4)
