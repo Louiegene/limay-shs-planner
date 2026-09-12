@@ -145,7 +145,7 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
       <div className="overflow-x-auto border border-slate-300 rounded-xl shadow-inner">
         <table className="w-full text-left text-xs border-collapse font-sans">
           {/* Double-Layered Sticky Matrix Header (WITHOUT Competency Code column) */}
-          <thead className="bg-[#2d3748] text-white uppercase text-[10px] font-bold sticky top-0 z-20 shadow">
+          <thead className="bg-[#2d3748] text-white uppercase text-xs font-semibold sticky top-0 z-20 shadow">
             {/* Tier 1 Header */}
             <tr>
               <th rowSpan={2} className="p-2 border border-slate-600 text-center w-10">Item #</th>
@@ -153,14 +153,16 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
               <th rowSpan={2} className="p-2 border border-slate-600 w-20 text-center">Hours Taught</th>
               <th rowSpan={2} className="p-2 border border-slate-600 w-20 text-center">Weight (%)</th>
               <th colSpan={6} className="p-2 border border-slate-600 text-center bg-[#1a202c]">
-                Cognitive Process Dimensions (Bloom's Revised Taxonomy)
+                Cognitive Process Dimensions (Bloom&apos;s Revised Taxonomy)
               </th>
               <th rowSpan={2} className="p-2 border border-slate-600 w-20 text-center bg-[#1a202c]">No. of Items</th>
               <th rowSpan={2} className="p-2 border border-slate-600 w-24 text-center">Item Placement</th>
-              <th rowSpan={2} className="p-2 border border-slate-600 w-8 text-center">✕</th>
+              <th rowSpan={2} className="p-2 border border-slate-600 w-8 text-center">
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
             {/* Tier 2 Header: Cognitive Levels */}
-            <tr className="bg-[#1a202c] text-center text-[9px] font-bold text-slate-200">
+            <tr className="bg-[#1a202c] text-center text-xs font-semibold text-slate-200">
               <th className="p-1.5 border border-slate-600 w-12" title="Remembering (LOTS)">Rem</th>
               <th className="p-1.5 border border-slate-600 w-12" title="Understanding (LOTS)">Und</th>
               <th className="p-1.5 border border-slate-600 w-12" title="Applying (LOTS)">App</th>
@@ -174,8 +176,16 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
           <tbody className="divide-y divide-slate-300 text-slate-800 bg-white">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={13} className="text-center py-10 text-slate-400 italic text-xs bg-slate-50">
-                  No TOS entries. Click <strong>"+ Add Competency"</strong> to manually type your TOS or <strong>"Upload TOS File"</strong> to import CSV.
+                <td colSpan={13} className="text-center py-10 px-4 bg-slate-50">
+                  <div className="flex flex-col items-center justify-center max-w-sm mx-auto space-y-1">
+                    <svg className="w-8 h-8 text-slate-400 mb-1" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+                    </svg>
+                    <h4 className="text-base font-semibold text-slate-800">No TOS Competencies Added</h4>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Click &apos;Add Competency Row&apos; or &apos;Sync from Saved Curriculum&apos; to start building your Table of Specifications matrix.
+                    </p>
+                  </div>
                 </td>
               </tr>
             ) : (
@@ -294,7 +304,7 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
                   </td>
 
                   {/* Auto-compiled Item Placement */}
-                  <td className="p-1.5 border border-slate-300 text-center font-mono font-semibold text-[11px] text-slate-700 bg-slate-50">
+                  <td className="p-1.5 border border-slate-300 text-center font-mono font-semibold text-xs text-slate-700 bg-slate-50">
                     {row.itemPlacement || '—'}
                   </td>
 
@@ -303,10 +313,13 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
                     <button
                       type="button"
                       onClick={() => handleDeleteRow(row.id)}
-                      className="text-rose-500 hover:text-rose-700 p-1 font-bold text-xs cursor-pointer"
+                      className="text-rose-600 hover:text-rose-800 p-1 font-semibold text-xs cursor-pointer inline-flex items-center justify-center rounded hover:bg-rose-50 transition-colors"
                       title="Remove Competency"
+                      aria-label="Remove Competency"
                     >
-                      ✕
+                      <svg className="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                      </svg>
                     </button>
                   </td>
                 </tr>
@@ -333,13 +346,13 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
                 <td className="p-2.5 text-center font-mono text-xs font-black text-slate-900 bg-slate-200">
                   {totalItems} items
                 </td>
-                <td colSpan={2} className="p-2.5 text-center text-[10px] text-slate-500 italic">
+                <td colSpan={2} className="p-2.5 text-center text-xs text-slate-500 italic">
                   1 - {totalItems}
                 </td>
               </tr>
 
               {/* Row 2: PERCENTAGE PER COGNITIVE LEVEL */}
-              <tr className="text-[10px] text-slate-700 bg-slate-200">
+              <tr className="text-xs text-slate-700 bg-slate-200">
                 <td colSpan={4} className="p-2 text-right uppercase font-bold text-slate-800">
                   PERCENTAGE PER COGNITIVE LEVEL (%):
                 </td>

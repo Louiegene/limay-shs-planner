@@ -446,7 +446,7 @@ export default function MasteryTrackerPage() {
 
   // Delete Report from Local Storage
   const handleDeleteReport = (id: string) => {
-    if (!confirm('Are you sure you want to delete this report?')) return;
+    if (!confirm('Delete Mastery Report: Are you sure you want to permanently delete this competency mastery record?')) return;
     const updated = savedReports.filter((r) => r.id !== id);
     setSavedReports(updated);
     if (activeReport?.id === id) setActiveReport(null);
@@ -536,29 +536,32 @@ export default function MasteryTrackerPage() {
       <div className="bg-gradient-to-r from-[#004A83] via-[#003762] to-[#BCB47C] text-white shadow-md">
         <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between text-xs font-semibold">
           <div className="flex items-center gap-3">
-            <Link href="/" className="hover:text-amber-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-[#004A83]/40 hover:bg-[#004A83]/80">
-              ← Back to Home
+            <Link href="/" className="hover:text-amber-200 transition-colors inline-flex items-center gap-1.5 py-1 px-3 rounded-lg bg-[#004A83]/40 hover:bg-[#004A83]/80 border border-white/10">
+              <svg className="w-3.5 h-3.5 text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+              </svg>
+              <span>Back to Home</span>
             </Link>
             <span className="hidden sm:inline">Department of Education • Division of Bataan • Limay SHS</span>
           </div>
-          <span className="bg-[#004A83]/30 px-2 py-0.5 rounded border border-white/10">DepEd Order Aligned</span>
+          <span className="bg-[#004A83]/30 px-2.5 py-0.5 rounded-full border border-white/10 text-xs font-semibold">DepEd Order Aligned</span>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-10 space-y-8">
+      <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
         {/* Page Title */}
-        <header className="text-center space-y-3">
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-4xl flex items-center justify-center gap-3">
-            Item Analysis, TOS Grid & Mastery Report
-            <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full border border-emerald-300 normal-case tracking-normal">DepEd Standard</span>
+        <header className="text-center space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#004A83] uppercase flex items-center justify-center gap-3">
+            <span>Item Analysis, TOS Grid & Mastery Report</span>
+            <span className="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-1 rounded-full border border-emerald-300 normal-case tracking-normal">DepEd Standard</span>
           </h1>
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider -mt-1">
+          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
             Lesson Innovation and Generative Hub for Teachers (Project L.I.G.H.T.)
           </p>
-          <h2 className="text-sm font-semibold text-gray-700 max-w-2xl mx-auto leading-relaxed">
+          <h2 className="text-sm font-normal text-slate-600 max-w-2xl mx-auto leading-relaxed">
             Interactive TOS Grid, DepEd Item Analysis Matrix, Difficulty Index ($P$), Graphical Charts, and DepEd Action Plans
           </h2>
-          <div className="w-24 h-1 bg-[#004A83] mx-auto rounded-full mt-3"></div>
+          <div className="w-20 h-1 bg-[#004A83] mx-auto rounded-full mt-2"></div>
         </header>
 
         {/* Status Alerts */}
@@ -569,25 +572,34 @@ export default function MasteryTrackerPage() {
             'bg-blue-50 border-blue-200 text-blue-800 animate-pulse'
           }`}>
             <span>{statusMsg.text}</span>
-            <button onClick={() => setStatusMsg(null)} className="font-bold text-slate-500 hover:text-slate-700 ml-2">✕</button>
+            <button 
+              onClick={() => setStatusMsg(null)} 
+              className="text-slate-500 hover:text-slate-700 ml-2 p-1 rounded-lg hover:bg-slate-100 transition-colors"
+              title="Dismiss message"
+              aria-label="Dismiss message"
+            >
+              <svg className="w-4 h-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
         )}
 
         {/* Main 2-Column Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column: Config & Form Parameters */}
           <div className="lg:col-span-1 space-y-6">
             {/* Subject & Assessment Config Card */}
-            <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
-              <h2 className="text-base font-bold text-gray-800 border-b pb-2 flex items-center justify-between">
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+              <h2 className="text-base font-semibold text-slate-800 border-b pb-2 flex items-center justify-between">
                 <span>Assessment Parameters</span>
-                <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">DepEd Form</span>
+                <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">DepEd Form</span>
               </h2>
 
               {/* Saved Curriculum Auto-Load */}
               {savedCurriculums.length > 0 && (
                 <div className="space-y-1 bg-blue-50/70 border border-blue-200 p-3 rounded-xl">
-                  <label className="block text-[11px] font-bold text-blue-900">Load from Curriculum Guide</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Load from Curriculum Guide</label>
                   <select
                     onChange={(e) => e.target.value && handleLoadFromCurriculum(e.target.value)}
                     className="w-full p-2 border border-blue-300 rounded-lg text-xs bg-white text-slate-800 font-medium"
@@ -605,46 +617,46 @@ export default function MasteryTrackerPage() {
 
               <div className="space-y-3 text-xs">
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Subject Name</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Subject Name</label>
                   <input
                     type="text"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="e.g. General Mathematics"
-                    className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 font-medium placeholder:text-gray-300"
+                    className="w-full p-2 border border-slate-300 rounded-lg text-slate-800 font-medium placeholder:text-slate-300 text-xs focus:ring-2 focus:ring-[#004A83] focus:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">Grade & Section</label>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Grade & Section</label>
                     <input
                       type="text"
                       value={gradeLevelSection}
                       onChange={(e) => setGradeLevelSection(e.target.value)}
                       placeholder="e.g. Grade 11 - STEM A"
-                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 placeholder:text-gray-300"
+                      className="w-full p-2 border border-slate-300 rounded-lg text-slate-800 placeholder:text-slate-300 text-xs focus:ring-2 focus:ring-[#004A83] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">Track & Strand</label>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Track & Strand</label>
                     <input
                       type="text"
                       value={trackPathway}
                       onChange={(e) => setTrackPathway(e.target.value)}
                       placeholder="e.g. Academic Track - STEM"
-                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 placeholder:text-gray-300"
+                      className="w-full p-2 border border-slate-300 rounded-lg text-slate-800 placeholder:text-slate-300 text-xs focus:ring-2 focus:ring-[#004A83] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">Term / Period</label>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Term / Period</label>
                     <select
                       value={term}
                       onChange={(e) => setTerm(e.target.value)}
-                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 font-medium"
+                      className="w-full p-2 border border-slate-300 rounded-lg text-slate-800 font-medium text-xs focus:ring-2 focus:ring-[#004A83] focus:outline-none"
                     >
                       <option value="Term 1">Term 1</option>
                       <option value="Term 2">Term 2</option>
@@ -652,59 +664,59 @@ export default function MasteryTrackerPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">School Year</label>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">School Year</label>
                     <input
                       type="text"
                       value={schoolYear}
                       onChange={(e) => setSchoolYear(e.target.value)}
                       placeholder="e.g. 2025-2026"
-                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 placeholder:text-gray-300"
+                      className="w-full p-2 border border-slate-300 rounded-lg text-slate-800 placeholder:text-slate-300 text-xs focus:ring-2 focus:ring-[#004A83] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Assessment Name</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Assessment Name</label>
                   <input
                     type="text"
                     value={examName}
                     onChange={(e) => setExamName(e.target.value)}
                     placeholder="e.g. 1st Quarter Summative Examination"
-                    className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 placeholder:text-gray-300"
+                    className="w-full p-2 border border-slate-300 rounded-lg text-slate-800 placeholder:text-slate-300 text-xs focus:ring-2 focus:ring-[#004A83] focus:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">Total Test Takers</label>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Total Test Takers</label>
                     <input
                       type="number"
                       value={totalStudents}
                       onChange={(e) => setTotalStudents(Number(e.target.value))}
                       placeholder="e.g. 40"
-                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 font-bold placeholder:text-gray-300"
+                      className="w-full p-2 border border-slate-300 rounded-lg text-slate-800 font-semibold placeholder:text-slate-300 text-xs focus:ring-2 focus:ring-[#004A83] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">Teacher Name</label>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Teacher Name</label>
                     <input
                       type="text"
                       value={teacherName}
                       onChange={(e) => setTeacherName(e.target.value)}
                       placeholder="e.g. Juan Dela Cruz"
-                      className="w-full p-2 border border-gray-300 rounded-lg text-gray-800 placeholder:text-gray-300"
+                      className="w-full p-2 border border-slate-300 rounded-lg text-slate-800 placeholder:text-slate-300 text-xs focus:ring-2 focus:ring-[#004A83] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 {/* Dynamic Signatories Section */}
-                <div className="pt-3 space-y-3 border-t">
+                <div className="pt-3 space-y-3 border-t border-slate-200">
                   <div className="flex items-center justify-between">
-                    <label className="block font-bold text-gray-700">Signatories</label>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase">Signatories</label>
                     <button
                       type="button"
                       onClick={handleAddSignatory}
-                      className="text-emerald-700 font-bold text-xs flex items-center gap-1 hover:underline cursor-pointer"
+                      className="text-[#004A83] font-semibold text-xs flex items-center gap-1 hover:underline cursor-pointer"
                     >
                       + Add Signatory
                     </button>
@@ -719,16 +731,19 @@ export default function MasteryTrackerPage() {
                             placeholder="Role e.g. Prepared by"
                             value={sig.role}
                             onChange={(e) => handleUpdateSignatory(idx, 'role', e.target.value)}
-                            className="font-bold text-slate-800 bg-transparent text-[11px] outline-none border-b border-dashed border-slate-300 focus:border-emerald-600 w-[80%]"
+                            className="font-semibold text-slate-800 bg-transparent text-xs outline-none border-b border-dashed border-slate-300 focus:border-[#004A83] w-[80%]"
                           />
                           {signatories.length > 1 && (
                             <button
                               type="button"
                               onClick={() => handleRemoveSignatory(idx)}
-                              className="text-rose-500 hover:text-rose-700 font-bold text-xs"
+                              className="text-rose-600 hover:text-rose-800 p-1 font-semibold text-xs inline-flex items-center justify-center rounded hover:bg-rose-50 transition-colors"
                               title="Remove Signatory"
+                              aria-label="Remove Signatory"
                             >
-                              ✕
+                              <svg className="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                              </svg>
                             </button>
                           )}
                         </div>
@@ -737,14 +752,14 @@ export default function MasteryTrackerPage() {
                           placeholder="Name e.g. Juan Dela Cruz"
                           value={sig.name}
                           onChange={(e) => handleUpdateSignatory(idx, 'name', e.target.value)}
-                          className="w-full p-1 border border-gray-200 rounded text-xs bg-white text-gray-800"
+                          className="w-full p-1 border border-slate-200 rounded text-xs bg-white text-slate-800"
                         />
                         <input
                           type="text"
                           placeholder="Title e.g. Master Teacher I"
                           value={sig.title}
                           onChange={(e) => handleUpdateSignatory(idx, 'title', e.target.value)}
-                          className="w-full p-1 border border-gray-200 rounded text-[11px] bg-white text-gray-600"
+                          className="w-full p-1 border border-slate-200 rounded text-xs bg-white text-slate-600"
                         />
                       </div>
                     ))}
@@ -754,43 +769,43 @@ export default function MasteryTrackerPage() {
             </div>
 
             {/* Quick Action Controls */}
-            <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-3 text-xs">
-              <h3 className="font-bold text-gray-800 uppercase text-xs">Actions & Report Generation</h3>
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-3 text-xs">
+              <h3 className="font-semibold text-slate-800 uppercase text-xs">Actions & Report Generation</h3>
 
               <button
                 onClick={handleGenerateAIAnalysis}
                 disabled={generating}
-                className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:bg-slate-300"
+                className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-semibold text-sm py-2.5 px-4 rounded-lg shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:bg-slate-300"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 text-amber-300">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 text-amber-300" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" />
                 </svg>
-                {generating ? 'Generating AI Action Plans...' : 'Auto-Generate Action Plans (AI)'}
+                {generating ? 'Synthesizing Remediation Plan...' : 'Synthesize Remediation Plan'}
               </button>
 
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={handleRecalculate}
-                  className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-3 rounded-lg border border-slate-300 transition-colors"
+                  className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 px-3 rounded-lg border border-slate-300 transition-colors text-xs"
                 >
-                  Recalculate MPS
+                  Recalculate Mastery Percentages
                 </button>
                 <button
                   onClick={handleSaveReport}
-                  className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-3 rounded-lg shadow-sm transition-colors"
+                  className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-semibold py-2 px-3 rounded-lg shadow-sm transition-colors text-xs"
                 >
-                  Save Report
+                  Save Mastery Analytics Report
                 </button>
               </div>
 
               <button
                 onClick={handlePrintPDF}
-                className="w-full bg-slate-900 hover:bg-black text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-lg shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer text-xs"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231a1.125 1.125 0 0 1-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0 0 21 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 0 0-1.913-.247M6.34 18H5.25A2.25 2.25 0 0 1 3 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 0 1 1.913-.247m0 0a48.1 48.1 0 0 1 10.56 0m-10.56 0V3.75A2.25 2.25 0 0 1 9.375 1.5h5.25A2.25 2.25 0 0 1 16.875 3.75v3.456" />
                 </svg>
-                Print / Save Official DepEd PDF
+                Print / Export DepEd PDF
               </button>
             </div>
           </div>
@@ -798,41 +813,53 @@ export default function MasteryTrackerPage() {
           {/* Right Column: Workspaces Tabs & Interactive Grids */}
           <div className="lg:col-span-2 space-y-6">
             {/* View Tab Switcher */}
-            <div className="flex bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm text-xs font-bold gap-1">
+            <div className="flex bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm text-xs font-semibold gap-1.5">
               <button
                 onClick={() => setActiveViewTab('tos_grid')}
-                className={`flex-1 py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                className={`flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 font-semibold text-xs ${
                   activeViewTab === 'tos_grid'
-                    ? 'bg-[#004A83] text-white shadow-md'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-[#004A83] text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-50 border border-transparent'
                 }`}
               >
                 <span>1. TOS Grid</span>
-                <span className="bg-white/20 text-current text-[10px] px-1.5 py-0.5 rounded-full font-mono">{tosGridRows.length}</span>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                  activeViewTab === 'tos_grid' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                }`}>
+                  {tosGridRows.length}
+                </span>
               </button>
 
               <button
                 onClick={() => setActiveViewTab('item_analysis')}
-                className={`flex-1 py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                className={`flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 font-semibold text-xs ${
                   activeViewTab === 'item_analysis'
-                    ? 'bg-[#004A83] text-white shadow-md'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-[#004A83] text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-50 border border-transparent'
                 }`}
               >
                 <span>2. DepEd Item Analysis</span>
-                <span className="bg-white/20 text-current text-[10px] px-1.5 py-0.5 rounded-full font-mono">{itemAnalysisEntries.length}</span>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                  activeViewTab === 'item_analysis' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                }`}>
+                  {itemAnalysisEntries.length}
+                </span>
               </button>
 
               <button
                 onClick={() => setActiveViewTab('mastery_action_plan')}
-                className={`flex-1 py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                className={`flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 font-semibold text-xs ${
                   activeViewTab === 'mastery_action_plan'
-                    ? 'bg-[#004A83] text-white shadow-md'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-[#004A83] text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-50 border border-transparent'
                 }`}
               >
                 <span>3. Mastery & Action Plan</span>
-                <span className="bg-white/20 text-current text-[10px] px-1.5 py-0.5 rounded-full font-mono">{items.length}</span>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                  activeViewTab === 'mastery_action_plan' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                }`}>
+                  {items.length}
+                </span>
               </button>
             </div>
 
@@ -850,12 +877,12 @@ export default function MasteryTrackerPage() {
                     <button
                       type="button"
                       onClick={handleSyncFromTOSGrid}
-                      className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs py-3 px-6 rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
+                      className="bg-[#004A83] hover:bg-[#003762] text-white font-semibold text-xs px-4 py-2 rounded-lg shadow-sm transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
                       </svg>
-                      Generate Report Matrix from TOS Grid
+                      Sync TOS Calculations
                     </button>
                   </div>
                 )}
@@ -884,7 +911,7 @@ export default function MasteryTrackerPage() {
                     <div className="flex gap-2">
                       <button
                         onClick={() => setActiveTab('all')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                           activeTab === 'all' ? 'bg-[#004A83] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                         }`}
                       >
@@ -892,7 +919,7 @@ export default function MasteryTrackerPage() {
                       </button>
                       <button
                         onClick={() => setActiveTab('most_mastered')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                           activeTab === 'most_mastered' ? 'bg-emerald-700 text-white shadow-sm' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                         }`}
                       >
@@ -900,7 +927,7 @@ export default function MasteryTrackerPage() {
                       </button>
                       <button
                         onClick={() => setActiveTab('least_mastered')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                           activeTab === 'least_mastered' ? 'bg-rose-700 text-white shadow-sm' : 'bg-rose-50 text-rose-800 hover:bg-rose-100'
                         }`}
                       >
@@ -910,9 +937,12 @@ export default function MasteryTrackerPage() {
 
                     <button
                       onClick={handleAddItem}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1 active:scale-95 cursor-pointer"
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1 active:scale-95 cursor-pointer"
                     >
-                      + Add Competency
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                      </svg>
+                      Add Competency
                     </button>
                   </div>
 
@@ -920,22 +950,22 @@ export default function MasteryTrackerPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold border-b border-slate-200">
+                        <tr className="bg-slate-100 text-slate-700 uppercase text-xs font-semibold border-b border-slate-200">
                           <th className="p-2.5 w-8 text-center">Rank</th>
                           <th className="p-2.5 min-w-[220px]">Learning Competency</th>
                           <th className="p-2.5 w-16 text-center">Items</th>
                           <th className="p-2.5 w-24 text-center">Correct / Total</th>
                           <th className="p-2.5 w-16 text-center">MPS (%)</th>
-                          <th className="p-2.5 w-20 text-center">Category</th>
+                          <th className="p-2.5 w-24 text-center">Category</th>
                           <th className="p-2.5 min-w-[180px]">DepEd Action Plan</th>
-                          <th className="p-2.5 w-8 text-center">✕</th>
+                          <th className="p-2.5 w-8 text-center"><span className="sr-only">Actions</span></th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200 text-slate-800">
                         {filteredItems.length === 0 ? (
                           <tr>
                             <td colSpan={8} className="text-center py-8 text-slate-400 italic text-xs">
-                              No competencies in matrix yet. Add TOS items in Tab 1 or click "+ Add Competency".
+                              No competencies in matrix yet. Add TOS items in Tab 1 or click "Add Competency".
                             </td>
                           </tr>
                         ) : (
@@ -943,7 +973,7 @@ export default function MasteryTrackerPage() {
                             const totalPossible = (item.totalStudentsTested || totalStudents) * (item.totalItems || 1);
                             return (
                               <tr key={item.id} className="hover:bg-slate-50 transition-colors">
-                                <td className="p-2 text-center font-bold text-slate-500">{item.rank || idx + 1}</td>
+                                <td className="p-2 text-center font-semibold text-slate-500">{item.rank || idx + 1}</td>
                                 <td className="p-2">
                                   <input
                                     type="text"
@@ -974,7 +1004,7 @@ export default function MasteryTrackerPage() {
                                         })
                                       );
                                     }}
-                                    className="w-12 p-1 border border-slate-200 rounded text-center text-xs font-bold"
+                                    className="w-12 p-1 border border-slate-200 rounded text-center text-xs font-semibold"
                                   />
                                 </td>
                                 <td className="p-2 text-center">
@@ -996,30 +1026,30 @@ export default function MasteryTrackerPage() {
                                           })
                                         );
                                       }}
-                                      className="w-14 p-1 border border-slate-200 rounded text-center text-xs font-bold text-slate-900 placeholder:text-slate-300"
+                                      className="w-14 p-1 border border-slate-200 rounded text-center text-xs font-semibold text-slate-900 placeholder:text-slate-300"
                                     />
                                     <span className="text-slate-400">/</span>
-                                    <span className="text-slate-600 font-bold text-[11px]">{totalPossible}</span>
+                                    <span className="text-slate-600 font-semibold text-xs">{totalPossible}</span>
                                   </div>
                                 </td>
-                                <td className="p-2 text-center font-black text-xs">
+                                <td className="p-2 text-center font-semibold text-xs">
                                   <span className={item.mps >= 80 ? 'text-emerald-700' : item.mps < 75 ? 'text-rose-700' : 'text-amber-700'}>
                                     {item.mps.toFixed(1)}%
                                   </span>
                                 </td>
                                 <td className="p-2 text-center">
                                   {item.category === 'most_mastered' && (
-                                    <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-300">
+                                    <span className="bg-emerald-50 text-emerald-800 text-xs font-semibold px-2 py-0.5 rounded-full border border-emerald-200">
                                       Most Mastered
                                     </span>
                                   )}
                                   {item.category === 'least_mastered' && (
-                                    <span className="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-300">
+                                    <span className="bg-rose-50 text-rose-800 text-xs font-semibold px-2 py-0.5 rounded-full border border-rose-200">
                                       Least Mastered
                                     </span>
                                   )}
                                   {item.category === 'average' && (
-                                    <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">
+                                    <span className="bg-amber-50 text-amber-800 text-xs font-semibold px-2 py-0.5 rounded-full border border-amber-200">
                                       Average
                                     </span>
                                   )}
@@ -1033,16 +1063,20 @@ export default function MasteryTrackerPage() {
                                       const val = e.target.value;
                                       setItems(items.map((i) => (i.id === item.id ? { ...i, interventionPlan: val } : i)));
                                     }}
-                                    className="w-full p-1 border border-slate-200 rounded text-[11px] text-slate-800 placeholder:text-slate-300"
+                                    className="w-full p-1 border border-slate-200 rounded text-xs text-slate-800 placeholder:text-slate-300"
                                   />
                                 </td>
                                 <td className="p-2 text-center">
                                   <button
+                                    type="button"
                                     onClick={() => handleDeleteItem(item.id)}
-                                    className="text-rose-500 hover:text-rose-700 p-1 font-bold text-xs"
+                                    className="text-slate-400 hover:text-rose-600 p-1 rounded-md transition-colors"
                                     title="Delete Row"
+                                    aria-label="Delete Row"
                                   >
-                                    ✕
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                    </svg>
                                   </button>
                                 </td>
                               </tr>
@@ -1057,20 +1091,33 @@ export default function MasteryTrackerPage() {
             )}
 
             {/* Saved Reports History Table */}
-            {savedReports.length > 0 && (
-              <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-3">
-                <h3 className="font-bold text-gray-800 text-xs uppercase tracking-wide">Saved Reports in Browser Storage</h3>
+            <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+              <h3 className="font-semibold text-slate-800 text-xs uppercase tracking-wide">Saved Reports in Browser Storage</h3>
+              {savedReports.length === 0 ? (
+                <div className="py-8 px-4 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 flex flex-col items-center justify-center">
+                  <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+                    </svg>
+                  </div>
+                  <h4 className="text-base font-semibold text-slate-800">No Mastery Reports Saved</h4>
+                  <p className="text-xs text-slate-500 mt-1 max-w-md">
+                    Complete an item analysis or TOS calculation above and save to preserve competency analytics locally.
+                  </p>
+                </div>
+              ) : (
                 <div className="space-y-2">
                   {savedReports.map((rep) => (
                     <div key={rep.id} className="p-3 border border-slate-200 rounded-xl flex items-center justify-between hover:bg-slate-50 text-xs">
                       <div>
-                        <p className="font-bold text-slate-800">{rep.subject} — {rep.term}</p>
-                        <p className="text-[10px] text-slate-500">
-                          {rep.examName} • Overall MPS: <span className="font-bold text-emerald-700">{rep.overallMPS?.toFixed(1)}%</span> • {new Date(rep.createdAt).toLocaleDateString()}
+                        <p className="font-semibold text-slate-800">{rep.subject} — {rep.term}</p>
+                        <p className="text-xs text-slate-500">
+                          {rep.examName} • Overall MPS: <span className="font-semibold text-emerald-700">{rep.overallMPS?.toFixed(1)}%</span> • {new Date(rep.createdAt).toLocaleDateString()}
                         </p>
                       </div>
                       <div className="flex gap-1">
                         <button
+                          type="button"
                           onClick={() => {
                             setActiveReport(rep);
                             setSubject(rep.subject);
@@ -1083,13 +1130,14 @@ export default function MasteryTrackerPage() {
                             if (rep.tosGridData) setTosGridRows(rep.tosGridData);
                             if (rep.itemAnalysisData) setItemAnalysisEntries(rep.itemAnalysisData);
                           }}
-                          className="bg-blue-50 text-blue-700 hover:bg-blue-100 px-2.5 py-1 rounded font-bold text-[11px]"
+                          className="bg-blue-50 text-blue-700 hover:bg-blue-100 px-2.5 py-1 rounded-lg font-semibold text-xs transition-colors cursor-pointer"
                         >
                           Open
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleDeleteReport(rep.id)}
-                          className="bg-rose-50 text-rose-700 hover:bg-rose-100 px-2.5 py-1 rounded font-bold text-[11px]"
+                          className="bg-rose-50 text-rose-700 hover:bg-rose-100 px-2.5 py-1 rounded-lg font-semibold text-xs transition-colors cursor-pointer"
                         >
                           Delete
                         </button>
@@ -1097,8 +1145,8 @@ export default function MasteryTrackerPage() {
                     </div>
                   ))}
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </div>
