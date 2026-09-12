@@ -38,7 +38,7 @@ export class TemplateErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="bg-amber-50/80 border border-amber-300 rounded-xl p-6 my-4 shadow-sm text-amber-950">
+        <div className="bg-amber-50/80 border border-amber-300 rounded-xl p-6 my-4 shadow-sm text-amber-900">
           <div className="flex items-start space-x-3">
             <div className="p-2 bg-amber-100 rounded-lg text-amber-700 flex-shrink-0">
               <svg
@@ -48,6 +48,7 @@ export class TemplateErrorBoundary extends Component<Props, State> {
                 viewBox="0 0 24 24"
                 stroke="currentColor"
                 strokeWidth={2}
+                aria-hidden="true"
               >
                 <path
                   strokeLinecap="round"
@@ -73,7 +74,7 @@ export class TemplateErrorBoundary extends Component<Props, State> {
                 <button
                   type="button"
                   onClick={this.handleReset}
-                  className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium rounded-lg shadow-sm transition-colors"
+                  className="px-3 py-1.5 bg-amber-800 hover:bg-amber-900 text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
                 >
                   Try Re-rendering
                 </button>

@@ -9,13 +9,28 @@ import { ensureLessonPlanDefaults } from '@/lib/schemas';
 
 interface LessonPreviewProps {
   data: DepEdLessonPlan | null;
+  onReset?: () => void;
 }
 
-export default function LessonPreview({ data: rawData }: LessonPreviewProps) {
-  const data = rawData ? ensureLessonPlanDefaults(rawData) : null;
+export default function LessonPreview({ data: rawData, onReset }: LessonPreviewProps) {
+  let data: DepEdLessonPlan | null = null;
+  let normalizationError: Error | null = null;
+  if (rawData) {
+    try {
+      data = ensureLessonPlanDefaults(rawData);
+    } catch (err: any) {
+      normalizationError = err instanceof Error ? err : new Error(String(err));
+    }
+  }
+
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<'document' | 'reflections'>('document');
   const [copiedSession, setCopiedSession] = useState<string | null>(null);
+  const [zoom, setZoom] = useState<number>(0.85);
+
+  if (normalizationError) {
+    throw normalizationError;
+  }
 
   if (!data) {
     return (
@@ -211,7 +226,7 @@ export default function LessonPreview({ data: rawData }: LessonPreviewProps) {
   const sessions = Array.from({ length: numSessions }, (_, i) => `session_${i + 1}`);
 
   return (
-    <TemplateErrorBoundary fallbackTitle="Lesson Plan Preview Notice">
+    <TemplateErrorBoundary fallbackTitle="Lesson Plan Preview Notice" onReset={onReset}>
       <div className="bg-slate-100 flex flex-col h-full text-xs">
       {/* Header bar */}
       <div className="bg-[#004A83] px-6 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center shrink-0 shadow-sm z-10">
@@ -221,7 +236,7 @@ export default function LessonPreview({ data: rawData }: LessonPreviewProps) {
             <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
               <span>{data.cot_data ? 'DepEd COT Detailed Lesson Plan' : 'DepEd ILAW Lesson Plan Preview'}</span>
               {data.cot_data && (
-                <span className="bg-amber-400 text-amber-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-normal">
+                <span className="bg-amber-400 text-amber-900 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-normal">
                   COT Observation
                 </span>
               )}
@@ -281,9 +296,69 @@ export default function LessonPreview({ data: rawData }: LessonPreviewProps) {
       {/* Preview Content Area */}
       <div className="flex-1 overflow-auto bg-slate-200 p-8 flex flex-col items-center justify-start">
         {activeTab === 'document' ? (
-          <div className="shrink-0 w-[13in] flex flex-col items-center">
-            <PDFTemplate data={data} />
-          </div>
+          <>
+            {/* Zoom Toolbar */}
+            <div className="mb-4 bg-white/95 backdrop-blur-sm border border-slate-300/80 rounded-xl px-3 py-1.5 shadow-sm flex items-center gap-2 text-xs font-medium text-slate-700 shrink-0">
+              <span className="text-slate-500 text-[11px] font-semibold flex items-center gap-1 mr-1">
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
+                </svg>
+                Zoom:
+              </span>
+              <button
+                type="button"
+                onClick={() => setZoom(0.75)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  zoom === 0.75 
+                    ? 'bg-emerald-700 text-white shadow-xs' 
+                    : 'hover:bg-slate-100 text-slate-600'
+                }`}
+              >
+                75%
+              </button>
+              <button
+                type="button"
+                onClick={() => setZoom(0.85)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  zoom === 0.85 
+                    ? 'bg-emerald-700 text-white shadow-xs' 
+                    : 'hover:bg-slate-100 text-slate-600'
+                }`}
+              >
+                85%
+              </button>
+              <button
+                type="button"
+                onClick={() => setZoom(1.0)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  zoom === 1.0 
+                    ? 'bg-emerald-700 text-white shadow-xs' 
+                    : 'hover:bg-slate-100 text-slate-600'
+                }`}
+              >
+                100%
+              </button>
+            </div>
+
+            <div
+              className="flex justify-center transition-all duration-200"
+              style={{
+                width: `${13 * zoom}in`,
+                maxWidth: '100%',
+              }}
+            >
+              <div
+                className="shrink-0 transition-transform duration-200"
+                style={{
+                  width: '13in',
+                  transform: `scale(${zoom})`,
+                  transformOrigin: 'top left',
+                }}
+              >
+                <PDFTemplate data={data} />
+              </div>
+            </div>
+          </>
         ) : (
           <div className="w-full max-w-4xl bg-white rounded-2xl shadow-md border border-gray-200/85 p-8 space-y-6 animate-fadeIn">
             <div className="border-b border-gray-100 pb-4">
@@ -318,7 +393,7 @@ export default function LessonPreview({ data: rawData }: LessonPreviewProps) {
                           Objectives: {objectives.replace(/\*\*|#/g, '')}
                         </span>
                       </div>
-                      <p className="text-gray-700 text-xs leading-relaxed font-medium bg-white border border-gray-150 p-3 rounded-lg select-all shadow-sm">
+                      <p className="text-gray-700 text-xs leading-relaxed font-medium bg-white border border-gray-200 p-3 rounded-lg select-all shadow-sm">
                         {reflectionText || 'No reflection generated for this session.'}
                       </p>
                     </div>

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import GeneratorForm from '@/components/forms/GeneratorForm';
-import LessonPreview from '@/components/preview/LessonPreview';
+import LessonPlanPreview from '@/components/document/LessonPlanPreview';
 
 export default function GeneratorPage() {
   const [lessonPlan, setLessonPlan] = useState<any>(null);
@@ -111,7 +111,7 @@ export default function GeneratorPage() {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto">
-              <LessonPreview data={lessonPlan} />
+              <LessonPlanPreview data={lessonPlan} onReset={() => setLessonPlan(null)} />
             </div>
           </div>
         </div>
