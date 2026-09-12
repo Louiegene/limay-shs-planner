@@ -68,6 +68,7 @@ export default function QuizMakerPage() {
   const [activeModelUsed, setActiveModelUsed] = useState<string>('');
   const [activePreviewTab, setActivePreviewTab] = useState<'tos' | 'exam'>('exam');
   const [savedExams, setSavedExams] = useState<any[]>([]);
+  const [selectedSavedExamId, setSelectedSavedExamId] = useState<string>('');
 
   // API Config State
   const [apiKey, setApiKey] = useState('');
@@ -130,6 +131,20 @@ export default function QuizMakerPage() {
         setCompetenciesScope(lc.replace(/\n+/g, '\n').trim());
       }
       setMessage(null);
+    }
+  };
+
+  const handleDeleteExam = (examId: string) => {
+    if (window.confirm('Delete Generated Exam: Are you sure you want to permanently remove this exam draft?')) {
+      const updated = savedExams.filter((ex) => ex.id !== examId);
+      setSavedExams(updated);
+      localStorage.setItem('generated_exams', JSON.stringify(updated));
+      if (selectedSavedExamId === examId) {
+        setSelectedSavedExamId('');
+        setGeneratedContent('');
+        setAikenText('');
+      }
+      setMessage({ type: 'info', text: 'Exam draft permanently removed from storage.' });
     }
   };
 
@@ -872,9 +887,12 @@ export default function QuizMakerPage() {
           </div>
           <Link 
             href="/"
-            className="hover:text-amber-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-[#004A83]/40 hover:bg-[#004A83]/80"
+            className="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs px-3 py-1.5 border border-slate-200 rounded-lg shadow-sm flex items-center gap-1.5 transition-colors"
           >
-            ← Back to Dashboard
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            Back to Dashboard
           </Link>
         </div>
       </div>
@@ -882,23 +900,23 @@ export default function QuizMakerPage() {
       <div className="max-w-[1600px] mx-auto px-6 py-10 space-y-8">
         {/* Page Title */}
         <header className="text-center space-y-2">
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-4xl flex items-center justify-center gap-3">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#004A83] uppercase flex items-center justify-center gap-3">
             Project L.I.G.H.T. Assessment Maker
-            <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-200 normal-case tracking-normal">Preview</span>
+            <span className="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded-full border border-amber-200 normal-case tracking-normal">Preview</span>
           </h1>
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider -mt-1">
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider -mt-1">
             Lesson Innovation and Generative Hub for Teachers
           </p>
-          <h2 className="text-sm font-semibold text-gray-700 max-w-2xl mx-auto leading-relaxed">
+          <h2 className="text-sm font-semibold text-slate-700 max-w-2xl mx-auto leading-relaxed">
             An Automated Workflow Co-Pilot for Limay SHS Educators
           </h2>
           <div className="py-1">
-            <span className="text-xs font-bold italic text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full shadow-sm">
+            <span className="text-xs font-semibold italic text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full shadow-sm">
               Less time prepping, more time teaching.
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-gray-600 font-medium max-w-2xl mx-auto">
-            Creating assessments tailored for your students. Draft quizzes, exams, and matching TOS tables from your lessons. <span className="text-amber-700/80 font-medium italic block mt-1">(Under development: this feature may generate inaccurate output)</span>
+          <p className="text-xs sm:text-sm text-slate-600 font-normal max-w-2xl mx-auto">
+            Creating assessments tailored for your students. Draft quizzes, exams, and matching TOS tables from your lessons. <span className="text-amber-700/80 font-normal italic block mt-1">(Under development: this feature may generate inaccurate output)</span>
           </p>
           <div className="w-20 h-1 bg-[#004A83] mx-auto rounded-full mt-3"></div>
         </header>
@@ -907,11 +925,20 @@ export default function QuizMakerPage() {
         {message && (
           <div className={`max-w-4xl mx-auto p-4 rounded-xl border flex items-center justify-between shadow-sm text-xs font-semibold transition-all ${
             message.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' :
-            message.type === 'error' ? 'bg-red-50 border-red-200 text-red-800' :
+            message.type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' :
             'bg-blue-50 border-blue-200 text-blue-800'
           }`}>
             <span>{message.text}</span>
-            <button onClick={() => setMessage(null)} className="text-gray-400 hover:text-gray-600 text-sm">×</button>
+            <button 
+              onClick={() => setMessage(null)} 
+              className="text-slate-400 hover:text-slate-600 p-1 rounded transition-colors"
+              title="Dismiss notification"
+              aria-label="Dismiss notification"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
         )}
 
@@ -922,16 +949,16 @@ export default function QuizMakerPage() {
 
 
             {/* Select/Upload Lesson Plan */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-              <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
+            <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+              <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-2">
                 Select Content Source
               </h3>
               
               <div className="space-y-4 text-xs">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Saved Lesson Plans</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Saved Lesson Plans</label>
                   <select
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-semibold"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-[#004A83] font-semibold text-xs text-slate-800"
                     value={selectedPlanId}
                     onChange={(e) => handleSelectPlan(e.target.value)}
                   >
@@ -946,90 +973,106 @@ export default function QuizMakerPage() {
 
                 <div className="relative flex py-1 items-center">
                   <div className="flex-grow border-t border-slate-200"></div>
-                  <span className="flex-shrink mx-2 text-[10px] text-slate-400 font-bold">OR UPLOAD</span>
+                  <span className="flex-shrink mx-2 text-xs text-slate-400 font-semibold">OR UPLOAD</span>
                   <div className="flex-grow border-t border-slate-200"></div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Upload PDF or JSON</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Upload PDF or JSON</label>
                   <input
                     type="file"
                     accept=".pdf,.json"
-                    className="w-full border border-slate-200 text-slate-500 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 bg-slate-50 text-[11px]"
+                    className="w-full border border-slate-200 text-slate-500 rounded-lg py-2 px-3 focus:outline-none focus:border-[#004A83] bg-slate-50 text-xs file:mr-3 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#004A83]/10 file:text-[#004A83] hover:file:bg-[#004A83]/20 cursor-pointer"
                     onChange={handleFileUpload}
                   />
-                  <span className="text-[10px] text-slate-400 mt-1 block font-medium">Upload standard ILAW Lesson Plan .json or direct .pdf</span>
+                  <span className="text-xs text-slate-400 mt-1 block font-normal">Upload standard ILAW Lesson Plan .json or direct .pdf</span>
                 </div>
               </div>
             </div>
 
             {/* Retrieve Saved Exams */}
             {savedExams.length > 0 && (
-              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-                <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
+              <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-2">
                   Retrieve Saved Exams
                 </h3>
                 
                 <div className="space-y-2 text-xs">
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Select Drafted Exam</label>
-                  <select
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-semibold"
-                    onChange={(e) => {
-                      const selectedId = e.target.value;
-                      if (!selectedId) return;
-                      const found = savedExams.find(ex => ex.id === selectedId);
-                      if (found) {
-                        setGeneratedContent(found.content);
-                        setAikenText(found.aiken);
-                        setQuizTitle(found.title);
-                        setQuizItems(found.items);
-                        setMessage({ type: 'success', text: `Retrieved saved exam: ${found.title}` });
-                      }
-                    }}
-                    value=""
-                  >
-                    <option value="">-- Choose saved exam --</option>
-                    {savedExams.map((ex) => (
-                      <option key={ex.id} value={ex.id}>
-                        [{ex.subject}] {ex.title} ({ex.items} items)
-                      </option>
-                    ))}
-                  </select>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Select Drafted Exam</label>
+                  <div className="flex items-center gap-2">
+                    <select
+                      className="flex-1 bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-[#004A83] font-semibold text-xs text-slate-800"
+                      value={selectedSavedExamId}
+                      onChange={(e) => {
+                        const selectedId = e.target.value;
+                        setSelectedSavedExamId(selectedId);
+                        if (!selectedId) return;
+                        const found = savedExams.find(ex => ex.id === selectedId);
+                        if (found) {
+                          setGeneratedContent(found.content);
+                          setAikenText(found.aiken);
+                          setQuizTitle(found.title);
+                          setQuizItems(found.items);
+                          setMessage({ type: 'success', text: `Retrieved saved exam: ${found.title}` });
+                        }
+                      }}
+                    >
+                      <option value="">-- Choose saved exam --</option>
+                      {savedExams.map((ex) => (
+                        <option key={ex.id} value={ex.id}>
+                          [{ex.subject}] {ex.title} ({ex.items} items)
+                        </option>
+                      ))}
+                    </select>
+                    {selectedSavedExamId && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteExam(selectedSavedExamId)}
+                        className="p-2 text-rose-600 hover:text-rose-800 hover:bg-rose-50 border border-rose-200 rounded-lg transition-colors cursor-pointer"
+                        title="Delete Generated Exam"
+                        aria-label="Delete Generated Exam"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
 
             {/* Learning Competencies Scope Textarea */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-              <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
+            <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+              <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-2">
                 Competency Scope
               </h3>
               
               <div className="space-y-2 text-xs">
-                <label className="block text-[10px] font-bold text-slate-550 uppercase mb-1">Target Learning Competencies</label>
+                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Target Learning Competencies</label>
                 <textarea
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2.5 px-3 focus:outline-none focus:border-emerald-500 font-medium text-xs h-28 leading-normal"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2.5 px-3 focus:outline-none focus:border-[#004A83] font-medium text-xs h-28 leading-normal"
                   value={competenciesScope}
                   onChange={(e) => setCompetenciesScope(e.target.value)}
                   placeholder="Paste the DepEd learning competencies / curriculum codes here. (One per line if multiple)..."
                 />
-                <span className="text-[10px] text-slate-400 block font-medium leading-normal">
+                <span className="text-xs text-slate-400 block font-normal leading-normal">
                   Define the exact scope that will be tested. Automatically filled if a lesson plan is loaded.
                 </span>
               </div>
             </div>
 
             {/* TOS Mode Panel */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-              <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
+            <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+              <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-2">
                 Table of Specifications (TOS) Settings
               </h3>
               
               <div className="space-y-4 text-xs font-semibold">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">TOS Mode</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">TOS Mode</label>
                   <select
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-emerald-500 font-bold text-emerald-800"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-[#004A83] font-semibold text-[#004A83] text-xs"
                     value={tosMode}
                     onChange={(e) => {
                       const mode = e.target.value as any;
@@ -1046,13 +1089,13 @@ export default function QuizMakerPage() {
                 </div>
 
                 {tosMode === 'upload' && (
-                  <div className="border border-emerald-100 p-3.5 rounded-xl bg-slate-50/50 space-y-3">
+                  <div className="border border-slate-200 p-3.5 rounded-xl bg-slate-50/50 space-y-3">
                     <div className="flex justify-between items-center border-b border-slate-200 pb-1.5">
-                      <span className="text-[10px] font-extrabold text-slate-500 uppercase">TOS CSV File</span>
+                      <span className="text-xs font-semibold text-slate-700 uppercase">TOS CSV File</span>
                       <button
                         type="button"
                         onClick={handleDownloadCSVTemplate}
-                        className="text-emerald-700 hover:text-emerald-900 text-[10px] font-bold underline"
+                        className="text-[#004A83] hover:text-[#003762] text-xs font-semibold underline"
                       >
                         Download CSV Template
                       </button>
@@ -1061,15 +1104,15 @@ export default function QuizMakerPage() {
                     <input
                       type="file"
                       accept=".csv"
-                      className="w-full text-[10px] text-slate-500 border border-slate-200 rounded bg-white p-1"
+                      className="w-full text-xs text-slate-500 border border-slate-200 rounded-lg bg-white p-1.5"
                       onChange={handleTOSCSVUpload}
                     />
                     
                     {uploadedTOSFilename && (
-                      <div className="text-[10.5px] text-slate-650 bg-white border p-2 rounded">
+                      <div className="text-xs text-slate-700 bg-white border border-slate-200 p-2 rounded-lg">
                         <strong>Loaded File:</strong> {uploadedTOSFilename}
                         {uploadedTOSData && (
-                          <div className="text-[10px] text-emerald-700 mt-1 font-bold">
+                          <div className="text-xs text-emerald-700 mt-1 font-semibold">
                             ✓ {uploadedTOSData.length} competencies registered
                           </div>
                         )}
@@ -1079,22 +1122,22 @@ export default function QuizMakerPage() {
                 )}
 
                 {tosMode === 'scratch' && (
-                  <div className="border border-slate-150 p-3.5 rounded-xl bg-slate-50/50 space-y-3 overflow-hidden">
+                  <div className="border border-slate-200 p-3.5 rounded-xl bg-slate-50/50 space-y-3 overflow-hidden">
                     <div className="flex justify-between items-center border-b border-slate-200 pb-1.5">
-                      <span className="text-[10px] font-extrabold text-slate-500 uppercase">Scratch Grid Rows</span>
+                      <span className="text-xs font-semibold text-slate-700 uppercase">Scratch Grid Rows</span>
                       <button
                         type="button"
                         onClick={handleAddScratchRow}
-                        className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded text-[10px] font-bold border border-emerald-200 shadow-sm"
+                        className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded text-xs font-semibold border border-emerald-200 shadow-sm cursor-pointer"
                       >
                         + Add Row
                       </button>
                     </div>
 
                     <div className="overflow-x-auto w-full max-h-[250px]">
-                      <table className="min-w-[600px] text-[10px] text-left border-collapse">
+                      <table className="min-w-[600px] text-xs text-left border-collapse">
                         <thead>
-                          <tr className="bg-slate-150 border-b font-bold">
+                          <tr className="bg-slate-100 border-b border-slate-200 font-semibold text-slate-700">
                             <th className="p-1 w-[40%]">Competency</th>
                             <th className="p-1 text-center w-[10%]">Hours</th>
                             <th className="p-1 text-center w-[10%]">Items</th>
@@ -1109,11 +1152,11 @@ export default function QuizMakerPage() {
                         </thead>
                         <tbody>
                           {scratchTOSRows.map((row, idx) => (
-                            <tr key={idx} className="border-b hover:bg-white/40">
+                            <tr key={idx} className="border-b border-slate-100 hover:bg-white/60">
                               <td className="p-1">
                                 <input
                                   type="text"
-                                  className="w-full border p-1 rounded font-medium text-[10px]"
+                                  className="w-full border border-slate-200 p-1 rounded font-medium text-xs text-slate-800"
                                   value={row.competency}
                                   onChange={(e) => handleUpdateScratchRow(idx, 'competency', e.target.value)}
                                   placeholder="e.g. Subnet networks"
@@ -1122,7 +1165,7 @@ export default function QuizMakerPage() {
                               <td className="p-1">
                                 <input
                                   type="number"
-                                  className="w-full border p-1 rounded text-center text-[10px]"
+                                  className="w-full border border-slate-200 p-1 rounded text-center text-xs text-slate-800"
                                   value={row.hours}
                                   onChange={(e) => handleUpdateScratchRow(idx, 'hours', parseFloat(e.target.value) || 0)}
                                 />
@@ -1130,7 +1173,7 @@ export default function QuizMakerPage() {
                               <td className="p-1">
                                 <input
                                   type="number"
-                                  className="w-full border p-1 rounded text-center text-[10px] font-bold"
+                                  className="w-full border border-slate-200 p-1 rounded text-center text-xs font-semibold text-slate-800"
                                   value={row.items}
                                   onChange={(e) => handleUpdateScratchRow(idx, 'items', parseInt(e.target.value) || 0)}
                                 />
@@ -1139,7 +1182,7 @@ export default function QuizMakerPage() {
                               <td className="p-1">
                                 <input
                                   type="number"
-                                  className="w-full border p-1 rounded text-center"
+                                  className="w-full border border-slate-200 p-1 rounded text-center text-xs text-slate-800"
                                   value={row.remembering}
                                   onChange={(e) => handleUpdateScratchRow(idx, 'remembering', parseInt(e.target.value) || 0)}
                                 />
@@ -1147,7 +1190,7 @@ export default function QuizMakerPage() {
                               <td className="p-1">
                                 <input
                                   type="number"
-                                  className="w-full border p-1 rounded text-center"
+                                  className="w-full border border-slate-200 p-1 rounded text-center text-xs text-slate-800"
                                   value={row.understanding}
                                   onChange={(e) => handleUpdateScratchRow(idx, 'understanding', parseInt(e.target.value) || 0)}
                                 />
@@ -1155,7 +1198,7 @@ export default function QuizMakerPage() {
                               <td className="p-1">
                                 <input
                                   type="number"
-                                  className="w-full border p-1 rounded text-center"
+                                  className="w-full border border-slate-200 p-1 rounded text-center text-xs text-slate-800"
                                   value={row.applying}
                                   onChange={(e) => handleUpdateScratchRow(idx, 'applying', parseInt(e.target.value) || 0)}
                                 />
@@ -1163,7 +1206,7 @@ export default function QuizMakerPage() {
                               <td className="p-1">
                                 <input
                                   type="number"
-                                  className="w-full border p-1 rounded text-center"
+                                  className="w-full border border-slate-200 p-1 rounded text-center text-xs text-slate-800"
                                   value={row.analyzing}
                                   onChange={(e) => handleUpdateScratchRow(idx, 'analyzing', parseInt(e.target.value) || 0)}
                                 />
@@ -1171,7 +1214,7 @@ export default function QuizMakerPage() {
                               <td className="p-1">
                                 <input
                                   type="number"
-                                  className="w-full border p-1 rounded text-center"
+                                  className="w-full border border-slate-200 p-1 rounded text-center text-xs text-slate-800"
                                   value={row.evaluating}
                                   onChange={(e) => handleUpdateScratchRow(idx, 'evaluating', parseInt(e.target.value) || 0)}
                                 />
@@ -1179,7 +1222,7 @@ export default function QuizMakerPage() {
                               <td className="p-1">
                                 <input
                                   type="number"
-                                  className="w-full border p-1 rounded text-center"
+                                  className="w-full border border-slate-200 p-1 rounded text-center text-xs text-slate-800"
                                   value={row.creating}
                                   onChange={(e) => handleUpdateScratchRow(idx, 'creating', parseInt(e.target.value) || 0)}
                                 />
@@ -1188,9 +1231,13 @@ export default function QuizMakerPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveScratchRow(idx)}
-                                  className="text-red-500 hover:text-red-700 text-xs font-bold"
+                                  className="text-rose-600 hover:text-rose-800 p-1 rounded hover:bg-rose-50 transition-colors cursor-pointer"
+                                  title="Delete Competency Row"
+                                  aria-label="Delete Competency Row"
                                 >
-                                  ✕
+                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                  </svg>
                                 </button>
                               </td>
                             </tr>
@@ -1204,17 +1251,17 @@ export default function QuizMakerPage() {
             </div>
 
             {/* Exam Parameters settings */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-              <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider border-b pb-2">
+            <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+              <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-2">
                 Exam Configuration
               </h3>
               
               <div className="space-y-4 text-xs font-semibold">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-550 uppercase mb-1">Exam Title</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Exam Title</label>
                   <input
                     type="text"
-                    className="w-full bg-slate-550 bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none font-semibold"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-[#004A83] font-semibold text-xs text-slate-800"
                     value={quizTitle}
                     onChange={(e) => setQuizTitle(e.target.value)}
                     placeholder="First Summative Examination"
@@ -1223,9 +1270,9 @@ export default function QuizMakerPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Quiz Format</label>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Quiz Format</label>
                     <select
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none font-semibold"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-[#004A83] font-semibold text-xs text-slate-800"
                       value={quizFormat}
                       onChange={(e) => setQuizFormat(e.target.value)}
                     >
@@ -1237,9 +1284,9 @@ export default function QuizMakerPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">No. of Items</label>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">No. of Items</label>
                     <select
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none font-extrabold text-slate-800"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-[#004A83] font-semibold text-slate-800 text-xs"
                       value={quizItems}
                       onChange={(e) => setQuizItems(Number(e.target.value))}
                       disabled={tosMode === 'scratch' || (tosMode === 'upload' && uploadedTOSData !== null)}
@@ -1258,9 +1305,9 @@ export default function QuizMakerPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">Assessment Type</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Assessment Type</label>
                   <select
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none font-semibold text-slate-800"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-3 focus:outline-none focus:border-[#004A83] font-semibold text-slate-800 text-xs"
                     value={examType}
                     onChange={(e) => {
                       const val = e.target.value;
@@ -1281,57 +1328,57 @@ export default function QuizMakerPage() {
                 </div>
 
                 {tosMode === 'generate' && (
-                  <div className="border border-slate-100 p-3 rounded-lg space-y-3 bg-slate-50/50">
+                  <div className="border border-slate-200 p-3 rounded-xl space-y-3 bg-slate-50/50">
                     <div className="flex justify-between items-center">
-                      <span className="block text-[10px] font-bold text-slate-550 uppercase text-slate-500">DepEd Cognitive Dimensions</span>
-                      <span className="text-[9px] bg-emerald-50 text-emerald-800 border border-emerald-100 font-extrabold py-0.5 px-1.5 rounded tracking-wide uppercase">
+                      <span className="block text-xs font-semibold text-slate-700 uppercase">DepEd Cognitive Dimensions</span>
+                      <span className="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold py-0.5 px-2 rounded tracking-wide uppercase">
                         HOTS Oriented
                       </span>
                     </div>
                     
                     <div className="grid grid-cols-3 gap-2">
                       <div>
-                        <label className="block text-[9px] text-slate-400 font-semibold mb-0.5" title="Remembering/Understanding">Easy (%)</label>
+                        <label className="block text-xs text-slate-600 font-semibold mb-0.5" title="Remembering/Understanding">Easy (%)</label>
                         <input
                           type="number"
-                          className="w-full border border-slate-200 bg-white rounded p-1.5 focus:outline-none text-center font-bold"
+                          className="w-full border border-slate-200 bg-white rounded-lg p-1.5 focus:outline-none focus:border-[#004A83] text-center font-semibold text-xs text-slate-800"
                           value={easyPct}
                           onChange={(e) => setEasyPct(Number(e.target.value))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[9px] text-slate-400 font-semibold mb-0.5" title="Applying/Analyzing">Medium (%)</label>
+                        <label className="block text-xs text-slate-600 font-semibold mb-0.5" title="Applying/Analyzing">Medium (%)</label>
                         <input
                           type="number"
-                          className="w-full border border-slate-200 bg-white rounded p-1.5 focus:outline-none text-center font-bold"
+                          className="w-full border border-slate-200 bg-white rounded-lg p-1.5 focus:outline-none focus:border-[#004A83] text-center font-semibold text-xs text-slate-800"
                           value={mediumPct}
                           onChange={(e) => setMediumPct(Number(e.target.value))}
                         />
                       </div>
                       <div>
-                        <label className="block text-[9px] text-slate-400 font-semibold mb-0.5" title="Evaluating/Creating">Hard (%)</label>
+                        <label className="block text-xs text-slate-600 font-semibold mb-0.5" title="Evaluating/Creating">Hard (%)</label>
                         <input
                           type="number"
-                          className="w-full border border-slate-200 bg-white rounded p-1.5 focus:outline-none text-center font-bold"
+                          className="w-full border border-slate-200 bg-white rounded-lg p-1.5 focus:outline-none focus:border-[#004A83] text-center font-semibold text-xs text-slate-800"
                           value={hardPct}
                           onChange={(e) => setHardPct(Number(e.target.value))}
                         />
                       </div>
                     </div>
                     
-                    <div className="text-[10px] text-center font-semibold text-slate-500">
-                      Total Sum: <span className={easyPct + mediumPct + hardPct === 100 ? 'text-emerald-600' : 'text-red-500'}>
+                    <div className="text-xs text-center font-semibold text-slate-600">
+                      Total Sum: <span className={easyPct + mediumPct + hardPct === 100 ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold'}>
                         {easyPct + mediumPct + hardPct}%
                       </span> (must be exactly 100%)
                     </div>
                   </div>
                 )}
 
-                <div className="space-y-2 pt-1 font-bold text-slate-700">
+                <div className="space-y-2 pt-1 font-semibold text-slate-700">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
-                      className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
+                      className="rounded border-slate-300 text-[#004A83] focus:ring-[#004A83] h-4 w-4"
                       checked={includeTOS}
                       onChange={(e) => setIncludeTOS(e.target.checked)}
                     />
@@ -1341,7 +1388,7 @@ export default function QuizMakerPage() {
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
-                      className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 h-3.5 w-3.5"
+                      className="rounded border-slate-300 text-[#004A83] focus:ring-[#004A83] h-4 w-4"
                       checked={includeKey}
                       onChange={(e) => setIncludeKey(e.target.checked)}
                     />
@@ -1353,21 +1400,12 @@ export default function QuizMakerPage() {
                   type="button"
                   disabled={generating}
                   onClick={handleGenerateQuiz}
-                  className="w-full bg-[#004A83] text-white hover:bg-emerald-700 py-3 rounded-xl font-bold shadow-md transition-all active:scale-98 disabled:bg-slate-300 cursor-pointer flex items-center justify-center gap-2 text-sm"
+                  className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-semibold py-2.5 px-4 rounded-lg shadow-sm transition-colors active:scale-95 disabled:bg-slate-300 cursor-pointer flex items-center justify-center gap-2 text-sm"
                 >
-                  {generating ? (
-                    <>
-                      <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>
-                      Generating Exam...
-                    </>
-                  ) : (
-                    <>
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                      </svg>
-                      Draft Quiz/Exam Paper
-                    </>
-                  )}
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                  </svg>
+                  {generating ? 'Generating Summative Exam...' : 'Generate Summative Exam'}
                 </button>
               </div>
             </div>
@@ -1379,15 +1417,15 @@ export default function QuizMakerPage() {
 
             {!generating && !generatedContent && (
               <div className="bg-white rounded-2xl p-16 border-2 border-dashed border-slate-200 shadow-sm flex flex-col items-center justify-center text-center space-y-4 min-h-[500px]">
-                <div className="bg-emerald-50 p-4 rounded-full shadow-sm text-emerald-600">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-10 h-10">
+                <div className="bg-blue-50 p-4 rounded-full shadow-sm text-[#004A83]">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-10 h-10" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.03 0 1.9.693 2.166 1.638m-7.332 0A2.25 2.25 0 0 0 5.25 6v13.5A2.25 2.25 0 0 0 7.5 21.75h9a2.25 2.25 0 0 0 2.25-2.25V6.75m-11.25 0h.008v.008H6.75V6.75Z" />
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-gray-700">No Exam Document Drafted</h3>
-                  <p className="text-xs text-gray-500 max-w-md mx-auto mt-1 leading-normal">
-                    Select a generated lesson plan, input competencies, upload a TOS CSV, or customize the grid, then hit **Draft Quiz/Exam Paper** to see it aligned here.
+                  <h3 className="text-base font-semibold text-slate-800">No Summative Exam Generated Yet</h3>
+                  <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 leading-normal">
+                    Configure test parameters and click &apos;Generate Summative Exam&apos; to build an aligned assessment with answer key.
                   </p>
                 </div>
               </div>
@@ -1396,37 +1434,37 @@ export default function QuizMakerPage() {
             {!generating && generatedContent && (
               <div className="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden flex flex-col min-h-[500px]">
                 {/* Header Action Toolbar */}
-                <div className="bg-[#004A83] px-6 py-4 flex flex-col sm:flex-row gap-3 justify-between items-center shrink-0 border-b border-emerald-800">
+                <div className="bg-[#004A83] px-6 py-4 flex flex-col sm:flex-row gap-3 justify-between items-center shrink-0 border-b border-[#003762]">
                   <div className="flex items-center gap-2 text-white">
-                    <span className="p-1 bg-emerald-700 rounded text-emerald-100">
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
+                    <span className="p-1.5 bg-white/10 rounded-lg text-white">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M11.35 11.69a2.625 2.625 0 1 1 3.5 3.5l-3.5-3.5ZM18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
                       </svg>
                     </span>
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider">Exam Document Ready</h4>
-                      <p className="text-[9px] text-emerald-200">HOTS-Aligned & Psychometrically Credible</p>
+                      <h4 className="text-xs font-semibold uppercase tracking-wider">Exam Document Ready</h4>
+                      <p className="text-xs text-blue-100 font-normal">HOTS-Aligned & Psychometrically Credible</p>
                     </div>
                   </div>
                   
                   <div className="flex flex-wrap gap-2 font-semibold justify-center">
                     <button
                       onClick={() => handleCopyText(generatedContent)}
-                      className="bg-emerald-850 hover:bg-emerald-950 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer border border-emerald-800"
+                      className="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs px-3.5 py-1.5 rounded-lg active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer border border-slate-200"
                     >
                       Copy Markdown
                     </button>
                     {aikenText && (
                       <button
                         onClick={handleDownloadAiken}
-                        className="bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-lg active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer border border-indigo-650"
+                        className="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs px-3.5 py-1.5 rounded-lg active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer border border-slate-200"
                       >
                         Download AIKEN (.txt)
                       </button>
                     )}
                     <button
                       onClick={handlePrint}
-                      className="bg-white text-emerald-900 font-extrabold text-xs px-3.5 py-1.5 rounded-lg hover:bg-emerald-50 active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer"
+                      className="bg-white text-[#004A83] font-semibold text-xs px-3.5 py-1.5 rounded-lg hover:bg-slate-50 active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer border border-slate-200"
                     >
                       Print Exam Paper
                     </button>
@@ -1440,10 +1478,10 @@ export default function QuizMakerPage() {
                       <button
                         type="button"
                         onClick={() => setActivePreviewTab('exam')}
-                        className={`text-[10px] font-bold px-3 py-1 rounded-lg transition-all active:scale-95 cursor-pointer ${
+                        className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-all active:scale-95 cursor-pointer ${
                           !isTOSActive
-                            ? 'bg-white text-emerald-800 shadow-sm border border-slate-200/20'
-                            : 'text-slate-500 hover:text-slate-800'
+                            ? 'bg-[#004A83] text-white shadow-sm'
+                            : 'text-slate-600 hover:text-slate-900'
                         }`}
                       >
                         Exam Proper (Portrait)
@@ -1451,16 +1489,16 @@ export default function QuizMakerPage() {
                       <button
                         type="button"
                         onClick={() => setActivePreviewTab('tos')}
-                        className={`text-[10px] font-bold px-3 py-1 rounded-lg transition-all active:scale-95 cursor-pointer ${
+                        className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-all active:scale-95 cursor-pointer ${
                           isTOSActive
-                            ? 'bg-white text-emerald-800 shadow-sm border border-slate-200/20'
-                            : 'text-slate-500 hover:text-slate-800'
+                            ? 'bg-[#004A83] text-white shadow-sm'
+                            : 'text-slate-600 hover:text-slate-900'
                         }`}
                       >
                         Table of Specifications (Landscape)
                       </button>
                     </div>
-                    <span className="text-[9px] text-slate-450 font-bold uppercase tracking-wider">
+                    <span className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
                       {isTOSActive ? 'Landscape View Mode' : 'Portrait View Mode'}
                     </span>
                   </div>
@@ -1469,7 +1507,7 @@ export default function QuizMakerPage() {
                 {/* Simulated Paper Sheets */}
                 <div className="flex-1 overflow-auto bg-slate-100 p-6 flex justify-center">
                   <div 
-                    className={`bg-white border border-slate-300 shadow-xl p-10 font-sans text-xs leading-relaxed text-slate-800 selection:bg-emerald-100 transition-all duration-350 ease-out print-sheet overflow-x-auto w-full ${
+                    className={`bg-white border border-slate-300 shadow-xl p-10 font-sans text-xs leading-relaxed text-slate-800 selection:bg-blue-100 transition-all duration-350 ease-out print-sheet overflow-x-auto w-full ${
                       isTOSActive ? 'max-w-[1050px]' : 'max-w-[800px]'
                     }`}
                     dangerouslySetInnerHTML={{ __html: parseMarkdownToHtml(contentToDisplay) }}
@@ -1485,22 +1523,22 @@ export default function QuizMakerPage() {
       {generating && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl p-6 md:p-8 max-w-2xl w-full shadow-2xl border border-slate-100 flex flex-col space-y-5 animate-scaleIn">
-            <div className="flex items-center justify-between border-b pb-3">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider">Drafting with Project L.I.G.H.T.</h3>
-                <p className="text-[10px] text-[#004A83] font-extrabold mt-0.5 animate-pulse">Less time prepping, more time teaching.</p>
+                <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider">Drafting with Project L.I.G.H.T.</h3>
+                <p className="text-xs text-[#004A83] font-semibold mt-0.5 animate-pulse">Less time prepping, more time teaching.</p>
               </div>
-              <span className="text-[9px] bg-emerald-50 text-emerald-800 font-extrabold px-2 py-0.5 rounded border border-emerald-200 uppercase tracking-wider">
+              <span className="text-xs bg-emerald-50 text-emerald-800 font-semibold px-2 py-0.5 rounded border border-emerald-200 uppercase tracking-wider">
                 {activeModelUsed || selectedModel}
               </span>
             </div>
 
             <div className="space-y-3">
-              <div className="flex justify-between items-center text-[10px] font-bold">
+              <div className="flex justify-between items-center text-xs font-semibold">
                 <span className="text-emerald-800 animate-pulse">{statusText}</span>
                 <span className="text-slate-500 font-mono">{progress}%</span>
               </div>
-              <div className="w-full bg-slate-150 h-2 rounded-full overflow-hidden border border-slate-200/50">
+              <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden border border-slate-200/50">
                 <div 
                   className="bg-[#004A83] h-full rounded-full transition-all duration-300 ease-out shadow-sm"
                   style={{ width: `${progress}%` }}
@@ -1509,14 +1547,14 @@ export default function QuizMakerPage() {
             </div>
 
             <div className="space-y-2">
-              <div className="flex justify-between items-center text-[9px] text-slate-500 font-bold uppercase tracking-wider">
+              <div className="flex justify-between items-center text-xs text-slate-500 font-semibold uppercase tracking-wider">
                 <span>Real-Time Stream Terminal</span>
                 <span className="animate-pulse flex items-center gap-1 text-emerald-700">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block"></span>
                   Active Stream ({streamedText.length} chars)
                 </span>
               </div>
-              <div className="w-full h-48 bg-slate-950 rounded-xl p-4 font-mono text-[10px] text-emerald-400 overflow-y-auto leading-relaxed border border-slate-900 text-left whitespace-pre-wrap select-text scrollbar-thin">
+              <div className="w-full h-48 bg-slate-950 rounded-xl p-4 font-mono text-xs text-emerald-400 overflow-y-auto leading-relaxed border border-slate-900 text-left whitespace-pre-wrap select-text scrollbar-thin">
                 {streamedText ? (
                   streamedText
                 ) : (
@@ -1526,7 +1564,7 @@ export default function QuizMakerPage() {
             </div>
 
             <div className="pt-2 border-t border-slate-100 flex justify-between items-center gap-3">
-              <p className="text-[9px] text-slate-450 font-medium">
+              <p className="text-xs text-slate-500 font-normal">
                 Fallback Path: {selectedModel} → gemini-2.5-flash-lite → gemini-2.5-flash → gemini-1.5-flash
               </p>
               <button
@@ -1537,7 +1575,7 @@ export default function QuizMakerPage() {
                   setProgress(0);
                   setMessage({ type: 'info', text: 'Generation was cancelled by the teacher.' });
                 }}
-                className="bg-red-50 hover:bg-red-100 text-red-650 hover:text-red-750 font-bold text-[10px] py-1.5 px-3 rounded-lg border border-red-200 transition-all cursor-pointer hover:shadow active:scale-95 text-right shrink-0"
+                className="bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-800 font-semibold text-xs py-1.5 px-3 rounded-lg border border-rose-200 transition-all cursor-pointer hover:shadow active:scale-95 text-right shrink-0"
               >
                 Cancel Draft
               </button>
