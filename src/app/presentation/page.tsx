@@ -157,7 +157,7 @@ export default function PresentationPage() {
 
   const handleDeletePlan = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm('Are you sure you want to delete this saved lesson plan?')) return;
+    if (!window.confirm('Delete Lesson Plan Draft: Are you sure you want to permanently delete this lesson plan draft? This action cannot be undone.')) return;
 
     try {
       const savedPlansStr = localStorage.getItem('drafted_lesson_plans') || '[]';
@@ -659,39 +659,42 @@ export default function PresentationPage() {
           </div>
           <Link 
             href="/"
-            className="hover:text-amber-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-[#004A83]/40 hover:bg-[#004A83]/80"
+            className="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs px-3 py-1.5 border border-slate-200 rounded-lg shadow-sm flex items-center gap-1.5 transition-colors"
           >
-            ← Back to Dashboard
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+            Back to Dashboard
           </Link>
         </div>
       </div>
 
       <div className="max-w-[1600px] mx-auto px-6 py-10 space-y-10">
         <header className="text-center space-y-3">
-          <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl flex items-center justify-center gap-3">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#004A83] uppercase flex items-center justify-center gap-3">
             Project L.I.G.H.T. Presentation Creator
-            <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-200 normal-case tracking-normal">Preview</span>
+            <span className="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded-full border border-amber-200 normal-case tracking-normal">Preview</span>
           </h1>
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider -mt-1">
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider -mt-1">
             Lesson Innovation and Generative Hub for Teachers
           </p>
-          <h2 className="text-sm font-semibold text-gray-700 max-w-2xl mx-auto leading-relaxed">
+          <h2 className="text-sm font-semibold text-slate-700 max-w-2xl mx-auto leading-relaxed">
             An Automated Workflow Co-Pilot for Limay SHS Educators
           </h2>
           <div className="py-1">
-            <span className="text-xs font-bold italic text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full shadow-sm">
+            <span className="text-xs font-semibold italic text-[#5c5738] bg-[#BCB47C]/20 border border-[#BCB47C]/40 px-3 py-1 rounded-full shadow-sm">
               Less time prepping, more time teaching.
             </span>
           </div>
-          <p className="text-sm text-gray-600 font-medium leading-relaxed max-w-2xl mx-auto">
+          <p className="text-sm text-slate-600 font-medium leading-relaxed max-w-2xl mx-auto">
             Mapping your curriculum targets to give you back your weekends. Select an active lesson plan to auto-generate styled presentation slide previews.
           </p>
           <div className="w-24 h-1 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
 
         {/* New Features & Disclaimer Alert Box */}
-        <div className="bg-[#004A83]/5 border border-[#004A83]/20 rounded-xl p-5 space-y-2 text-xs text-gray-700 animate-fadeIn">
-          <div className="flex items-center gap-2 text-[#004A83] font-bold uppercase tracking-wider text-[11px]">
+        <div className="bg-[#004A83]/5 border border-[#004A83]/20 rounded-xl p-5 space-y-2 text-xs text-slate-700 animate-fadeIn">
+          <div className="flex items-center gap-2 text-[#004A83] font-semibold uppercase tracking-wider text-xs">
             <span className="flex h-2 w-2 relative">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
@@ -701,7 +704,7 @@ export default function PresentationPage() {
           <p className="leading-relaxed">
             <strong>What's New:</strong> You can now upload complete ILAW Lesson Plans in <strong>PDF format</strong> directly! The system will automatically extract and structure your lesson data.
           </p>
-          <p className="leading-relaxed text-gray-500 italic">
+          <p className="leading-relaxed text-slate-500 italic">
             <strong>Disclaimer:</strong> This tool uses generative AI to structure presentations based on your lesson plan content. It summarises, reformats, and structures slides dynamically according to DepEd guidelines without copying raw bulk paragraphs directly. Please review generated previews prior to downloading.
           </p>
         </div>
@@ -713,7 +716,7 @@ export default function PresentationPage() {
 
             {/* Grade Level Select */}
             <div className="space-y-2">
-              <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">
+              <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide">
                 1. Grade Level
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -736,7 +739,7 @@ export default function PresentationPage() {
 
             {/* Track/Pathway Selection */}
             <div className="space-y-2">
-              <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">
+              <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide">
                 2. Track / Pathway
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -767,7 +770,7 @@ export default function PresentationPage() {
 
             {/* Subject Area dropdown */}
             <div className="space-y-2">
-              <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">
+              <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide">
                 3. Subject Area Menu
               </label>
               <select
@@ -887,7 +890,7 @@ export default function PresentationPage() {
                 {/* OR Separator */}
                 <div className="flex items-center gap-3">
                   <div className="flex-1 h-px bg-gray-200"></div>
-                  <span className="text-[10px] font-bold text-gray-400 uppercase">OR</span>
+                  <span className="text-xs font-semibold text-slate-400 uppercase">OR</span>
                   <div className="flex-1 h-px bg-gray-200"></div>
                 </div>
 
@@ -959,10 +962,10 @@ export default function PresentationPage() {
                 disabled={generating}
                 className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-colors active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer disabled:bg-slate-300 disabled:cursor-not-allowed"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
                 </svg>
-                {generating ? 'Drafting Previews...' : 'Generate Slide Preview'}
+                {generating ? 'Drafting Presentation Slides...' : 'Generate Presentation Slides'}
               </button>
             )}
 
@@ -1023,16 +1026,18 @@ export default function PresentationPage() {
                     >
                       <div className="min-w-0 flex-1 pr-2">
                         <h4 className="font-bold text-xs text-gray-800 truncate">{p.lesson_title}</h4>
-                        <p className="text-[10px] text-gray-400 font-medium">
+                        <p className="text-xs text-slate-400 font-medium">
                           {p.subject_name} • {new Date(p.created_at).toLocaleDateString()}
                         </p>
                       </div>
                       <button
+                        type="button"
                         onClick={(e) => handleDeletePlan(p.id, e)}
-                        className="text-gray-400 hover:text-red-500 p-1 rounded hover:bg-red-50 transition-colors shrink-0"
+                        className="text-gray-400 hover:text-red-500 p-1.5 rounded hover:bg-red-50 transition-colors shrink-0"
                         title="Delete saved plan"
+                        aria-label="Delete saved plan"
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
                           <path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
                         </svg>
                       </button>
@@ -1042,158 +1047,183 @@ export default function PresentationPage() {
               )}
             </div>
 
-        {/* Widescreen Interactive Slide Preview Pane */}
-        {generatedSlides.length > 0 && (
-          <div className="bg-white p-8 rounded-xl border border-gray-200 shadow-sm space-y-6">
-            <div className="flex items-center justify-between border-b pb-4">
-              <div>
-                <h3 className="text-xl font-bold text-gray-800">Generated PowerPoint Slide Preview</h3>
-                <p className="text-xs text-gray-500">Widescreen 16:9 layout rendering (Interactive Preview)</p>
-              </div>
-              <button
-                onClick={handleDownloadPresentation}
-                className="bg-[#004A83] hover:bg-[#003762] text-white font-bold py-2.5 px-5 rounded-lg shadow-md text-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                </svg>
-                Download PowerPoint (.pptx)
-              </button>
-            </div>
-
-            {/* Slide Box (16:9 Ratio Container) */}
-            <div className="relative aspect-video w-full rounded-xl overflow-hidden border border-gray-300 shadow-lg flex flex-col font-sans select-none transition-all duration-300">
-              {generatedSlides[currentSlideIndex].bg === 'emerald' ? (
-                // Emerald/Section slide
-                <div className="absolute inset-0 bg-[#004A83] text-white p-12 flex flex-col justify-between">
-                  <div className="space-y-4 my-auto">
-                    <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-                      {generatedSlides[currentSlideIndex].title}
-                    </h2>
-                    <p className="text-[#BCB47C] text-xs sm:text-sm font-bold whitespace-pre-line leading-relaxed">
-                      {generatedSlides[currentSlideIndex].subtitle}
-                    </p>
-                  </div>
-                  <div className="text-[10px] text-slate-300/80 font-semibold border-t border-white/20 pt-3">
-                    ILAW Lesson Presentation • DepEd Limay SHS
-                  </div>
+            {/* Widescreen Interactive Slide Preview Pane / Empty State */}
+            {generatedSlides.length === 0 ? (
+              <div className="bg-white p-12 rounded-xl border border-slate-200 shadow-sm text-center space-y-4">
+                <div className="w-14 h-14 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-7 h-7" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3-3 2.143 2.143L15.75 6" />
+                  </svg>
                 </div>
-              ) : (
-                // Light Content Slide
-                <div className="absolute inset-0 bg-slate-50 text-slate-800 p-8 flex flex-col justify-between">
-                  <div className="space-y-3 flex-1 flex flex-col">
-                    {/* Header */}
-                    <div className="space-y-1">
-                      <h2 className="text-lg font-bold text-[#004A83] tracking-tight">
-                        {generatedSlides[currentSlideIndex].title}
-                      </h2>
-                      <div className="h-0.5 bg-[#004A83] w-full rounded-full"></div>
-                    </div>
+                <div className="space-y-1 max-w-md mx-auto">
+                  <h3 className="text-base font-semibold text-slate-800">
+                    No Presentation Slides Generated Yet
+                  </h3>
+                  <p className="text-sm text-slate-500 leading-relaxed">
+                    Select a saved lesson plan above or enter topics manually, then click &apos;Generate Presentation Slides&apos; to preview and download.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm space-y-6">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-800">Generated PowerPoint Slide Preview</h3>
+                    <p className="text-xs text-slate-500">Widescreen 16:9 layout rendering (Interactive Preview)</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleDownloadPresentation}
+                    className="bg-[#004A83] hover:bg-[#003762] text-white font-semibold py-2.5 px-5 rounded-lg shadow-md text-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                    Download PowerPoint Slides
+                  </button>
+                </div>
 
-                    {/* Columns */}
-                    <div className="grid grid-cols-2 gap-6 flex-1 items-start mt-2">
-                      {/* Left Column */}
-                      <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
-                        <h3 className="text-[10px] font-bold text-[#004A83] uppercase tracking-wider">
-                          {generatedSlides[currentSlideIndex].leftTitle}
-                        </h3>
-                        <p className={`text-slate-650 font-medium whitespace-pre-line leading-relaxed ${
-                          generatedSlides[currentSlideIndex].visualCategory ? 'text-[12px] sm:text-[13px] font-semibold text-slate-800' : 'text-[11px]'
-                        }`}>
-                          {generatedSlides[currentSlideIndex].leftContent}
+                {/* Slide Box (16:9 Ratio Container) */}
+                <div className="relative aspect-[16/9] w-full max-w-4xl mx-auto rounded-xl shadow-lg overflow-hidden border border-slate-200 flex flex-col font-sans select-none transition-all duration-300">
+                  {generatedSlides[currentSlideIndex].bg === 'emerald' ? (
+                    // Section Header Slide
+                    <div className="absolute inset-0 bg-[#004A83] text-white p-8 sm:p-12 flex flex-col justify-between">
+                      <div className="space-y-4 my-auto">
+                        <h2 className="text-xl sm:text-3xl font-semibold tracking-tight leading-tight">
+                          {generatedSlides[currentSlideIndex].title}
+                        </h2>
+                        <p className="text-[#BCB47C] text-xs sm:text-sm font-semibold whitespace-pre-line leading-relaxed">
+                          {generatedSlides[currentSlideIndex].subtitle}
                         </p>
                       </div>
-
-                      {/* Right Column: either Text or a gorgeous Unsplash Photo */}
-                      {generatedSlides[currentSlideIndex].visualCategory ? (
-                        <div className="relative h-full w-full rounded-lg overflow-hidden border border-slate-200 shadow-sm min-h-[140px] max-h-[175px]">
-                          <img
-                            src={getCategoryImageUrl(generatedSlides[currentSlideIndex].visualCategory)}
-                            alt={generatedSlides[currentSlideIndex].visualCategory}
-                            className="absolute inset-0 w-full h-full object-cover"
-                          />
-                          <div className="absolute bottom-2 right-2 bg-black/60 text-white font-extrabold text-[8px] px-1.5 py-0.5 rounded uppercase tracking-wider">
-                            {generatedSlides[currentSlideIndex].visualCategory} Context Photo
-                          </div>
+                      <div className="text-xs text-slate-300/80 font-semibold border-t border-white/20 pt-3">
+                        ILAW Lesson Presentation • DepEd Limay SHS
+                      </div>
+                    </div>
+                  ) : (
+                    // Light Content Slide
+                    <div className="absolute inset-0 bg-slate-50 text-slate-800 p-6 sm:p-8 flex flex-col justify-between">
+                      <div className="space-y-3 flex-1 flex flex-col">
+                        {/* Header */}
+                        <div className="space-y-1">
+                          <h2 className="text-base sm:text-lg font-semibold text-[#004A83] tracking-tight">
+                            {generatedSlides[currentSlideIndex].title}
+                          </h2>
+                          <div className="h-0.5 bg-[#004A83] w-full rounded-full"></div>
                         </div>
-                      ) : (
-                        <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
-                          <h3 className="text-[10px] font-bold text-[#004A83] uppercase tracking-wider">
-                            {generatedSlides[currentSlideIndex].rightTitle}
-                          </h3>
-                          <p className="text-[11px] text-slate-650 font-medium whitespace-pre-line leading-relaxed">
-                            {generatedSlides[currentSlideIndex].rightContent}
-                          </p>
+
+                        {/* Columns */}
+                        <div className="grid grid-cols-2 gap-6 flex-1 items-start mt-2">
+                          {/* Left Column */}
+                          <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
+                            <h3 className="text-xs font-semibold text-[#004A83] uppercase tracking-wider">
+                              {generatedSlides[currentSlideIndex].leftTitle}
+                            </h3>
+                            <p className={`text-slate-700 font-medium whitespace-pre-line leading-relaxed ${
+                              generatedSlides[currentSlideIndex].visualCategory ? 'text-xs sm:text-sm font-semibold text-slate-800' : 'text-xs'
+                            }`}>
+                              {generatedSlides[currentSlideIndex].leftContent}
+                            </p>
+                          </div>
+
+                          {/* Right Column: either Text or a gorgeous Unsplash Photo */}
+                          {generatedSlides[currentSlideIndex].visualCategory ? (
+                            <div className="relative h-full w-full rounded-lg overflow-hidden border border-slate-200 shadow-sm min-h-[140px] max-h-[175px]">
+                              <img
+                                src={getCategoryImageUrl(generatedSlides[currentSlideIndex].visualCategory)}
+                                alt={generatedSlides[currentSlideIndex].visualCategory}
+                                className="absolute inset-0 w-full h-full object-cover"
+                              />
+                              <div className="absolute bottom-2 right-2 bg-slate-900/80 text-white font-semibold text-xs px-2 py-0.5 rounded uppercase tracking-wider">
+                                {generatedSlides[currentSlideIndex].visualCategory} Context Photo
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
+                              <h3 className="text-xs font-semibold text-[#004A83] uppercase tracking-wider">
+                                {generatedSlides[currentSlideIndex].rightTitle}
+                              </h3>
+                              <p className="text-xs text-slate-700 font-medium whitespace-pre-line leading-relaxed">
+                                {generatedSlides[currentSlideIndex].rightContent}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Footer */}
+                      <div className="text-xs text-slate-500 font-medium border-t border-slate-200 pt-2 flex items-center justify-between">
+                        <span>ILAW Lesson Presentation • DepEd Limay SHS</span>
+                        <span>Slide {currentSlideIndex + 1} of {generatedSlides.length}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Slider Controls */}
+                <div className="flex items-center justify-between bg-slate-50 p-4 rounded-xl border border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentSlideIndex(prev => Math.max(0, prev - 1))}
+                    disabled={currentSlideIndex === 0}
+                    aria-label="Previous slide"
+                    className="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                    </svg>
+                    Previous Slide
+                  </button>
+                  <div className="text-xs font-semibold text-slate-600">
+                    Slide {currentSlideIndex + 1} of {generatedSlides.length}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentSlideIndex(prev => Math.min(generatedSlides.length - 1, prev + 1))}
+                    disabled={currentSlideIndex === generatedSlides.length - 1}
+                    aria-label="Next slide"
+                    className="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Next Slide
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                    </svg>
+                  </button>
+                </div>
+
+                {/* Pedagogical metadata notes card */}
+                {(generatedSlides[currentSlideIndex].pedagogicalGoal || 
+                  generatedSlides[currentSlideIndex].layout || 
+                  generatedSlides[currentSlideIndex].teacherPrompt) && (
+                  <div className="bg-[#004A83]/5 border border-[#004A83]/20 rounded-xl p-5 space-y-4">
+                    <h4 className="text-[#004A83] font-semibold text-xs uppercase tracking-wider">Pedagogical Presentation Meta-Guide</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                      {generatedSlides[currentSlideIndex].pedagogicalGoal && (
+                        <div className="space-y-1">
+                          <span className="font-semibold text-slate-500 block uppercase text-xs">Pedagogical Goal</span>
+                          <p className="text-slate-700 font-medium">{generatedSlides[currentSlideIndex].pedagogicalGoal}</p>
+                        </div>
+                      )}
+                      {generatedSlides[currentSlideIndex].layout && (
+                        <div className="space-y-1">
+                          <span className="font-semibold text-slate-500 block uppercase text-xs">Visual Layout Guideline</span>
+                          <p className="text-slate-700 font-medium">{generatedSlides[currentSlideIndex].layout}</p>
+                        </div>
+                      )}
+                      {generatedSlides[currentSlideIndex].teacherPrompt && (
+                        <div className="space-y-1">
+                          <span className="font-semibold text-[#004A83] block uppercase text-xs">Teacher&apos;s Interactive Prompt</span>
+                          <p className="text-slate-800 font-bold italic">&ldquo;{generatedSlides[currentSlideIndex].teacherPrompt}&rdquo;</p>
                         </div>
                       )}
                     </div>
                   </div>
-
-                  {/* Footer */}
-                  <div className="text-[9px] text-slate-400 font-medium border-t pt-2 flex items-center justify-between">
-                    <span>ILAW Lesson Presentation • DepEd Limay SHS</span>
-                    <span>Slide {currentSlideIndex + 1} of {generatedSlides.length}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Slider Controls */}
-            <div className="flex items-center justify-between bg-slate-50 p-4 rounded-xl border border-gray-200">
-              <button
-                type="button"
-                onClick={() => setCurrentSlideIndex(prev => Math.max(0, prev - 1))}
-                disabled={currentSlideIndex === 0}
-                className="bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-lg text-xs transition-colors cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                ← Prev Slide
-              </button>
-              <div className="text-xs font-bold text-gray-600">
-                Slide {currentSlideIndex + 1} of {generatedSlides.length}
-              </div>
-              <button
-                type="button"
-                onClick={() => setCurrentSlideIndex(prev => Math.min(generatedSlides.length - 1, prev + 1))}
-                disabled={currentSlideIndex === generatedSlides.length - 1}
-                className="bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 font-bold px-4 py-2 rounded-lg text-xs transition-colors cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Next Slide →
-              </button>
-            </div>
-
-            {/* Pedagogical metadata notes card */}
-            {(generatedSlides[currentSlideIndex].pedagogicalGoal || 
-              generatedSlides[currentSlideIndex].layout || 
-              generatedSlides[currentSlideIndex].teacherPrompt) && (
-              <div className="bg-[#004A83]/5 border border-[#004A83]/20 rounded-xl p-5 space-y-4">
-                <h4 className="text-[#004A83] font-bold text-xs uppercase tracking-wider">Pedagogical Presentation Meta-Guide</h4>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                  {generatedSlides[currentSlideIndex].pedagogicalGoal && (
-                    <div className="space-y-1">
-                      <span className="font-bold text-slate-500 block uppercase text-[10px]">Pedagogical Goal</span>
-                      <p className="text-slate-700 font-medium">{generatedSlides[currentSlideIndex].pedagogicalGoal}</p>
-                    </div>
-                  )}
-                  {generatedSlides[currentSlideIndex].layout && (
-                    <div className="space-y-1">
-                      <span className="font-bold text-slate-500 block uppercase text-[10px]">Visual Layout Guideline</span>
-                      <p className="text-slate-700 font-medium">{generatedSlides[currentSlideIndex].layout}</p>
-                    </div>
-                  )}
-                  {generatedSlides[currentSlideIndex].teacherPrompt && (
-                    <div className="space-y-1">
-                      <span className="font-bold text-[#004A83] block uppercase text-[10px]">Teacher's Interactive Prompt</span>
-                      <p className="text-slate-800 font-bold italic">"{generatedSlides[currentSlideIndex].teacherPrompt}"</p>
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
             )}
-          </div>
-        )}
-      </div> {/* Closes right column lg:col-span-2 */}
-    </div> {/* Closes grid grid-cols-1 lg:grid-cols-3 */}
-  </div> {/* Closes main container max-w-[1600px] */}
+          </div> {/* Closes right column lg:col-span-2 */}
+        </div> {/* Closes grid grid-cols-1 lg:grid-cols-3 */}
+      </div> {/* Closes main container max-w-[1600px] */}
 
       {/* Generator Loading Modal */}
       {generating && (
@@ -1204,7 +1234,7 @@ export default function PresentationPage() {
               <div className="absolute inset-2 rounded-full border-4 border-emerald-500/20"></div>
               <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
               <div className="relative bg-emerald-100 text-emerald-700 p-4 rounded-full shadow-inner animate-pulse">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
                 </svg>
               </div>
@@ -1212,7 +1242,7 @@ export default function PresentationPage() {
 
             <div className="space-y-2">
               <h3 className="text-xl font-bold text-gray-800">Drafting with Project L.I.G.H.T.</h3>
-              <p className="text-[11px] font-semibold text-[#004A83] animate-pulse">
+              <p className="text-xs font-semibold text-[#004A83] animate-pulse">
                 Less time prepping, more time teaching.
               </p>
               <p className="text-xs text-gray-500 min-h-[40px] px-2 leading-relaxed">
@@ -1235,7 +1265,7 @@ export default function PresentationPage() {
               </div>
             </div>
             
-            <p className="text-[10px] text-gray-400 italic">
+            <p className="text-xs text-slate-400 italic">
               ILAW Slide Deck Builder • Client-side Generation
             </p>
           </div>
