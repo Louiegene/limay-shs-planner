@@ -99,7 +99,7 @@ export default function GeneratorPage() {
             <div className="bg-slate-50 border-b border-gray-200 px-6 py-4 flex items-center justify-between shrink-0">
               <div>
                 <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wide">Interactive Preview & Export</h3>
-                <p className="text-[10px] text-gray-500">Preview and print your DepEd ILAW Lesson Plan</p>
+                <p className="text-xs text-gray-500">Preview and print your DepEd ILAW Lesson Plan</p>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}

@@ -62,6 +62,17 @@ Plans:
 
 - [x] 08-02: Template safety boundary checks preventing runtime render crashes
 
+### Phase 08.1: UI Polish & Design System Tokens (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Requirements**: TBD
+**Depends on:** Phase 8
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (run /gsd-plan-phase 08.1 to break down)
+
 ### Phase 9: Data Portability & Storage Scaling
 
 **Goal**: Enable teachers to export, import, and backup all local instructional assets with zero storage quota limitations.
