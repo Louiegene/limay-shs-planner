@@ -654,47 +654,63 @@ export default function CurriculumUploader({
           <button
             type="button"
             onClick={() => setShowCalendarConfig(!showCalendarConfig)}
-            className="flex items-center justify-between w-full text-xs font-bold text-gray-700 hover:text-emerald-700 transition-colors"
+            className="flex items-center justify-between w-full text-xs font-semibold text-gray-700 hover:text-emerald-700 transition-colors"
           >
             <span className="flex items-center gap-1.5">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5 text-slate-500">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5 text-slate-500" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
               </svg>
               <span>DepEd Calendar Block & Exam Dates</span>
             </span>
-            <span>{showCalendarConfig ? '▲ Hide' : '▼ Expand (View/Edit)'}</span>
+            <span className="inline-flex items-center gap-1 text-slate-500 font-semibold text-xs">
+              {showCalendarConfig ? (
+                <>
+                  <svg className="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5" />
+                  </svg>
+                  <span>Hide Schedule</span>
+                </>
+              ) : (
+                <>
+                  <svg className="w-3.5 h-3.5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                  </svg>
+                  <span>View / Edit Schedule</span>
+                </>
+              )}
+            </span>
           </button>
           
           {showCalendarConfig && (
             <div className="pt-2 space-y-4 text-xs border-t border-gray-200 mt-2">
-              <p className="text-[10px] text-gray-500 italic">
+              <p className="text-xs text-slate-500 italic">
                 Set term date bounds and exam dates. The AI will align competencies and format weeks chronologically using this schedule.
               </p>
               
               {/* Term 1 */}
               <div className="space-y-2 border-b border-gray-200/80 pb-3">
-                <h4 className="font-bold text-emerald-800 text-[11px] uppercase">Term 1 Timeline</h4>
+                <h4 className="font-semibold text-emerald-800 text-xs uppercase tracking-wider">Term 1 Timeline</h4>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Start Date</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">Start Date</label>
                     <input type="text" value={t1Start} onChange={(e) => setT1Start(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">End Date</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">End Date</label>
                     <input type="text" value={t1End} onChange={(e) => setT1End(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 pt-1">
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Summative 1</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">Summative 1</label>
                     <input type="text" value={t1Summative1} onChange={(e) => setT1Summative1(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Summative 2</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">Summative 2</label>
                     <input type="text" value={t1Summative2} onChange={(e) => setT1Summative2(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Term 1 Exam</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">Term 1 Exam</label>
                     <input type="text" value={t1Exam} onChange={(e) => setT1Exam(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                 </div>
@@ -702,28 +718,28 @@ export default function CurriculumUploader({
 
               {/* Term 2 */}
               <div className="space-y-2 border-b border-gray-200/80 pb-3">
-                <h4 className="font-bold text-emerald-800 text-[11px] uppercase">Term 2 Timeline</h4>
+                <h4 className="font-semibold text-emerald-800 text-xs uppercase tracking-wider">Term 2 Timeline</h4>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Start Date</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">Start Date</label>
                     <input type="text" value={t2Start} onChange={(e) => setT2Start(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">End Date</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">End Date</label>
                     <input type="text" value={t2End} onChange={(e) => setT2End(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 pt-1">
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Summative 1</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">Summative 1</label>
                     <input type="text" value={t2Summative1} onChange={(e) => setT2Summative1(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Summative 2</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">Summative 2</label>
                     <input type="text" value={t2Summative2} onChange={(e) => setT2Summative2(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Term 2 Exam</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">Term 2 Exam</label>
                     <input type="text" value={t2Exam} onChange={(e) => setT2Exam(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                 </div>
@@ -731,28 +747,28 @@ export default function CurriculumUploader({
 
               {/* Term 3 */}
               <div className="space-y-2">
-                <h4 className="font-bold text-emerald-800 text-[11px] uppercase">Term 3 Timeline</h4>
+                <h4 className="font-semibold text-emerald-800 text-xs uppercase tracking-wider">Term 3 Timeline</h4>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Start Date</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">Start Date</label>
                     <input type="text" value={t3Start} onChange={(e) => setT3Start(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">End Date</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">End Date</label>
                     <input type="text" value={t3End} onChange={(e) => setT3End(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 pt-1">
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Summative 1</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">Summative 1</label>
                     <input type="text" value={t3Summative1} onChange={(e) => setT3Summative1(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Summative 2</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">Summative 2</label>
                     <input type="text" value={t3Summative2} onChange={(e) => setT3Summative2(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-semibold text-gray-500 uppercase mb-0.5">Term 3 Exam</label>
+                    <label className="block text-xs font-semibold text-slate-600 uppercase mb-0.5">Term 3 Exam</label>
                     <input type="text" value={t3Exam} onChange={(e) => setT3Exam(e.target.value)} className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800 font-medium bg-white" />
                   </div>
                 </div>
@@ -764,14 +780,14 @@ export default function CurriculumUploader({
         <button
           type="submit"
           disabled={loading || !file}
-          className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-semibold py-2 px-4 rounded-md transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed text-sm"
+          className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-semibold py-2 px-4 rounded-lg transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed text-sm"
         >
-          {loading ? 'Processing File...' : file?.name?.endsWith('.json') ? 'Import Curriculum JSON' : 'Extract Curriculum Guide'}
+          {loading ? 'Processing File...' : file?.name?.endsWith('.json') ? 'Import Curriculum JSON' : 'Extract Curriculum Competencies'}
         </button>
       </form>
 
       {message && (
-        <div className={`p-3 rounded-md text-xs border ${
+        <div className={`p-3 rounded-lg text-xs border ${
           message.type === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 
           message.type === 'error' ? 'bg-red-50 border-red-200 text-red-700' :
           'bg-blue-50 border-blue-200 text-blue-700 animate-pulse'
@@ -784,10 +800,11 @@ export default function CurriculumUploader({
         <div className="grid grid-cols-2 gap-2 pt-2">
           <button
             onClick={handleDownloadPDF}
-            className="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2 px-3 rounded-md transition-colors text-xs flex items-center justify-center gap-1"
+            className="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2 px-3 rounded-lg transition-colors text-xs flex items-center justify-center gap-1"
             title="Download PDF version"
+            aria-label="Download PDF version"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
             </svg>
             Download PDF
@@ -795,10 +812,11 @@ export default function CurriculumUploader({
           
           <button
             onClick={handleExportJSON}
-            className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2 px-3 rounded-md transition-colors text-xs flex items-center justify-center gap-1"
+            className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2 px-3 rounded-lg transition-colors text-xs flex items-center justify-center gap-1"
             title="Export extracted guide to JSON file"
+            aria-label="Export extracted guide to JSON file"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9.75v6.75m0 0-3-3m3 3 3-3m-8.25 6a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
             </svg>
             Export JSON
@@ -817,7 +835,7 @@ export default function CurriculumUploader({
                   <div className="absolute inset-2 rounded-full border-4 border-emerald-500/20"></div>
                   <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
                   <div className="relative bg-emerald-100 text-emerald-700 p-4 rounded-full shadow-inner animate-pulse">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707-.707M12 5a7 7 0 00-7 7c0 2.9 1.76 5.39 4.3 6.51A1 1 0 0110 19.4V20a2 2 0 002 2h0a2 2 0 002-2v-.6a1 1 0 01.7-1c2.54-1.12 4.3-3.61 4.3-6.51a7 7 0 00-7-7z" />
                     </svg>
                   </div>
@@ -860,7 +878,7 @@ export default function CurriculumUploader({
                   <div className="absolute inset-0 rounded-full bg-green-500/10 animate-ping"></div>
                   <div className="absolute inset-2 rounded-full border-4 border-green-500/20"></div>
                   <div className="relative bg-green-100 text-green-700 p-4 rounded-full shadow-inner">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-8 h-8">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-8 h-8" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                     </svg>
                   </div>
@@ -881,7 +899,7 @@ export default function CurriculumUploader({
                       }}
                       className="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-lg transition-colors text-xs flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
                       </svg>
                       Print / PDF
@@ -893,7 +911,7 @@ export default function CurriculumUploader({
                       }}
                       className="flex-1 bg-[#004A83] hover:bg-[#003762] text-white font-bold py-2.5 px-3 rounded-lg transition-colors text-xs flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 9.75v6.75m0 0-3-3m3 3 3-3m-8.25 6a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                       </svg>
                       Export JSON
@@ -917,31 +935,36 @@ export default function CurriculumUploader({
                   <div className="absolute inset-0 rounded-full bg-rose-500/10 animate-ping"></div>
                   <div className="absolute inset-2 rounded-full border-4 border-rose-500/20"></div>
                   <div className="relative bg-rose-100 text-rose-700 p-4 rounded-full shadow-inner">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-8 h-8">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-8 h-8" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-9 3.75h.008v.008H12v-.008z" />
                     </svg>
                   </div>
                 </div>
 
                 <div className="space-y-2 w-full">
-                  <h3 className="text-xl font-bold text-gray-800">Extraction Failed</h3>
-                  <div className="bg-rose-50 border border-rose-100 text-rose-800 text-[11px] p-3 rounded-lg text-left max-h-[120px] overflow-y-auto font-mono whitespace-pre-wrap leading-relaxed">
-                    {generationError}
-                  </div>
+                  <h3 className="text-xl font-bold text-gray-800">Curriculum File Extraction Failed</h3>
+                  <p className="text-xs text-slate-600 font-medium px-2 leading-relaxed">
+                    The uploaded document could not be structured into competencies. Ensure the file is an uncorrupted PDF or text document and try uploading again.
+                  </p>
+                  {generationError && (
+                    <div className="bg-rose-50 border border-rose-100 text-rose-800 text-xs p-3 rounded-lg text-left max-h-[120px] overflow-y-auto font-mono whitespace-pre-wrap leading-relaxed">
+                      {generationError}
+                    </div>
+                  )}
                 </div>
 
                 <div className="w-full flex gap-3">
                   <button
                     type="button"
                     onClick={() => setGeneratorModalState('idle')}
-                    className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors font-bold text-xs py-2.5 px-4 rounded-lg active:scale-95 cursor-pointer"
+                    className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors font-semibold text-xs py-2.5 px-4 rounded-lg active:scale-95 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={() => performExtraction()}
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white transition-colors font-bold text-xs py-2.5 px-4 rounded-lg active:scale-95 shadow-sm cursor-pointer"
+                    className="flex-1 bg-[#004A83] hover:bg-[#003762] text-white transition-colors font-semibold text-xs py-2.5 px-4 rounded-lg active:scale-95 shadow-sm cursor-pointer"
                   >
                     Retry
                   </button>
@@ -949,7 +972,7 @@ export default function CurriculumUploader({
               </>
             )}
 
-            <p className="text-[10px] text-gray-400 italic">
+            <p className="text-xs text-slate-400 italic">
               Limay SHS Lesson Planner • Processing with Gemini
             </p>
           </div>
