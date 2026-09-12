@@ -73,11 +73,12 @@ Plans:
   2. Strict typography scale (12px, 14px, 20px, 32px) and 4px spacing scale enforced with zero arbitrary micro-font classes (`text-[10px]`, `text-[11px]`).
   3. Raw Unicode emojis replaced with accessible inline vector SVGs (`aria-hidden="true"`) and all generic CTAs replaced with action verb + noun labels per 08.1-UI-SPEC.md.
 
-**Plans:** 0 plans
+**Plans:** 2/2 plans complete
 
 Plans:
 
-- [ ] TBD (run /gsd-plan-phase 08.1 to break down)
+- [x] 08.1-01-PLAN.md: Administration & Analytics (Settings, CurriculumUpload, Mastery Tracker, TOSInteractiveGrid, DepEdItemAnalysisTable)
+- [x] 08.1-02-PLAN.md: Classroom Studio (Activity Sheets, Quiz Maker, Presentation Studio)
 
 ### Phase 9: Data Portability & Storage Scaling
 
@@ -126,6 +127,7 @@ Plans:
 | 6. Classroom Asset Studio & Feedback | 3/3 | Complete | 2026-07-09 |
 | 7. Test Coverage & Formula Hardening | 2/2 | Complete    | 2026-09-09 |
 | 8. Schema Validation & AI Resilience | 2/2 | Complete    | 2026-09-10 |
+| 8.1. UI Polish & Design System Tokens | 2/2 | Complete | 2026-09-13 |
 | 9. Data Portability & Storage Scaling | 0/2 | Pending | - |
 | 10. Component Modularization | 0/3 | Pending | - |
 

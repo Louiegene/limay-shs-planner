@@ -62,9 +62,9 @@
 
 ### UI Design System & Institutional Polish
 
-- [ ] **UI-01**: Standardize DepEd institutional design tokens (`brand-blue`, `brand-gold`, `slate` neutrals) across all views
-- [ ] **UI-02**: Enforce strict 4-tier typography scale (12px, 14px, 20px, 32px), 4px spacing scale, and accessible vector SVGs replacing raw Unicode emojis
-- [ ] **UI-03**: Implement action-oriented copywriting contract (action verb + noun CTAs, actionable empty/error states) across all views per 08.1-UI-SPEC.md
+- [x] **UI-01**: Standardize DepEd institutional design tokens (`brand-blue`, `brand-gold`, `slate` neutrals) across all views
+- [x] **UI-02**: Enforce strict 4-tier typography scale (12px, 14px, 20px, 32px), 4px spacing scale, and accessible vector SVGs replacing raw Unicode emojis
+- [x] **UI-03**: Implement action-oriented copywriting contract (action verb + noun CTAs, actionable empty/error states) across all views per 08.1-UI-SPEC.md
 
 ### Data Portability & Scaling
 
@@ -92,7 +92,7 @@
 | ASST-01..03 | Asset Generators | Complete |
 | COLL-01 | Feedback System | Complete |
 | ARCH-01..03 | Architecture Hardening | Pending (v2) |
-| UI-01..03 | UI Design System & Polish | Pending (v2) |
+| UI-01..03 | UI Design System & Polish | Complete |
 | DATA-01..02 | Data Portability | Pending (v2) |
 
 ---
