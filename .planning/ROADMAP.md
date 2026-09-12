@@ -64,9 +64,15 @@ Plans:
 
 ### Phase 08.1: UI Polish & Design System Tokens (INSERTED)
 
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
+**Goal:** Standardize institutional DepEd design tokens, 4-tier typography, 4px spacing scale, accessible SVGs, and action-oriented copywriting across all secondary views to eliminate vibecoded UI patterns.
 **Depends on:** Phase 8
+**Requirements**: UI-01, UI-02, UI-03
+**Success Criteria**:
+
+  1. DepEd brand tokens (`brand-blue` #004A83 and `brand-gold` #BCB47C) and Slate neutral surfaces implemented consistently across Settings, Mastery Tracker, Activity Sheets, Quiz Maker, and Presentation Studio.
+  2. Strict typography scale (12px, 14px, 20px, 32px) and 4px spacing scale enforced with zero arbitrary micro-font classes (`text-[10px]`, `text-[11px]`).
+  3. Raw Unicode emojis replaced with accessible inline vector SVGs (`aria-hidden="true"`) and all generic CTAs replaced with action verb + noun labels per 08.1-UI-SPEC.md.
+
 **Plans:** 0 plans
 
 Plans:
