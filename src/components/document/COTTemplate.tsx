@@ -106,18 +106,15 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
 
   return (
     <div className="cot-document bg-white shadow-xl border border-slate-300 rounded-xl p-8 max-w-[8.5in] mx-auto text-slate-900 font-sans text-xs leading-normal">
-      {/* Official Header */}
       <div className="text-center border-b-2 border-slate-900 pb-3 mb-4 space-y-0.5">
         <h2 className="text-sm font-black uppercase tracking-wider text-[#004A83]">
-          🌐 DETAILED LESSON PLAN (DLP) FOR CLASSROOM OBSERVATION (COT)
+          DETAILED LESSON PLAN (DLP) FOR CLASSROOM OBSERVATION (COT)
         </h2>
         <p className="text-[11px] font-bold text-slate-800 uppercase">Department of Education</p>
         <p className="text-[10px] font-semibold text-slate-600">Region III – Division of Bataan</p>
         <p className="text-[11px] font-black text-slate-900 uppercase">LIMAY SENIOR HIGH SCHOOL</p>
         <p className="text-[9px] italic text-slate-500">Limay, Bataan</p>
       </div>
-
-      {/* Administrative Metadata Table */}
       <table className="w-full border-collapse border border-slate-400 text-xs mb-4">
         <thead>
           <tr className="bg-slate-800 text-white font-bold text-[10px] uppercase">
@@ -165,7 +162,7 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
           {admin.rating_score_range && (
             <tr>
               <td className="p-2 border border-slate-300 font-bold bg-slate-50 text-[10px]">Rating Sheet Score Range</td>
-              <td className="p-2 border border-slate-300 text-[10px] font-mono text-emerald-900 font-bold">{admin.rating_score_range}</td>
+              <td className="p-2 border border-slate-300 text-[10px] font-mono text-[#004A83] font-bold">{admin.rating_score_range}</td>
             </tr>
           )}
           <tr>
@@ -174,22 +171,17 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
           </tr>
         </tbody>
       </table>
-
-      {/* Intentions Callout Banner */}
-      <div className="bg-amber-50 border-l-4 border-amber-500 p-3 rounded-r-lg mb-5 text-xs text-amber-950 flex items-start gap-2">
-        <span className="text-base shrink-0">💡</span>
+      <div className="bg-amber-50/80 border-l-4 border-[#BCB47C] p-3 rounded-r-lg mb-5 text-xs text-amber-950">
         <div>
           <span className="font-extrabold uppercase text-[10px] text-amber-900 tracking-wide block">Intentions:</span>
-          <p className="italic text-[11px] leading-relaxed">
+          <p className="italic text-[11px] leading-relaxed mt-0.5">
             Meaningful senior high school learning experiences are anchored in how we frame them. Start by deciding what you want learners to master, evaluate, or create by the end of this instructional block.
           </p>
         </div>
       </div>
-
-      {/* Part I: Standards, Competencies & Institutional Context */}
       <div className="mb-6 space-y-2">
         <h3 className="text-xs font-black uppercase text-slate-900 border-b-2 border-slate-900 pb-1 flex items-center gap-1.5">
-          <span>📊 PART I: STANDARDS, COMPETENCIES & INSTITUTIONAL CONTEXT</span>
+          <span>PART I: STANDARDS, COMPETENCIES & INSTITUTIONAL CONTEXT</span>
         </h3>
         <table className="w-full border-collapse border border-slate-400 text-xs">
           <thead>
@@ -225,9 +217,9 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
             <tr>
               <td className="p-2.5 border border-slate-300 font-bold bg-slate-50/70">Learning Objectives</td>
               <td className="p-2.5 border border-slate-300 space-y-1">
-                <p>🎯 <strong>Knowledge:</strong> {part1.learning_objectives.knowledge}</p>
-                <p>🛠️ <strong>Skills:</strong> {part1.learning_objectives.skills}</p>
-                <p>🌱 <strong>Attitudes:</strong> {part1.learning_objectives.attitudes}</p>
+                <p><strong>Knowledge:</strong> {part1.learning_objectives.knowledge}</p>
+                <p><strong>Skills:</strong> {part1.learning_objectives.skills}</p>
+                <p><strong>Attitudes:</strong> {part1.learning_objectives.attitudes}</p>
               </td>
               <td className="p-2.5 border border-slate-300 bg-slate-50/30">
                 <span className="font-bold text-slate-800 text-[10px] uppercase block mb-1">Target Context:</span>
@@ -248,11 +240,9 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
           </tbody>
         </table>
       </div>
-
-      {/* Part II: The Three-Column COT Instructional Delivery Flow */}
       <div className="mb-6 space-y-2">
         <h3 className="text-xs font-black uppercase text-slate-900 border-b-2 border-slate-900 pb-1 flex items-center gap-1.5">
-          <span>🚀 PART II: THE THREE-COLUMN COT INSTRUCTIONAL DELIVERY FLOW</span>
+          <span>PART II: THE THREE-COLUMN COT INSTRUCTIONAL DELIVERY FLOW</span>
         </h3>
         <table className="w-full border-collapse border border-slate-400 text-xs">
           <thead>
@@ -263,7 +253,6 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-300">
-            {/* Pre-Lesson */}
             <tr>
               <td className="p-2.5 border border-slate-300 font-bold bg-slate-50/70">
                 <div>Pre-Lesson:</div>
@@ -277,16 +266,14 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
                   <strong className="text-slate-900">• Motivation/Hook:</strong> {part2.pre_lesson.motivation_hook}
                 </div>
               </td>
-              <td className="p-2.5 border border-slate-300 bg-emerald-50/40 text-[10.5px] space-y-1.5">
+              <td className="p-2.5 border border-slate-300 bg-blue-50/30 text-[10.5px] space-y-1.5">
                 {part2.pre_lesson.ppst_annotations.map((ann, idx) => (
-                  <p key={idx} className="font-bold text-emerald-950 leading-tight">
-                    📌 {ann}
+                  <p key={idx} className="font-bold text-[#003762] leading-tight">
+                    • {ann}
                   </p>
                 ))}
               </td>
             </tr>
-
-            {/* Main Flow */}
             <tr>
               <td className="p-2.5 border border-slate-300 font-bold bg-slate-50/70">
                 <div>Flow:</div>
@@ -297,16 +284,14 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
                 <p>• {part2.main_flow.explore}</p>
                 <p>• {part2.main_flow.explain}</p>
               </td>
-              <td className="p-2.5 border border-slate-300 bg-emerald-50/40 text-[10.5px] space-y-1.5">
+              <td className="p-2.5 border border-slate-300 bg-blue-50/30 text-[10.5px] space-y-1.5">
                 {part2.main_flow.ppst_annotations.map((ann, idx) => (
-                  <p key={idx} className="font-bold text-emerald-950 leading-tight">
-                    📌 {ann}
+                  <p key={idx} className="font-bold text-[#003762] leading-tight">
+                    • {ann}
                   </p>
                 ))}
               </td>
             </tr>
-
-            {/* Differentiation Flow */}
             <tr>
               <td className="p-2.5 border border-slate-300 font-bold bg-slate-50/70">
                 <div>Flow (Cont.):</div>
@@ -316,29 +301,29 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
                 <p>• <strong>4. Elaborate:</strong> {part2.differentiation_flow.elaborate_general}</p>
                 {part2.differentiation_flow.elaborate_stem && (
                   <p className="text-[11px] bg-slate-50 p-1.5 rounded border border-slate-200">
-                    🔬 <strong>STEM:</strong> {part2.differentiation_flow.elaborate_stem}
+                    <strong>STEM:</strong> {part2.differentiation_flow.elaborate_stem}
                   </p>
                 )}
                 {part2.differentiation_flow.elaborate_abm && (
                   <p className="text-[11px] bg-slate-50 p-1.5 rounded border border-slate-200">
-                    📊 <strong>ABM:</strong> {part2.differentiation_flow.elaborate_abm}
+                    <strong>ABM:</strong> {part2.differentiation_flow.elaborate_abm}
                   </p>
                 )}
                 {part2.differentiation_flow.elaborate_humss && (
                   <p className="text-[11px] bg-slate-50 p-1.5 rounded border border-slate-200">
-                    ⚖️ <strong>HUMSS:</strong> {part2.differentiation_flow.elaborate_humss}
+                    <strong>HUMSS:</strong> {part2.differentiation_flow.elaborate_humss}
                   </p>
                 )}
                 {part2.differentiation_flow.elaborate_tvl && (
                   <p className="text-[11px] bg-slate-50 p-1.5 rounded border border-slate-200">
-                    🛠️ <strong>TVL:</strong> {part2.differentiation_flow.elaborate_tvl}
+                    <strong>TVL:</strong> {part2.differentiation_flow.elaborate_tvl}
                   </p>
                 )}
               </td>
-              <td className="p-2.5 border border-slate-300 bg-emerald-50/40 text-[10.5px] space-y-1.5">
+              <td className="p-2.5 border border-slate-300 bg-blue-50/30 text-[10.5px] space-y-1.5">
                 {part2.differentiation_flow.ppst_annotations.map((ann, idx) => (
-                  <p key={idx} className="font-bold text-emerald-950 leading-tight">
-                    📌 {ann}
+                  <p key={idx} className="font-bold text-[#003762] leading-tight">
+                    • {ann}
                   </p>
                 ))}
               </td>
@@ -346,11 +331,9 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
           </tbody>
         </table>
       </div>
-
-      {/* Part III: Evaluation, Ways Forward, & Sign-off Layout */}
       <div className="mb-6 space-y-2">
         <h3 className="text-xs font-black uppercase text-slate-900 border-b-2 border-slate-900 pb-1 flex items-center gap-1.5">
-          <span>📝 PART III: EVALUATION, WAYS FORWARD, & SIGN-OFF LAYOUT</span>
+          <span>PART III: EVALUATION, WAYS FORWARD, & SIGN-OFF LAYOUT</span>
         </h3>
         <table className="w-full border-collapse border border-slate-400 text-xs">
           <thead>
@@ -361,7 +344,6 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-300">
-            {/* Formative Assessment */}
             <tr>
               <td className="p-2.5 border border-slate-300 font-bold bg-slate-50/70">Formative Assessment</td>
               <td className="p-2.5 border border-slate-300 space-y-1.5 leading-relaxed font-medium">
@@ -373,14 +355,12 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
               </td>
               <td className="p-2.5 border border-slate-300 bg-blue-50/40 text-[10.5px] space-y-1.5">
                 {part3.formative_assessment.ppst_annotations.map((ann, idx) => (
-                  <p key={idx} className="font-bold text-blue-950 leading-tight">
-                    📌 {ann}
+                  <p key={idx} className="font-bold text-[#003762] leading-tight">
+                    • {ann}
                   </p>
                 ))}
               </td>
             </tr>
-
-            {/* Ways Forward */}
             <tr>
               <td className="p-2.5 border border-slate-300 font-bold bg-slate-50/70">Ways Forward</td>
               <td className="p-2.5 border border-slate-300 space-y-1">
@@ -390,13 +370,11 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
                 </p>
               </td>
               <td className="p-2.5 border border-slate-300 bg-blue-50/40 text-[10.5px]">
-                <p className="font-bold text-blue-950 leading-tight">
-                  📌 {part3.ways_forward.extend_phase_annotation}
+                <p className="font-bold text-[#003762] leading-tight">
+                  • {part3.ways_forward.extend_phase_annotation}
                 </p>
               </td>
             </tr>
-
-            {/* Reflections */}
             <tr>
               <td className="p-2.5 border border-slate-300 font-bold bg-slate-50/70">Reflections</td>
               <td className="p-2.5 border border-slate-300 space-y-1">
@@ -406,16 +384,14 @@ export function COTTemplate({ cotData, lessonPlan }: COTTemplateProps) {
                 </p>
               </td>
               <td className="p-2.5 border border-slate-300 bg-blue-50/40 text-[10.5px]">
-                <p className="font-bold text-blue-950 leading-tight">
-                  📌 {part3.reflections.instructional_improvement_annotation}
+                <p className="font-bold text-[#003762] leading-tight">
+                  • {part3.reflections.instructional_improvement_annotation}
                 </p>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-
-      {/* Sign-off Block */}
       <div className="pt-6 border-t border-slate-400 grid grid-cols-3 gap-6 text-[10px] page-break-inside-avoid">
         <div>
           <p className="text-slate-600 font-medium mb-8">Prepared by:</p>

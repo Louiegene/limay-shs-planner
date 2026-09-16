@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import AppHeader from "@/components/navigation/AppHeader";
+import AppFooter from "@/components/navigation/AppFooter";
 import FeedbackWidget from "@/components/feedback/FeedbackWidget";
+import FirstTimeApiKeyChecker from "@/components/ui/FirstTimeApiKeyChecker";
 
 export const metadata: Metadata = {
-  title: "Limay NHS - SHS Lesson Plan Builder",
-  description: "Lesson Plan Builder for Limay National High School - Senior High School",
+  title: "Limay Senior High School | Project L.I.G.H.T. (ILAW Planner)",
+  description: "Lesson Innovation and Generative Hub for Teachers: Limay Senior High School",
   icons: {
     icon: "./assets/favicon_io/favicon.ico",
   },
@@ -16,10 +19,34 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>
-        {children}
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var saved = localStorage.getItem('theme');
+                  var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                  } else {
+                    document.documentElement.classList.remove('dark');
+                  }
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col justify-between transition-colors duration-200 relative">
+        <AppHeader />
+        <div className="flex-1 flex flex-col w-full relative z-10">
+          {children}
+        </div>
+        <AppFooter />
         <FeedbackWidget />
+        <FirstTimeApiKeyChecker />
       </body>
     </html>
   );

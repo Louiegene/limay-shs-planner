@@ -38,9 +38,9 @@ export class TemplateErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="bg-amber-50/80 border border-amber-300 rounded-xl p-6 my-4 shadow-sm text-amber-900">
+        <div className="bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/70 rounded-xl p-6 my-4 shadow-sm text-amber-900 dark:text-amber-200">
           <div className="flex items-start space-x-3">
-            <div className="p-2 bg-amber-100 rounded-lg text-amber-700 flex-shrink-0">
+            <div className="p-2 bg-amber-100 dark:bg-amber-900/50 rounded-lg text-amber-700 dark:text-amber-300 flex-shrink-0">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="w-6 h-6"
@@ -58,15 +58,15 @@ export class TemplateErrorBoundary extends Component<Props, State> {
               </svg>
             </div>
             <div className="flex-1">
-              <h3 className="text-base font-semibold text-amber-900">
+              <h3 className="text-base font-semibold text-amber-900 dark:text-amber-200">
                 {this.props.fallbackTitle || 'Template Rendering Notice'}
               </h3>
-              <p className="text-sm text-amber-800 mt-1">
+              <p className="text-sm text-amber-800 dark:text-amber-300 mt-1">
                 {this.props.fallbackMessage ||
                   'A missing property or unexpected data format in the lesson plan prevented normal preview display. The underlying plan data is safe.'}
               </p>
               {this.state.error && (
-                <div className="mt-3 bg-white/70 border border-amber-200 rounded p-2 text-xs font-mono text-amber-900 break-words overflow-x-auto">
+                <div className="mt-3 bg-white/70 dark:bg-slate-900/80 border border-amber-200 dark:border-amber-800/60 rounded p-2 text-xs font-mono text-amber-900 dark:text-amber-200 break-words overflow-x-auto">
                   {this.state.error.message}
                 </div>
               )}
@@ -74,7 +74,7 @@ export class TemplateErrorBoundary extends Component<Props, State> {
                 <button
                   type="button"
                   onClick={this.handleReset}
-                  className="px-3 py-1.5 bg-amber-800 hover:bg-amber-900 text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
+                  className="px-3 py-1.5 bg-amber-800 hover:bg-amber-900 dark:bg-amber-700 dark:hover:bg-amber-600 text-white text-xs font-medium rounded-lg shadow-sm transition-colors cursor-pointer"
                 >
                   Try Re-rendering
                 </button>

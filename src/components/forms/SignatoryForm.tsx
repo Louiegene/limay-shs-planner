@@ -60,8 +60,8 @@ export default function SignatoryForm({ onSuccess }: SignatoryFormProps) {
           id="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-          placeholder="e.g. John Doe"
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[#004A83] focus:border-transparent"
+          placeholder="Signatory full name"
           required
         />
       </div>
@@ -75,7 +75,7 @@ export default function SignatoryForm({ onSuccess }: SignatoryFormProps) {
           id="title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[#004A83] focus:border-transparent"
           placeholder="e.g. School Principal"
           required
         />
@@ -84,9 +84,9 @@ export default function SignatoryForm({ onSuccess }: SignatoryFormProps) {
       <button
         type="submit"
         disabled={loading}
-        className={`w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white ${
-          loading ? 'bg-blue-400' : 'bg-blue-600 hover:bg-blue-700'
-        } focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500`}
+        className={`w-full flex justify-center items-center py-2 px-4 min-h-[44px] border border-transparent rounded-md shadow-sm text-sm font-medium text-white ${
+          loading ? 'bg-slate-400' : 'bg-[#004A83] hover:bg-[#003762]'
+        } focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#004A83] cursor-pointer`}
       >
         {loading ? 'Saving...' : 'Save Signatory'}
       </button>

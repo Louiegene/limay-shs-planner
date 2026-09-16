@@ -87,12 +87,9 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
       `}</style>
 
       <div className="pdf-page shadow-md border border-gray-300 mb-0 print:shadow-none print:border-none" style={pageStyle}>
-        {/* Header Title */}
         <div style={{ textAlign: 'center', fontWeight: 'bold', fontSize: '11pt', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
           {data.header?.subject_header || 'LESSON PLAN'}
         </div>
-
-        {/* Top Table: Administrative & Intentions */}
         <table className="pdf-table">
           <tbody>
             <tr>
@@ -160,8 +157,6 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
             </tr>
           </tbody>
         </table>
-
-        {/* Main Table: ILAW Matrix (Columns loop) */}
         <table className="pdf-table">
           <thead>
             <tr style={{ backgroundColor: '#dbdbdb', fontWeight: 'bold', textAlign: 'center' }}>
@@ -172,7 +167,6 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
             </tr>
           </thead>
           <tbody>
-            {/* Row 1: Objectives */}
             <tr>
               <td style={{ fontWeight: 'bold', fontStyle: 'italic' }}>
                 Learning Objectives:<br/>
@@ -184,8 +178,6 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 </td>
               ))}
             </tr>
-
-            {/* Row 2: Learner Context (Span 4) */}
             <tr>
               <td style={{ fontWeight: 'bold', fontStyle: 'italic' }}>
                 Learner Context:<br/>
@@ -195,16 +187,12 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 {formatMarkdown(sessionMatrix.learner_context_summary)}
               </td>
             </tr>
-
-            {/* Row 3: Section Header: Learning Experience */}
             <tr className="section-header-row">
               <td>Learning Experience.</td>
               <td colSpan={colSpanCount} style={{ fontSize: '7.5pt', fontWeight: 'normal', lineHeight: 1.2 }}>
                 A learning experience is like a designed journey. Each activity and interaction builds toward safe, practical, and meaningful understanding of computer servicing, troubleshooting, and network service.
               </td>
             </tr>
-
-            {/* Row 4: Pre-Lesson */}
             <tr>
               <td style={{ fontWeight: 'bold', fontStyle: 'italic' }}>
                 Pre-Lesson:<br/>
@@ -219,8 +207,6 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 );
               })}
             </tr>
-
-            {/* Row 5: Flow (Activities) */}
             <tr>
               <td style={{ fontWeight: 'bold', fontStyle: 'italic' }}>
                 Flow:<br/>
@@ -239,8 +225,6 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 );
               })}
             </tr>
-
-            {/* Row 6: Learning Resources */}
             <tr>
               <td style={{ fontWeight: 'bold', fontStyle: 'italic' }}>
                 Learning Resources:<br/>
@@ -266,8 +250,6 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 );
               })}
             </tr>
-
-            {/* Row 7: Opportunities for integration */}
             <tr>
               <td style={{ fontWeight: 'bold', fontStyle: 'italic' }}>
                 Opportunities for integration:<br/>
@@ -321,16 +303,12 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 );
               })}
             </tr>
-
-            {/* Row 8: Section Header: Assessment */}
             <tr className="section-header-row">
               <td>Assessment.</td>
               <td colSpan={colSpanCount} style={{ fontSize: '7.5pt', fontWeight: 'normal', lineHeight: 1.2 }}>
                 Assessments reveal what learners have gained and where they need support.
               </td>
             </tr>
-
-            {/* Row 9: Formative Assessment */}
             <tr>
               <td style={{ fontWeight: 'bold', fontStyle: 'italic' }}>
                 Formative Assessment:<br/>
@@ -355,16 +333,12 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 );
               })}
             </tr>
-
-            {/* Row 10: Section Header: Ways Forward */}
             <tr className="section-header-row">
               <td>Ways Forward.</td>
               <td colSpan={colSpanCount} style={{ fontSize: '7.5pt', fontWeight: 'normal', lineHeight: 1.2 }}>
                 Meaningful learning can also happen beyond the classroom - for both the learners and the teacher.
               </td>
             </tr>
-
-            {/* Row 11: Extended Learning Opportunities */}
             <tr>
               <td style={{ fontWeight: 'bold', fontStyle: 'italic' }}>
                 Extended learning opportunities:<br/>
@@ -379,8 +353,6 @@ export function PDFTemplate({ data }: PDFTemplateProps) {
                 );
               })}
             </tr>
-
-            {/* Row 12: Reflections */}
             <tr>
               <td style={{ fontWeight: 'bold', fontStyle: 'italic' }}>
                 Reflections:<br/>

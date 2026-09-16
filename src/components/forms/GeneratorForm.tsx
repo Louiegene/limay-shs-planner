@@ -479,7 +479,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
     setDbWeek('');
   };
 
-  // Helper: Read files
+  // Read uploaded files as base64 inline data for Gemini.
   const fileToGenerativePart = async (file: File) => {
     return new Promise<{ inlineData: { data: string; mimeType: string } }>((resolve, reject) => {
       const reader = new FileReader();
@@ -526,17 +526,17 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
     }
   };
 
-  // Extract from uploaded BOW File using Gemini client-side or parse JSON locally
+  // Extract from uploaded BOW File using Gemini client-side or parse backup file locally
   const handleExtractBOW = async () => {
     if (!bowFile) {
-      setStatusMsg({ type: 'error', text: 'Please choose a Budget of Work file (.pdf, .csv, .txt, .json, etc.).' });
+      setStatusMsg({ type: 'error', text: 'Please choose a Budget of Work file (.pdf, .csv, .txt, or backup file).' });
       return;
     }
 
-    // Check if it is a JSON file to load client-side directly
+    // Check if it is a backup file to load client-side directly
     if (bowFile.name.endsWith('.json')) {
       setExtracting(true);
-      setStatusMsg({ type: 'info', text: 'Loading week data from curriculum JSON file...' });
+      setStatusMsg({ type: 'info', text: 'Loading week data from curriculum backup file...' });
       try {
         const text = await fileToText(bowFile);
         const data = JSON.parse(text);
@@ -547,13 +547,13 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
           setLearningCompetency(weekData.competencies.join('\n'));
           setContentStandards(weekData.content_standard || `Standards aligned with the learning competency: ${weekData.competencies[0]}`);
           setPerformanceStandards(weekData.performance_standard || `Performance expectations for: ${weekData.competencies.join(', ')}`);
-          setStatusMsg({ type: 'success', text: `Successfully loaded data client-side from JSON file with 0 token burn!` });
+          setStatusMsg({ type: 'success', text: `Successfully loaded data from curriculum backup file!` });
         } else {
-          throw new Error(`No competencies found for ${bowTerm} Week ${bowWeek} inside the JSON file.`);
+          throw new Error(`No competencies found for ${bowTerm} Week ${bowWeek} inside the uploaded curriculum file.`);
         }
         return;
       } catch (err: any) {
-        setStatusMsg({ type: 'error', text: `Failed to load JSON: ${err.message}` });
+        setStatusMsg({ type: 'error', text: `Failed to load curriculum file: ${err.message}` });
         return;
       } finally {
         setExtracting(false);
@@ -1015,61 +1015,55 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
   return (
     <div className="space-y-6">
-      {/* status/alert notifications */}
       {statusMsg && (
-        <div className={`p-4 rounded-lg flex items-center justify-between text-sm shadow-sm transition-all border ${
-          statusMsg.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' :
-          statusMsg.type === 'error' ? 'bg-red-50 border-red-200 text-red-800' :
-          'bg-blue-50 border-blue-200 text-blue-800'
+        <div className={`p-4 rounded-lg flex items-center justify-between text-sm shadow-xs transition-all border ${
+          statusMsg.type === 'success' ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200' :
+          statusMsg.type === 'error' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200' :
+          'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
         }`}>
           <div className="flex items-center gap-2">
-            <span>
-              {statusMsg.type === 'success' && '✓'}
-              {statusMsg.type === 'error' && '!'}
-              {statusMsg.type === 'info' && 'i'}
+            <span className="font-bold">
+              {statusMsg.type === 'success' && 'Status:'}
+              {statusMsg.type === 'error' && 'Notice:'}
+              {statusMsg.type === 'info' && 'Info:'}
             </span>
             <p>{statusMsg.text}</p>
           </div>
-          <button onClick={() => setStatusMsg(null)} className="hover:opacity-70 text-gray-500 font-bold ml-2">×</button>
+          <button onClick={() => setStatusMsg(null)} className="hover:opacity-70 text-slate-500 font-bold ml-2 cursor-pointer">✕</button>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-8">
-
-        {/* [BLOCK B] Weekly Lesson Details & Intentions */}
-        <div className="bg-white border-l-4 border-l-[#22543D] border border-gray-200 rounded-xl shadow-sm p-6 space-y-6">
-          <div className="border-b border-gray-100 pb-3 flex items-center justify-between">
-            <h2 className="text-md font-bold text-gray-800 uppercase tracking-wide flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-600"></span>
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs p-6 space-y-6">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wide">
               Weekly Lesson Details & Intentions
             </h2>
-            <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded font-semibold border border-emerald-100 uppercase">
+            <span className="text-[10px] bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 px-2.5 py-0.5 rounded font-bold border border-blue-100 dark:border-blue-900/50 uppercase">
               DepEd ILAW Design
             </span>
           </div>
-
-          {/* Part 1: Administrative Information Matrix */}
           <div className="space-y-4">
-            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100 pb-1">
+            <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800 pb-1">
               Part 1: Administrative Information Matrix
             </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
-                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
-                  Name of Lesson <span className="text-gray-400 font-normal">(Optional)</span>
+                <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                  Name of Lesson <span className="text-slate-400 font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
                   value={nameOfLesson}
                   onChange={(e) => setNameOfLesson(e.target.value)}
                   placeholder="e.g. Fundamental Concepts of Java"
-                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  className="w-full text-xs p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] focus:border-[#004A83] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-medium"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                   Learning Area / Subject <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -1077,13 +1071,13 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   value={learningArea}
                   onChange={(e) => setLearningArea(e.target.value)}
                   placeholder="e.g. Computer Programming NC III Java"
-                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  className="w-full text-xs p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] focus:border-[#004A83] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-medium"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                   Designed by Teacher <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -1091,13 +1085,13 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   value={designedByTeacher}
                   onChange={(e) => setDesignedByTeacher(e.target.value)}
                   placeholder="e.g. Louiegene T. Donato"
-                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  className="w-full text-xs p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] focus:border-[#004A83] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-medium"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                   Grade Level and Section <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -1105,19 +1099,19 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   value={gradeLevel}
                   onChange={(e) => setGradeLevel(e.target.value)}
                   placeholder="e.g. 11/12"
-                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  className="w-full text-xs p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] focus:border-[#004A83] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-medium"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                   No. of Sessions <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={noOfSessions}
                   onChange={(e) => setNoOfSessions(Number(e.target.value))}
-                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  className="w-full text-xs p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] focus:border-[#004A83] text-slate-800 dark:text-slate-100 font-medium cursor-pointer"
                   required
                 >
                   <option value="2">2 Sessions</option>
@@ -1128,13 +1122,13 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                   Medium of Instruction <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={mediumOfInstruction}
                   onChange={(e) => setMediumOfInstruction(e.target.value)}
-                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  className="w-full text-xs p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] focus:border-[#004A83] text-slate-800 dark:text-slate-100 font-medium cursor-pointer"
                   required
                 >
                   <option value="English (Default)">English (Default)</option>
@@ -1144,14 +1138,13 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               </div>
 
               <div className="md:col-span-2 lg:col-span-3">
-                <label className="block text-[10px] font-bold text-[#004A83] uppercase mb-1 flex items-center gap-1.5">
-                  <span>🎓 Pedagogical Model & Instructional Strategy</span>
-                  <span className="text-emerald-700 font-extrabold bg-emerald-100 text-[9px] px-1.5 py-0.5 rounded">NEW</span>
+                <label className="block text-[10px] font-bold text-[#004A83] dark:text-blue-300 uppercase mb-1 flex items-center gap-1.5">
+                  <span>Pedagogical Model & Instructional Strategy</span>
                 </label>
                 <select
                   value={pedagogicalModel}
                   onChange={(e) => setPedagogicalModel(e.target.value)}
-                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-300 rounded-md focus:ring-2 focus:ring-[#004A83] text-slate-900 font-bold shadow-xs cursor-pointer"
+                  className="w-full text-xs p-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] text-slate-900 dark:text-slate-100 font-bold shadow-xs cursor-pointer"
                 >
                   <option value="Standard DepEd Guidelines">Standard DepEd Guidelines (Default DLL / ILAW Matrix)</option>
                   <option value="4A's Approach">4A's Approach (Activity, Analysis, Abstraction, Application)</option>
@@ -1165,16 +1158,14 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   <option value="Project-Based Learning">Project-Based Learning (PjBL - Sustained Hands-on Artifact)</option>
                   <option value="I Do, We Do, You Do">I Do, We Do, You Do (Gradual Release of Responsibility)</option>
                 </select>
-                <p className="text-[10px] text-slate-500 mt-1 italic">
-                  Selected strategy: <strong className="text-[#004A83]">{pedagogicalModel}</strong> — The AI will structure your lesson delivery flow around this specific pedagogical model.
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 italic">
+                  Selected strategy: <strong className="text-[#004A83] dark:text-blue-400">{pedagogicalModel}</strong>. The lesson delivery flow will structure around this specific pedagogical model.
                 </p>
               </div>
             </div>
-
-            {/* Target Lesson Plan Format Selector */}
-            <div className="bg-[#004A83]/5 border border-[#004A83]/20 p-4 rounded-xl space-y-2 mt-4">
-              <label className="block text-xs font-bold text-[#004A83] uppercase tracking-wide flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 text-[#004A83]">
+            <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-4 rounded-xl space-y-2 mt-4">
+              <label className="block text-xs font-bold text-[#004A83] dark:text-blue-300 uppercase tracking-wide flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 text-[#004A83] dark:text-blue-400">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9z" />
                 </svg>
                 Target Lesson Plan Format
@@ -1185,8 +1176,8 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   onClick={() => setLessonFormat('ilaw_standard')}
                   className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
                     lessonFormat === 'ilaw_standard'
-                      ? 'bg-[#004A83] text-white border-[#004A83] shadow-sm font-bold'
-                      : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'
+                      ? 'bg-[#004A83] text-white border-[#004A83] shadow-xs font-bold'
+                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#004A83] dark:hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-700/60'
                   }`}
                 >
                   <div className="text-xs uppercase font-extrabold">1. Standard ILAW Matrix DLP</div>
@@ -1198,30 +1189,26 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   onClick={() => setLessonFormat('cot_observation')}
                   className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
                     lessonFormat === 'cot_observation'
-                      ? 'bg-[#004A83] text-white border-[#004A83] shadow-sm font-bold'
-                      : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'
+                      ? 'bg-[#004A83] text-white border-[#004A83] shadow-xs font-bold'
+                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#004A83] dark:hover:border-blue-400 hover:bg-slate-50 dark:hover:bg-slate-700/60'
                   }`}
                 >
                   <div className="text-xs uppercase font-extrabold flex items-center justify-between">
                     <span>2. Classroom Observation (COT) DLP</span>
                     <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold ${
-                      lessonFormat === 'cot_observation' ? 'bg-amber-400 text-amber-950' : 'bg-amber-100 text-amber-900 border border-amber-300'
+                      lessonFormat === 'cot_observation' ? 'bg-amber-400 text-amber-950' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800'
                     }`}>COT FORMAT</span>
                   </div>
-                  <div className="text-[10px] opacity-80 font-normal mt-0.5">3-Column Delivery Flow + PPST 1.1.2, 1.4.2, 1.5.2, 2.1.2, 2.2.2 indicators</div>
+                  <div className="text-[10px] opacity-80 font-normal mt-0.5">3-Column Delivery Flow + PPST Indicators Alignment</div>
                 </button>
               </div>
-
-              {/* Interactive Target PPST Indicators Selection for COT Observation */}
               {lessonFormat === 'cot_observation' && (
-                <div className="bg-amber-50/90 border border-amber-300 rounded-xl p-4 space-y-4 mt-3 animate-fadeIn">
-                  {/* Row 1: Adaptive School Year & Career Stage Selectors */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-amber-200 pb-3">
-                    {/* School Year Rotation Cycle (3 Cycles at a time) */}
+                <div className="bg-amber-50/70 dark:bg-slate-800/70 border border-amber-200 dark:border-slate-700 rounded-xl p-4 space-y-4 mt-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-amber-200/80 dark:border-slate-700 pb-3">
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="block text-[10px] font-black text-amber-950 uppercase tracking-wide flex items-center gap-1">
-                          <span>🗓️ COT School Year Cycle (3 Cycles at a Time)</span>
+                        <label className="block text-[10px] font-bold text-amber-950 dark:text-amber-300 uppercase tracking-wide">
+                          <span>COT School Year Cycle</span>
                         </label>
                         <div className="flex items-center gap-1 text-[9px]">
                           <button
@@ -1234,10 +1221,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                               setSelectedPPST(newCycle.indicators.map(i => i.full));
                             }}
                             disabled={trienniumBaseYear <= 2025}
-                            className="px-1.5 py-0.5 rounded bg-amber-200/80 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed font-bold text-amber-950 cursor-pointer transition-all"
+                            className="px-2 py-0.5 rounded bg-amber-200/80 dark:bg-amber-900/40 hover:bg-amber-300 dark:hover:bg-amber-900/70 disabled:opacity-40 disabled:cursor-not-allowed font-bold text-amber-950 dark:text-amber-200 cursor-pointer transition-all"
                             title="Previous 3 Cycles"
                           >
-                            ◀ Prev 3
+                            Prev 3
                           </button>
                           <button
                             type="button"
@@ -1248,10 +1235,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                               const newCycle = getCOTCycleForYear(nextBase);
                               setSelectedPPST(newCycle.indicators.map(i => i.full));
                             }}
-                            className="px-1.5 py-0.5 rounded bg-amber-200/80 hover:bg-amber-300 font-bold text-amber-950 cursor-pointer transition-all"
+                            className="px-2 py-0.5 rounded bg-amber-200/80 dark:bg-amber-900/40 hover:bg-amber-300 dark:hover:bg-amber-900/70 font-bold text-amber-950 dark:text-amber-200 cursor-pointer transition-all"
                             title="Next 3 Cycles"
                           >
-                            Next 3 ▶
+                            Next 3
                           </button>
                         </div>
                       </div>
@@ -1263,32 +1250,30 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                           const newCycle = getCOTCycleForYear(newYear);
                           setSelectedPPST(newCycle.indicators.map(i => i.full));
                         }}
-                        className="w-full text-xs p-2 bg-white border border-amber-300 rounded-lg font-bold text-amber-950 shadow-xs focus:ring-2 focus:ring-amber-500 cursor-pointer"
+                        className="w-full text-xs p-2 bg-white dark:bg-slate-900 border border-amber-300 dark:border-slate-700 rounded-lg font-bold text-amber-950 dark:text-amber-200 shadow-xs focus:ring-2 focus:ring-[#004A83] cursor-pointer"
                       >
                         {[trienniumBaseYear, trienniumBaseYear + 1, trienniumBaseYear + 2].map((year) => {
                           const cyc = getCOTCycleForYear(year);
                           return (
                             <option key={year} value={year}>
-                              {cyc.syLabel} ➔ {cyc.cycleKey} {year >= 2028 ? '(Adaptive Loop)' : ''}
+                              {cyc.syLabel} : {cyc.cycleKey} {year >= 2028 ? '(Adaptive Loop)' : ''}
                             </option>
                           );
                         })}
                       </select>
-                      <p className="text-[10px] text-amber-800 italic mt-1 leading-tight">
-                        <strong>Active Rotation:</strong> <span className="font-bold text-amber-950">{activeCOTCycle.name}</span><br />
+                      <p className="text-[10px] text-amber-800 dark:text-amber-300/80 italic mt-1 leading-tight">
+                        <strong>Active Rotation:</strong> <span className="font-bold text-amber-950 dark:text-amber-200">{activeCOTCycle.name}</span><br />
                         <strong>Focus:</strong> {activeCOTCycle.focus}
                       </p>
                     </div>
-
-                    {/* Career Stage Registry & Target DepEd Ranks */}
                     <div>
-                      <label className="block text-[10px] font-black text-amber-950 uppercase tracking-wide mb-1 flex items-center gap-1">
-                        <span>📈 Teacher Career Stage Track & DepEd Rank</span>
+                      <label className="block text-[10px] font-bold text-amber-950 dark:text-amber-300 uppercase tracking-wide mb-1">
+                        <span>Teacher Career Stage Track & DepEd Rank</span>
                       </label>
                       <select
                         value={careerStage}
                         onChange={(e) => setCareerStage(e.target.value as any)}
-                        className="w-full text-xs p-2 bg-white border border-amber-300 rounded-lg font-bold text-amber-950 shadow-xs focus:ring-2 focus:ring-amber-500 cursor-pointer"
+                        className="w-full text-xs p-2 bg-white dark:bg-slate-900 border border-amber-300 dark:border-slate-700 rounded-lg font-bold text-amber-950 dark:text-amber-200 shadow-xs focus:ring-2 focus:ring-[#004A83] cursor-pointer"
                       >
                         <option value="Beginning">Beginning towards Proficient (Teacher I - III)</option>
                         <option value="Proficient">Proficient Teacher (Teacher IV - VII)</option>
@@ -1296,45 +1281,41 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                         <option value="Distinguished">Distinguished Teacher (Master Teacher III - V)</option>
                       </select>
                       <div className="flex items-center gap-2 mt-1.5 flex-wrap text-[10px]">
-                        <span className="bg-amber-200/90 text-amber-950 px-2 py-0.5 rounded font-mono font-bold">
+                        <span className="bg-amber-200/90 dark:bg-amber-900/50 text-amber-950 dark:text-amber-200 px-2 py-0.5 rounded font-mono font-bold">
                           Rating Spectrum: {CAREER_STAGES[careerStage].scoreRange}
                         </span>
-                        <span className="bg-amber-200/90 text-amber-950 px-2 py-0.5 rounded font-mono font-bold">
+                        <span className="bg-amber-200/90 dark:bg-amber-900/50 text-amber-950 dark:text-amber-200 px-2 py-0.5 rounded font-mono font-bold">
                           "Not Observed" Default: {CAREER_STAGES[careerStage].noDefaultRating}
                         </span>
                       </div>
                     </div>
                   </div>
-
-                  {/* Row 2: Active Indicators Checklist Controls */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200 pb-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/80 dark:border-slate-700 pb-2">
                     <div>
-                      <h4 className="text-xs font-black text-amber-950 uppercase tracking-wide flex items-center gap-1.5">
-                        <span>🎯 Active {activeCOTCycle.cycleKey} Indicators for {activeCOTCycle.syLabel} ({selectedPPST.length} Selected)</span>
+                      <h4 className="text-xs font-bold text-amber-950 dark:text-amber-200 uppercase tracking-wide">
+                        <span>Active {activeCOTCycle.cycleKey} Indicators for {activeCOTCycle.syLabel} ({selectedPPST.length} Selected)</span>
                       </h4>
-                      <p className="text-[10px] text-amber-800 leading-tight">
-                        DepEd COT multi-year rotation automatically calculates Cycle A ➔ B ➔ C ➔ A adaptively across school years.
+                      <p className="text-[10px] text-amber-800 dark:text-amber-300/80 leading-tight">
+                        DepEd COT multi-year rotation automatically calculates Cycle A → Cycle B → Cycle C → Cycle A adaptively across school years.
                       </p>
                     </div>
                     <div className="flex items-center gap-2 self-start shrink-0">
                       <button
                         type="button"
                         onClick={() => setSelectedPPST(activeCOTCycle.indicators.map(i => i.full))}
-                        className="text-[9px] font-bold text-amber-900 bg-amber-200/80 hover:bg-amber-300 px-2.5 py-1 rounded cursor-pointer transition-all"
+                        className="text-[9px] font-bold text-amber-900 dark:text-amber-200 bg-amber-200/80 dark:bg-amber-900/50 hover:bg-amber-300 dark:hover:bg-amber-800 px-2.5 py-1 rounded cursor-pointer transition-all"
                       >
                         Select All Active
                       </button>
                       <button
                         type="button"
                         onClick={() => setSelectedPPST([])}
-                        className="text-[9px] font-bold text-slate-600 bg-slate-200/80 hover:bg-slate-300 px-2.5 py-1 rounded cursor-pointer transition-all"
+                        className="text-[9px] font-bold text-slate-600 dark:text-slate-300 bg-slate-200/80 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 px-2.5 py-1 rounded cursor-pointer transition-all"
                       >
                         Clear All
                       </button>
                     </div>
                   </div>
-
-                  {/* Row 3: Active Indicator Checklist Cards */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
                     {activeCOTCycle.indicators.map((opt) => {
                       const isChecked = selectedPPST.includes(opt.full);
@@ -1343,8 +1324,8 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                           key={opt.code}
                           className={`flex items-start gap-2 p-2.5 rounded-lg border text-xs cursor-pointer transition-all ${
                             isChecked
-                              ? 'bg-amber-100/95 border-amber-400 text-amber-950 shadow-xs font-bold'
-                              : 'bg-white border-slate-200 text-slate-600 hover:border-amber-300'
+                              ? 'bg-amber-100/90 dark:bg-amber-950/40 border-amber-400 dark:border-amber-700 text-amber-950 dark:text-amber-200 shadow-xs font-bold'
+                              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-amber-300 dark:hover:border-amber-700'
                           }`}
                         >
                           <input
@@ -1357,11 +1338,11 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                                 setSelectedPPST(prev => prev.filter(item => item !== opt.full));
                               }
                             }}
-                            className="mt-0.5 rounded text-amber-600 focus:ring-amber-500"
+                            className="mt-0.5 rounded text-[#004A83] focus:ring-[#004A83]"
                           />
                           <div>
-                            <span className="font-black text-[11px] block text-amber-950">{opt.code}</span>
-                            <span className="text-[10px] leading-tight block text-slate-700 font-normal">{opt.title}</span>
+                            <span className="font-bold text-[11px] block text-amber-950 dark:text-amber-200">{opt.code}</span>
+                            <span className="text-[10px] leading-tight block text-slate-700 dark:text-slate-300 font-normal">{opt.title}</span>
                           </div>
                         </label>
                       );
@@ -1371,44 +1352,40 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               )}
             </div>
           </div>
-
-          {/* Part 2: Curriculum Ingestion & Intentions */}
-          <div className="space-y-4 pt-4 border-t border-gray-100">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-1">
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+          <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-1">
+              <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 Part 2: Curriculum Ingestion & Intentions
               </h3>
             </div>
-
-            {/* Sub-block: Extract from Budget of Work (BOW) */}
-            <div className="p-4 border border-slate-200 rounded-lg bg-slate-50 space-y-3">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-1 border-b border-slate-200 pb-2">
+            <div className="p-4 border border-slate-200 dark:border-slate-700/80 rounded-lg bg-slate-50 dark:bg-slate-800/60 space-y-3">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-1 border-b border-slate-200 dark:border-slate-700 pb-2">
                 <div>
-                  <h4 className="text-xs font-bold text-slate-800">Extract from Budget of Work (BOW)</h4>
-                  <p className="text-[10px] text-slate-500">Allows automated parsing of curriculum schedules directly using Gemini.</p>
+                  <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">Extract from Budget of Work (BOW)</h4>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400">Allows automated parsing of curriculum schedules directly using Gemini.</p>
                 </div>
-                <span className="text-[9px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-mono font-bold self-start">
-                  AI POPULATOR
+                <span className="text-[9px] bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 border border-blue-100 dark:border-blue-900/50 px-2 py-0.5 rounded font-bold self-start uppercase">
+                  Curriculum Parser
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 items-end">
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Budget of Work File (.pdf/json/txt/csv)</label>
+                  <label className="block text-[9px] font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Budget of Work File (.pdf, .txt, .csv, or backup file)</label>
                   <input
                     type="file"
                     accept=".pdf,.csv,.txt,.png,.jpg,.jpeg,.json"
                     onChange={(e) => setBowFile(e.target.files?.[0] || null)}
-                    className="w-full text-[10px] text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300"
+                    className="w-full text-[10px] text-slate-500 dark:text-slate-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-slate-200 dark:file:bg-slate-700 file:text-slate-700 dark:file:text-slate-200 hover:file:bg-slate-300 dark:hover:file:bg-slate-600 cursor-pointer"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Select Term</label>
+                  <label className="block text-[9px] font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Select Term</label>
                   <select
                     value={bowTerm}
                     onChange={(e) => setBowTerm(e.target.value)}
-                    className="w-full text-xs p-1.5 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-emerald-500 text-gray-800"
+                    className="w-full text-xs p-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded focus:ring-2 focus:ring-[#004A83] text-slate-800 dark:text-slate-100"
                   >
                     <option value="Term 1">Term 1</option>
                     <option value="Term 2">Term 2</option>
@@ -1417,11 +1394,11 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 </div>
 
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-600 uppercase mb-1">Select Week</label>
+                  <label className="block text-[9px] font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">Select Week</label>
                   <select
                     value={bowWeek}
                     onChange={(e) => setBowWeek(e.target.value)}
-                    className="w-full text-xs p-1.5 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-emerald-500 text-gray-800"
+                    className="w-full text-xs p-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded focus:ring-2 focus:ring-[#004A83] text-slate-800 dark:text-slate-100"
                   >
                     {Array.from({ length: 12 }, (_, i) => (
                       <option key={i + 1} value={i + 1}>Week {i + 1}</option>
@@ -1434,21 +1411,19 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                     type="button"
                     onClick={handleExtractBOW}
                     disabled={extracting || !bowFile}
-                    className="w-full bg-slate-700 hover:bg-slate-800 text-white font-bold py-1.5 px-3 rounded text-xs transition-all disabled:bg-slate-300 disabled:cursor-not-allowed"
+                    className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-bold py-1.5 px-3 rounded text-xs transition-all disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {extracting ? 'Parsing...' : 'Load Entries'}
                   </button>
                 </div>
               </div>
-
-              {/* Alternative: Load from locally stored subject */}
               {subjects.length > 0 && (
-                <div className="pt-3 border-t border-slate-200/60 mt-2 space-y-2">
-                  <p className="text-[10px] text-slate-600 font-semibold italic">Or pull saved Curriculum Guide:</p>
+                <div className="pt-3 border-t border-slate-200/60 dark:border-slate-700 mt-2 space-y-2">
+                  <p className="text-[10px] text-slate-600 dark:text-slate-400 font-semibold italic">Or pull saved Curriculum Guide:</p>
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
                     <div className="sm:col-span-2">
                       <select
-                        className="w-full text-xs p-1.5 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-emerald-500 text-gray-800"
+                        className="w-full text-xs p-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded focus:ring-2 focus:ring-[#004A83] text-slate-800 dark:text-slate-100"
                         value={selectedDbSubject?.subject_name || ''}
                         onChange={(e) => handleSubjectChange(e.target.value)}
                       >
@@ -1463,7 +1438,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                       <>
                         <div>
                           <select
-                            className="w-full text-xs p-1.5 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-emerald-500 text-gray-800"
+                            className="w-full text-xs p-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded focus:ring-2 focus:ring-[#004A83] text-slate-800 dark:text-slate-100"
                             value={dbTerm}
                             onChange={(e) => setDbTerm(e.target.value)}
                           >
@@ -1475,7 +1450,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                         </div>
                         <div>
                           <select
-                            className="w-full text-xs p-1.5 bg-white border border-slate-300 rounded focus:ring-2 focus:ring-emerald-500 text-gray-800"
+                            className="w-full text-xs p-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded focus:ring-2 focus:ring-[#004A83] text-slate-800 dark:text-slate-100"
                             value={dbWeek}
                             onChange={(e) => setDbWeek(e.target.value ? Number(e.target.value) : '')}
                           >
@@ -1502,7 +1477,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                         <button
                           type="button"
                           onClick={handleLoadFromDb}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1 px-3 rounded text-xs transition-colors"
+                          className="bg-[#004A83] hover:bg-[#003762] text-white font-semibold py-1 px-3 rounded text-xs transition-colors cursor-pointer"
                         >
                           Load Competencies & Standards
                         </button>
@@ -1512,11 +1487,9 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 </div>
               )}
             </div>
-
-            {/* Core Intentions Textareas */}
             <div className="space-y-4">
               <div>
-                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                   Learning Competency <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -1524,62 +1497,62 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   onChange={(e) => setLearningCompetency(e.target.value)}
                   placeholder="e.g., discuss the fundamental concepts of java"
                   rows={3}
-                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  className="w-full text-xs p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] focus:border-[#004A83] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-medium"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                   Content Standards <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   value={contentStandards}
                   onChange={(e) => setContentStandards(e.target.value)}
-                  placeholder="e.g., structure, syntax, data types, variables, and comments. They also develop skills in creating algorithms, flowcharts, and pseudocode to plan and visualize their code before implementation."
+                  placeholder="e.g., structure, syntax, data types, variables, and comments..."
                   rows={3}
-                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  className="w-full text-xs p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] focus:border-[#004A83] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-medium"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                   Performance Standards <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   value={performanceStandards}
                   onChange={(e) => setPerformanceStandards(e.target.value)}
-                  placeholder="e.g., The learners performs procedures in setting up the Integrated Development Environment (IDE) and creating algorithms, flowcharts, and pseudocode to plan and visualize their code."
+                  placeholder="e.g., The learners performs procedures in setting up the Integrated Development Environment (IDE)..."
                   rows={3}
-                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  className="w-full text-xs p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] focus:border-[#004A83] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-medium"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
-                    General Learning Objectives <span className="text-gray-400 font-normal">(Optional)</span>
+                  <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                    General Learning Objectives <span className="text-slate-400 font-normal">(Optional)</span>
                   </label>
                   <textarea
                     value={generalObjectives}
                     onChange={(e) => setGeneralObjectives(e.target.value)}
                     placeholder="Leave blank to auto-generate, or type specific objectives here..."
                     rows={3}
-                    className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                    className="w-full text-xs p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] focus:border-[#004A83] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-medium"
                   />
                 </div>
 
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
+                    <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                       Learner Context <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={contextSelection}
                       onChange={(e) => setContextSelection(e.target.value)}
-                      className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium cursor-pointer"
+                      className="w-full text-xs p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] focus:border-[#004A83] text-slate-800 dark:text-slate-100 font-medium cursor-pointer"
                       required
                     >
                       <option value="Mixed readiness levels; visual & hands-on">Mixed readiness levels; visual & hands-on</option>
@@ -1595,8 +1568,8 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   </div>
 
                   {contextSelection === 'other' && (
-                    <div className="animate-fadeIn">
-                      <label className="block text-[9px] font-bold text-emerald-800 uppercase mb-1">
+                    <div>
+                      <label className="block text-[9px] font-bold text-[#004A83] dark:text-blue-300 uppercase mb-1">
                         Custom Learner Context
                       </label>
                       <textarea
@@ -1604,7 +1577,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                         onChange={(e) => setCustomContext(e.target.value)}
                         placeholder="Write your custom observations of your learners (POV teacher: performance, strengths, interests, barriers)..."
                         rows={2}
-                        className="w-full text-xs p-2 bg-gray-50 border border-emerald-350 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium leading-normal"
+                        className="w-full text-xs p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] focus:border-[#004A83] text-slate-800 dark:text-slate-100 font-medium leading-normal"
                         required
                       />
                     </div>
@@ -1613,39 +1586,36 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-gray-600 uppercase mb-1">
-                  Additional Instructions / Prompts <span className="text-gray-400 font-normal">(Optional)</span>
+                <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                  Additional Instructions / Prompts <span className="text-slate-400 font-normal">(Optional)</span>
                 </label>
                 <textarea
                   value={additionalInstructions}
                   onChange={(e) => setAdditionalInstructions(e.target.value)}
-                  placeholder="Add any specific requests, themes, or focus areas you want the AI to consider when drafting the lesson plan."
+                  placeholder="Add specific pedagogical instructions, thematic focus, or localized adaptations for drafting this lesson plan."
                   rows={2}
-                  className="w-full text-xs p-2 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 text-gray-800 font-medium"
+                  className="w-full text-xs p-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-md focus:ring-2 focus:ring-[#004A83] focus:border-[#004A83] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-medium"
                 />
               </div>
             </div>
           </div>
-
-          {/* Part 3: Learning Resources Matrix (Grid Multi-Checkboxes) */}
-          <div className="space-y-6 pt-6 border-t border-gray-150">
-            <div className="flex items-center gap-2 border-b border-gray-100 pb-2">
-              <span className="p-1.5 bg-emerald-50 text-emerald-700 rounded-lg text-[10px] font-bold">
+          <div className="space-y-6 pt-6 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+              <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 border border-blue-100 dark:border-blue-900/50 rounded text-[10px] font-bold">
                 Part 3
               </span>
-              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
                 Learning Resources Matrix
               </h3>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Array 1: Resources Available */}
-              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4 flex flex-col">
-                <div className="flex justify-between items-center border-b pb-2">
-                  <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 flex flex-col">
+                <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2">
+                  <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
                     1. Resources Available
                   </h4>
-                  <span className="text-[9px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded-full">
+                  <span className="text-[9px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold px-2 py-0.5 rounded-md">
                     {Object.values(resources).filter(v => v === true).length} Selected
                   </span>
                 </div>
@@ -1670,57 +1640,54 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                           key={item.key}
                           type="button"
                           onClick={() => setResources(prev => ({ ...prev, [item.key as keyof typeof resources]: !prev[item.key as keyof typeof resources] }))}
-                          className={`flex items-center justify-between p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all duration-150 active:scale-[0.98] select-none ${
+                          className={`flex items-center justify-between p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all select-none ${
                             isSelected
-                              ? 'bg-emerald-50 border-emerald-500 border-emerald-500 text-emerald-800 font-semibold shadow-sm shadow-emerald-50'
-                              : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-650'
+                              ? 'bg-blue-50 dark:bg-blue-950/50 border-[#004A83] dark:border-blue-600 text-[#004A83] dark:text-blue-200 font-semibold shadow-xs'
+                              : 'bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-slate-300 dark:hover:border-slate-600 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                           }`}
                         >
                           <span className="flex items-center gap-2">
                             <span>{item.label}</span>
                           </span>
-                          {isSelected && <span className="text-emerald-600 font-extrabold text-[10px]">✓</span>}
+                          {isSelected && <span className="text-[#004A83] dark:text-blue-400 font-bold text-[11px]">✓</span>}
                         </button>
                       );
                     })}
                   </div>
-
-                  {/* Other Specify */}
-                  <div className="border-t border-slate-100 pt-2 space-y-2">
+                  <div className="border-t border-slate-100 dark:border-slate-800 pt-2 space-y-2">
                     <button
                       type="button"
                       onClick={() => setResources(prev => ({ ...prev, other: !prev.other }))}
-                      className={`flex items-center justify-between w-full p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all duration-150 active:scale-[0.98] select-none ${
+                      className={`flex items-center justify-between w-full p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all select-none ${
                         resources.other
-                          ? 'bg-emerald-50 border-emerald-500 text-emerald-800 font-semibold shadow-sm'
-                          : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-650'
+                          ? 'bg-blue-50 dark:bg-blue-950/50 border-[#004A83] dark:border-blue-600 text-[#004A83] dark:text-blue-200 font-semibold shadow-xs'
+                          : 'bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-slate-300 dark:hover:border-slate-600 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       <span className="flex items-center gap-2">
                         <span>Other Resource</span>
                       </span>
-                      {resources.other && <span className="text-emerald-600 font-extrabold text-[10px]">✓</span>}
+                      {resources.other && <span className="text-[#004A83] dark:text-blue-400 font-bold text-[11px]">✓</span>}
                     </button>
+
                     {resources.other && (
                       <input
                         type="text"
                         value={resources.otherText}
                         onChange={(e) => setResources(prev => ({ ...prev, otherText: e.target.value }))}
                         placeholder="Specify other resources..."
-                        className="w-full text-xs p-2 border border-slate-200 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-lg outline-none font-semibold transition-all bg-slate-50"
+                        className="w-full text-xs p-2 border border-slate-300 dark:border-slate-700 focus:border-transparent focus:ring-2 focus:ring-[#004A83] dark:focus:ring-blue-500 rounded-lg outline-none font-medium transition-all bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder:text-slate-400"
                       />
                     )}
                   </div>
                 </div>
               </div>
-
-              {/* Array 2: References Matrix */}
-              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4 flex flex-col">
-                <div className="flex justify-between items-center border-b pb-2">
-                  <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 flex flex-col">
+                <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2">
+                  <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
                     2. References Matrix
                   </h4>
-                  <span className="text-[9px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded-full">
+                  <span className="text-[9px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold px-2 py-0.5 rounded-md">
                     {Object.values(references).filter(v => v === true).length} Selected
                   </span>
                 </div>
@@ -1744,36 +1711,34 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                           key={item.key}
                           type="button"
                           onClick={() => setReferences(prev => ({ ...prev, [item.key as keyof typeof references]: !prev[item.key as keyof typeof references] }))}
-                          className={`flex items-center justify-between p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all duration-150 active:scale-[0.98] select-none ${
+                          className={`flex items-center justify-between p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all select-none ${
                             isSelected
-                              ? 'bg-emerald-50 border-emerald-550 border-emerald-500 text-emerald-800 font-semibold shadow-sm shadow-emerald-50'
-                              : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-650'
+                              ? 'bg-blue-50 dark:bg-blue-950/50 border-[#004A83] dark:border-blue-600 text-[#004A83] dark:text-blue-200 font-semibold shadow-xs'
+                              : 'bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-slate-300 dark:hover:border-slate-600 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                           }`}
                         >
                           <span className="flex items-center gap-2">
                             <span>{item.label}</span>
                           </span>
-                          {isSelected && <span className="text-emerald-600 font-extrabold text-[10px]">✓</span>}
+                          {isSelected && <span className="text-[#004A83] dark:text-blue-400 font-bold text-[11px]">✓</span>}
                         </button>
                       );
                     })}
                   </div>
-
-                  {/* Other Specify */}
-                  <div className="border-t border-slate-100 pt-2 space-y-2">
+                  <div className="border-t border-slate-100 dark:border-slate-800 pt-2 space-y-2">
                     <button
                       type="button"
                       onClick={() => setReferences(prev => ({ ...prev, other: !prev.other }))}
-                      className={`flex items-center justify-between w-full p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all duration-150 active:scale-[0.98] select-none ${
+                      className={`flex items-center justify-between w-full p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all select-none ${
                         references.other
-                          ? 'bg-emerald-50 border-emerald-550 border-emerald-500 text-emerald-800 font-semibold shadow-sm'
-                          : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-650'
+                          ? 'bg-blue-50 dark:bg-blue-950/50 border-[#004A83] dark:border-blue-600 text-[#004A83] dark:text-blue-200 font-semibold shadow-xs'
+                          : 'bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-slate-300 dark:hover:border-slate-600 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       <span className="flex items-center gap-2">
                         <span>Other Reference</span>
                       </span>
-                      {references.other && <span className="text-emerald-600 font-extrabold text-[10px]">✓</span>}
+                      {references.other && <span className="text-[#004A83] dark:text-blue-400 font-bold text-[11px]">✓</span>}
                     </button>
                     {references.other && (
                       <input
@@ -1781,34 +1746,30 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                         value={references.otherText}
                         onChange={(e) => setReferences(prev => ({ ...prev, otherText: e.target.value }))}
                         placeholder="Specify other reference source..."
-                        className="w-full text-xs p-2 border border-slate-200 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-lg outline-none font-semibold transition-all bg-slate-50"
+                        className="w-full text-xs p-2 border border-slate-300 dark:border-slate-700 focus:border-transparent focus:ring-2 focus:ring-[#004A83] dark:focus:ring-blue-500 rounded-lg outline-none font-medium transition-all bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder:text-slate-400"
                       />
                     )}
                   </div>
                 </div>
               </div>
-
-              {/* Array 3: Additional Reference Files */}
-              <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4 flex flex-col">
-                <div className="flex justify-between items-center border-b pb-2">
-                  <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 flex flex-col">
+                <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2">
+                  <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider flex items-center gap-1.5">
                     3. Additional Reference Files
                   </h4>
-                  <span className="text-[9px] bg-slate-100 text-slate-500 font-extrabold px-1.5 py-0.5 rounded-full">
+                  <span className="text-[9px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold px-2 py-0.5 rounded-md">
                     {additionalFiles.length} Loaded
                   </span>
                 </div>
-
-                {/* HTML5 Drag & Drop zone */}
                 <div
                   onDragOver={handleDragOver}
                   onDragLeave={handleDragLeave}
                   onDrop={handleDrop}
                   onClick={handleZoneClick}
-                  className={`border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 select-none ${
+                  className={`group border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 select-none ${
                     isDragging
-                      ? 'border-emerald-500 bg-emerald-50/70 scale-[1.02] shadow-lg shadow-emerald-100/50'
-                      : 'border-slate-200 bg-slate-50/40 hover:border-emerald-400 hover:bg-slate-50/80'
+                      ? 'border-[#004A83] dark:border-blue-400 bg-blue-50/80 dark:bg-blue-950/40 shadow-sm scale-[1.01]'
+                      : 'border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 hover:border-[#004A83] dark:hover:border-blue-400 hover:bg-blue-50/40 dark:hover:bg-blue-950/20 shadow-2xs hover:shadow-sm active:scale-[0.99]'
                   }`}
                 >
                   <svg
@@ -1818,7 +1779,9 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                     strokeWidth={1.5}
                     stroke="currentColor"
                     className={`w-10 h-10 mb-2 transition-all duration-200 ${
-                      isDragging ? 'text-emerald-600 scale-110 -translate-y-1' : 'text-slate-400'
+                      isDragging
+                        ? 'text-[#004A83] dark:text-blue-400 scale-110'
+                        : 'text-slate-400 dark:text-slate-500 group-hover:text-[#004A83] dark:group-hover:text-blue-400 group-hover:scale-110'
                     }`}
                   >
                     <path
@@ -1828,13 +1791,17 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                     />
                   </svg>
                   
-                  <span className={`text-[11px] font-bold transition-colors ${isDragging ? 'text-emerald-800' : 'text-slate-700'}`}>
-                    {isDragging ? 'Release to upload files!' : 'Drag & Drop files here'}
+                  <span className={`text-[11px] font-bold transition-colors ${
+                    isDragging
+                      ? 'text-[#004A83] dark:text-blue-300'
+                      : 'text-slate-700 dark:text-slate-200 group-hover:text-[#004A83] dark:group-hover:text-blue-300'
+                  }`}>
+                    {isDragging ? 'Release to upload files' : 'Drag & Drop files here'}
                   </span>
-                  <p className="text-[9px] text-slate-450 font-semibold mt-1">
+                  <p className="text-[9px] text-slate-500 dark:text-slate-400 font-semibold mt-1 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors">
                     or click to browse your computer
                   </p>
-                  <p className="text-[8px] text-slate-400 font-medium mt-1">
+                  <p className="text-[8px] text-slate-400 dark:text-slate-500 font-medium mt-1">
                     Supports PDF, DOC, CSV, TXT, Images
                   </p>
 
@@ -1847,16 +1814,14 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                     className="hidden"
                   />
                 </div>
-
-                {/* Selected Files List with modern cards */}
                 {additionalFiles.length > 0 && (
                   <div className="space-y-2 mt-2 flex-1 flex flex-col justify-start">
-                    <div className="flex justify-between items-center text-[10px] text-slate-450 font-bold uppercase tracking-wider px-1">
+                    <div className="flex justify-between items-center text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider px-1">
                       <span>Files Queue ({additionalFiles.length})</span>
                       <button
                         type="button"
                         onClick={() => setAdditionalFiles([])}
-                        className="text-red-500 hover:text-red-750 hover:underline cursor-pointer"
+                        className="text-red-500 hover:text-red-700 hover:underline cursor-pointer"
                       >
                         Clear All
                       </button>
@@ -1876,17 +1841,17 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                         return (
                           <div
                             key={idx}
-                            className="flex items-center justify-between p-2 border border-slate-200/70 rounded-xl bg-white shadow-sm hover:border-red-200 hover:bg-red-50/10 transition-all group"
+                            className="flex items-center justify-between p-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/60 dark:bg-slate-800 hover:bg-slate-100/70 dark:hover:bg-slate-700/60 hover:border-slate-300 dark:hover:border-slate-600 transition-all shadow-2xs group"
                           >
                             <div className="flex items-center gap-2 truncate pr-2">
-                              <span className="text-[8px] bg-slate-100 text-slate-600 font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 border border-slate-200">
+                              <span className="text-[8px] bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 border border-slate-200 dark:border-slate-600">
                                 {ext}
                               </span>
                               <div className="truncate text-left">
-                                <p className="text-[10px] font-bold text-slate-700 truncate max-w-[130px]" title={file.name}>
+                                <p className="text-[10px] font-bold text-slate-700 dark:text-slate-200 truncate max-w-[130px]" title={file.name}>
                                   {file.name}
                                 </p>
-                                <p className="text-[8px] text-slate-400 font-semibold">{sizeMB} MB</p>
+                                <p className="text-[8px] text-slate-400 dark:text-slate-500 font-semibold">{sizeMB} MB</p>
                               </div>
                             </div>
                             
@@ -1896,10 +1861,11 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                                 e.stopPropagation();
                                 setAdditionalFiles(prev => prev.filter((_, i) => i !== idx));
                               }}
-                              className="text-slate-400 hover:text-red-650 p-1 rounded-lg hover:bg-red-50 active:scale-95 transition-all cursor-pointer"
+                              className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition-all cursor-pointer"
                               title="Delete file"
+                              aria-label="Delete file"
                             >
-                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5 text-slate-400 hover:text-red-650">
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-3.5 h-3.5">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                               </svg>
                             </button>
@@ -1913,12 +1879,10 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             </div>
           </div>
         </div>
-
-        {/* Primary Execution Blueprint (CTA Button) */}
         <button
           type="submit"
           disabled={loading || !apiKey}
-          className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-bold py-4 px-6 rounded-xl transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2 hover:shadow-lg disabled:bg-slate-350 disabled:cursor-not-allowed text-base tracking-wide"
+          className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-bold py-3.5 px-6 rounded-xl transition-colors shadow-xs active:scale-[0.99] flex items-center justify-center gap-2 hover:shadow-md disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-600 disabled:cursor-not-allowed text-sm tracking-wide cursor-pointer"
         >
           {loading ? (
             <>
@@ -1926,55 +1890,52 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
-              Drafting ILAW Matrix (AI)...
+              <span>Formulating Lesson Matrix...</span>
             </>
           ) : (
             <>
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707-.707M12 5a7 7 0 00-7 7c0 2.9 1.76 5.39 4.3 6.51A1 1 0 0110 19.4V20a2 2 0 002 2h0a2 2 0 002-2v-.6a1 1 0 01.7-1c2.54-1.12 4.3-3.61 4.3-6.51a7 7 0 00-7-7z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
               </svg>
-              Draft ILAW Matrix (AI)
+              <span>Generate Lesson Plan Matrix</span>
             </>
           )}
         </button>
       </form>
-
-      {/* Generator Modal overlay (loading, success, error states) */}
       {generatorModalState !== 'idle' && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl border border-slate-100 flex flex-col items-center text-center space-y-6">
+        <div className="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-xs z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-xl p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center space-y-6">
             {generatorModalState === 'loading' && (
               <>
-                <div className="relative flex items-center justify-center w-24 h-24">
-                  <div className="absolute inset-0 rounded-full bg-emerald-500/10 animate-ping"></div>
-                  <div className="absolute inset-2 rounded-full border-4 border-emerald-500/20"></div>
-                  <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-emerald-600 animate-spin"></div>
-                  <div className="relative bg-emerald-100 text-emerald-700 p-4 rounded-full shadow-inner animate-pulse">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707-.707M12 5a7 7 0 00-7 7c0 2.9 1.76 5.39 4.3 6.51A1 1 0 0110 19.4V20a2 2 0 002 2h0a2 2 0 002-2v-.6a1 1 0 01.7-1c2.54-1.12 4.3-3.61 4.3-6.51a7 7 0 00-7-7z" />
+                <div className="relative flex items-center justify-center w-20 h-20">
+                  <div className="absolute inset-0 rounded-full border-4 border-slate-100 dark:border-slate-800"></div>
+                  <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
+                  <div className="relative bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-400 p-3.5 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-7 h-7">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
                     </svg>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <h3 className="text-xl font-bold text-gray-800">Drafting with Project L.I.G.H.T.</h3>
-                  <p className="text-[11px] font-semibold text-[#004A83] animate-pulse">
-                    Less time prepping, more time teaching.
+                <div className="space-y-1.5">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">Formulating DepEd Lesson Matrix</h3>
+                  <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    DepEd Order No. 003, s. 2026 Standards
                   </p>
-                  <p className="text-xs text-gray-500 min-h-[40px] px-2 leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 min-h-[40px] px-2 leading-relaxed pt-1">
                     {loadingText}
                   </p>
                 </div>
 
                 <div className="w-full space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-xs font-bold text-emerald-800">
-                      <span>Progress</span>
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      <span>Formulation Progress</span>
                       <span>{progressPercentage}%</span>
                     </div>
-                    <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
                       <div 
-                        className="bg-emerald-600 h-full rounded-full transition-all duration-300 ease-out" 
+                        className="bg-[#004A83] h-full rounded-full transition-all duration-300 ease-out" 
                         style={{ width: `${progressPercentage}%` }}
                       ></div>
                     </div>
@@ -1982,9 +1943,9 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   <button
                     type="button"
                     onClick={handleCancelGeneration}
-                    className="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-800 border border-rose-200 transition-colors font-bold text-xs py-2.5 px-4 rounded-lg shadow-sm active:scale-95 cursor-pointer"
+                    className="w-full bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 hover:border-rose-200 dark:hover:border-rose-800 transition-colors font-semibold text-xs py-2.5 px-4 rounded-lg cursor-pointer"
                   >
-                    Cancel Generation
+                    Cancel Formulation
                   </button>
                 </div>
               </>
@@ -1992,20 +1953,18 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
             {generatorModalState === 'success' && (
               <>
-                <div className="relative flex items-center justify-center w-24 h-24">
-                  <div className="absolute inset-0 rounded-full bg-green-500/10 animate-ping"></div>
-                  <div className="absolute inset-2 rounded-full border-4 border-green-500/20"></div>
-                  <div className="relative bg-green-100 text-green-700 p-4 rounded-full shadow-inner">
+                <div className="relative flex items-center justify-center w-20 h-20">
+                  <div className="relative bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 p-4 rounded-full border border-emerald-200 dark:border-emerald-800">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-8 h-8">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                     </svg>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <h3 className="text-2xl font-black text-gray-800 tracking-tight">Lesson Plan Ready!</h3>
-                  <p className="text-sm text-gray-600 px-4 leading-relaxed font-medium">
-                    You can view the interactive preview or export it as a PDF.
+                <div className="space-y-1.5">
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">Lesson Matrix Formulated</h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 px-4 leading-relaxed">
+                    The daily instructional matrix has been successfully compiled and saved to your browser registry.
                   </p>
                 </div>
 
@@ -2017,23 +1976,21 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                     }
                     setGeneratorModalState('idle');
                   }}
-                  className="w-full bg-[#004A83] hover:bg-emerald-600 text-white transition-all font-bold text-sm py-3 px-6 rounded-xl shadow-md active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full bg-[#004A83] hover:bg-[#003762] text-white transition-colors font-semibold text-xs py-3 px-6 rounded-lg shadow-xs cursor-pointer flex items-center justify-center gap-2"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
-                  View Lesson Plan
+                  <span>Open Printable Document</span>
                 </button>
               </>
             )}
 
             {generatorModalState === 'error' && (
               <>
-                <div className="relative flex items-center justify-center w-24 h-24">
-                  <div className="absolute inset-0 rounded-full bg-rose-500/10 animate-ping"></div>
-                  <div className="absolute inset-2 rounded-full border-4 border-rose-500/20"></div>
-                  <div className="relative bg-rose-100 text-rose-700 p-4 rounded-full shadow-inner">
+                <div className="relative flex items-center justify-center w-20 h-20">
+                  <div className="relative bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400 p-4 rounded-full border border-rose-200 dark:border-rose-800">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-8 h-8">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                     </svg>
@@ -2041,8 +1998,8 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 </div>
 
                 <div className="space-y-2 w-full">
-                  <h3 className="text-xl font-bold text-gray-800">Generation Failed</h3>
-                  <div className="bg-rose-50 border border-rose-100 text-rose-800 text-[11px] p-3 rounded-lg text-left max-h-[120px] overflow-y-auto font-mono whitespace-pre-wrap leading-relaxed">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Formulation Notice</h3>
+                  <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-800 text-rose-800 dark:text-rose-300 text-xs p-3 rounded-lg text-left max-h-[120px] overflow-y-auto font-mono whitespace-pre-wrap leading-relaxed">
                     {generationError}
                   </div>
                 </div>
@@ -2051,14 +2008,14 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   <button
                     type="button"
                     onClick={() => setGeneratorModalState('idle')}
-                    className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors font-bold text-xs py-2.5 px-4 rounded-lg active:scale-95 cursor-pointer"
+                    className="flex-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors font-bold text-xs py-2.5 px-4 rounded-lg active:scale-95 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSubmit()}
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white transition-colors font-bold text-xs py-2.5 px-4 rounded-lg active:scale-95 shadow-sm cursor-pointer"
+                    className="flex-1 bg-[#004A83] hover:bg-[#003762] text-white transition-colors font-bold text-xs py-2.5 px-4 rounded-lg active:scale-95 shadow-sm cursor-pointer"
                   >
                     Retry
                   </button>
@@ -2066,7 +2023,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               </>
             )}
 
-            <p className="text-[10px] text-gray-400 italic">
+            <p className="text-[10px] text-slate-400 dark:text-slate-500 italic">
               Limay SHS Lesson Planner • Processing with Gemini
             </p>
           </div>

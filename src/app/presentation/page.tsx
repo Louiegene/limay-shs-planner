@@ -135,7 +135,7 @@ export default function PresentationPage() {
     }
 
     if (!file.name.endsWith('.json')) {
-      setMessage({ type: 'error', text: 'Please upload a valid lesson plan .json or .pdf file.' });
+      setMessage({ type: 'error', text: 'Please upload a valid lesson plan (.pdf or backup file).' });
       return;
     }
 
@@ -443,7 +443,7 @@ export default function PresentationPage() {
       const slidesCleanJson = slidesText.replace(/```json|```/g, '').trim();
       const slidesArray = JSON.parse(slidesCleanJson);
       if (!Array.isArray(slidesArray)) {
-        throw new Error('Drafted presentation is not a valid JSON slides list.');
+        throw new Error('Drafted presentation is not a valid presentation slide format.');
       }
 
       setProgress(85);
@@ -485,7 +485,7 @@ export default function PresentationPage() {
       const darkText = '334155'; // Slate dark gray body text
       const accentOrange = 'BCB47C'; // Gold accent (replaces amber/accent orange)
       
-      // Helper function to create section header slides
+      // Create section header slides
       const addSectionHeaderSlide = (title: string, subtitle: string) => {
         const slide = pptx.addSlide();
         // Background color
@@ -649,74 +649,39 @@ export default function PresentationPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-gray-900 pb-16">
-      {/* Premium Header Banner */}
-      <div className="bg-gradient-to-r from-[#004A83] via-[#003762] to-[#BCB47C] text-white shadow-md">
-        <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-between text-xs font-semibold">
-          <div className="flex items-center gap-3">
-            <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-7 w-7 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm" />
-            <span className="ml-1">DepEd Limay SHS Portal</span>
+    <div className="w-full flex-1 flex flex-col justify-between">
+      <main className="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-8 space-y-6 flex-1">
+        <header className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                <Link href="/dashboard" className="hover:text-[#004A83] dark:hover:text-blue-400">Dashboard</Link>
+                <span>/</span>
+                <span className="text-[#004A83] dark:text-blue-400">Slide Studio</span>
+              </div>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                Instructional Presentation Slide Studio
+              </h1>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400 text-xs font-bold px-2.5 py-1 rounded-md border border-blue-100 dark:border-blue-900/50">
+                PowerPoint PPTX Export
+              </span>
+              <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700">
+                Classroom Presentation
+              </span>
+            </div>
           </div>
-          <Link 
-            href="/"
-            className="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs px-3 py-1.5 border border-slate-200 rounded-lg shadow-sm flex items-center gap-1.5 transition-colors"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-            </svg>
-            Back to Dashboard
-          </Link>
-        </div>
-      </div>
-
-      <div className="max-w-[1600px] mx-auto px-6 py-10 space-y-10">
-        <header className="text-center space-y-3">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#004A83] uppercase flex items-center justify-center gap-3">
-            Project L.I.G.H.T. Presentation Creator
-            <span className="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded-full border border-amber-200 normal-case tracking-normal">Preview</span>
-          </h1>
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider -mt-1">
-            Lesson Innovation and Generative Hub for Teachers
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-3">
+            Transform structured DepEd lesson plans into classroom presentation slides with pedagogical timings, discussion prompts, and visual layouts.
           </p>
-          <h2 className="text-sm font-semibold text-slate-700 max-w-2xl mx-auto leading-relaxed">
-            An Automated Workflow Co-Pilot for Limay SHS Educators
-          </h2>
-          <div className="py-1">
-            <span className="text-xs font-semibold italic text-[#5c5738] bg-[#BCB47C]/20 border border-[#BCB47C]/40 px-3 py-1 rounded-full shadow-sm">
-              Less time prepping, more time teaching.
-            </span>
-          </div>
-          <p className="text-sm text-slate-600 font-medium leading-relaxed max-w-2xl mx-auto">
-            Mapping your curriculum targets to give you back your weekends. Select an active lesson plan to auto-generate styled presentation slide previews.
-          </p>
-          <div className="w-24 h-1 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
 
-        {/* New Features & Disclaimer Alert Box */}
-        <div className="bg-[#004A83]/5 border border-[#004A83]/20 rounded-xl p-5 space-y-2 text-xs text-slate-700 animate-fadeIn">
-          <div className="flex items-center gap-2 text-[#004A83] font-semibold uppercase tracking-wider text-xs">
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-            </span>
-            New Feature: Direct PDF Processing & Live Slide Previews
-          </div>
-          <p className="leading-relaxed">
-            <strong>What's New:</strong> You can now upload complete ILAW Lesson Plans in <strong>PDF format</strong> directly! The system will automatically extract and structure your lesson data.
-          </p>
-          <p className="leading-relaxed text-slate-500 italic">
-            <strong>Disclaimer:</strong> This tool uses generative AI to structure presentations based on your lesson plan content. It summarises, reformats, and structures slides dynamically according to DepEd guidelines without copying raw bulk paragraphs directly. Please review generated previews prior to downloading.
-          </p>
-        </div>
-
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          {/* Controls Column */}
-          <div className="lg:col-span-1 bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-6">
-             <h2 className="text-lg font-bold text-gray-800 border-b pb-2">Generate Presentation</h2>
-
-            {/* Grade Level Select */}
+          <div className="lg:col-span-1 bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 pb-2">Generate Presentation</h2>
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide">
                 1. Grade Level
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -728,7 +693,7 @@ export default function PresentationPage() {
                     className={`py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
                       gradeLevel === g
                         ? 'bg-[#004A83] text-white border-[#004A83] shadow-sm'
-                        : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-750 hover:bg-slate-50 dark:hover:bg-slate-700'
                     }`}
                   >
                     {g}
@@ -736,10 +701,8 @@ export default function PresentationPage() {
                 ))}
               </div>
             </div>
-
-            {/* Track/Pathway Selection */}
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide">
                 2. Track / Pathway
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -759,7 +722,7 @@ export default function PresentationPage() {
                     className={`py-2 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
                       trackPathway === t
                         ? 'bg-[#004A83] text-white border-[#004A83] shadow-sm'
-                        : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-750 hover:bg-slate-50 dark:hover:bg-slate-700'
                     }`}
                   >
                     {t}
@@ -767,16 +730,14 @@ export default function PresentationPage() {
                 ))}
               </div>
             </div>
-
-            {/* Subject Area dropdown */}
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide">
                 3. Subject Area Menu
               </label>
               <select
                 value={subjectArea}
                 onChange={(e) => setSubjectArea(e.target.value)}
-                className="w-full p-2.5 border border-gray-300 rounded-lg text-xs text-gray-800 font-bold bg-white focus:ring-2 focus:ring-[#004A83]/20 outline-none"
+                className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200 font-bold bg-white dark:bg-slate-800 focus:ring-2 focus:ring-[#004A83] dark:focus:ring-blue-500 focus:border-transparent outline-none"
               >
                 <optgroup label="Core Subjects (Both Tracks)">
                   <option value="Effective Communication / Mabisang Komunikasyon">Effective Communication / Mabisang Komunikasyon</option>
@@ -838,17 +799,15 @@ export default function PresentationPage() {
               </select>
             </div>
 
-            <div className="h-px bg-gray-200 my-2"></div>
-
-            {/* Entry Mode Toggle */}
-            <div className="flex bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+            <div className="h-px bg-slate-200 dark:bg-slate-800 my-2"></div>
+            <div className="flex bg-slate-100 dark:bg-slate-800 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
               <button
                 type="button"
                 onClick={() => setEntryMode('file')}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                   entryMode === 'file' 
-                    ? 'bg-white text-[#004A83] shadow-sm' 
-                    : 'text-slate-600 hover:text-slate-800'
+                    ? 'bg-white dark:bg-slate-900 text-[#004A83] dark:text-blue-400 shadow-sm' 
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
@@ -861,8 +820,8 @@ export default function PresentationPage() {
                 onClick={() => setEntryMode('manual')}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                   entryMode === 'manual' 
-                    ? 'bg-white text-[#004A83] shadow-sm' 
-                    : 'text-slate-600 hover:text-slate-800'
+                    ? 'bg-white dark:bg-slate-900 text-[#004A83] dark:text-blue-400 shadow-sm' 
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
@@ -874,15 +833,14 @@ export default function PresentationPage() {
 
             {entryMode === 'file' ? (
               <div className="space-y-4">
-                {/* Option A: Dropdown from browser database */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
                     Option A: Choose from Drafted Plans ({savedPlans.length})
                   </label>
                   <select
                     value={selectedPlanId}
                     onChange={(e) => handleSelectPlan(e.target.value)}
-                    className="w-full p-2.5 border border-gray-300 rounded-lg text-sm text-gray-800 font-medium bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none"
+                    className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-lg text-sm text-slate-800 dark:text-slate-200 font-medium bg-white dark:bg-slate-800 focus:ring-2 focus:ring-[#004A83] focus:border-transparent outline-none"
                   >
                     <option value="">-- Choose saved plan --</option>
                     {savedPlans.map((p) => (
@@ -892,32 +850,27 @@ export default function PresentationPage() {
                     ))}
                   </select>
                 </div>
-
-                {/* OR Separator */}
                 <div className="flex items-center gap-3">
-                  <div className="flex-1 h-px bg-gray-200"></div>
-                  <span className="text-xs font-semibold text-slate-400 uppercase">OR</span>
-                  <div className="flex-1 h-px bg-gray-200"></div>
+                  <div className="flex-1 h-px bg-slate-200 dark:bg-slate-800"></div>
+                  <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase">OR</span>
+                  <div className="flex-1 h-px bg-slate-200 dark:bg-slate-800"></div>
                 </div>
-
-                {/* Option B: File uploader */}
                 <div className="space-y-2">
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
-                    Option B: Upload Lesson Plan File (.JSON)
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
+                    Option B: Upload Lesson Plan File (.PDF or Backup File)
                   </label>
                   <input
                     type="file"
                     accept=".json,.pdf"
                     onChange={handleFileUpload}
-                    className="w-full text-xs text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
+                    className="w-full text-xs text-slate-500 dark:text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#004A83]/10 dark:file:bg-blue-900/40 file:text-[#004A83] dark:file:text-blue-300 hover:file:bg-[#004A83]/20 dark:hover:file:bg-blue-900/60 cursor-pointer"
                   />
                 </div>
               </div>
             ) : (
               <div className="space-y-4">
-                {/* Manual Lesson Title */}
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
                     Title of the Lesson
                   </label>
                   <input
@@ -925,13 +878,11 @@ export default function PresentationPage() {
                     value={manualTitle}
                     onChange={(e) => setManualTitle(e.target.value)}
                     placeholder="e.g. Introduction to Personal Finance"
-                    className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white text-gray-800 outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+                    className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-[#004A83] dark:focus:ring-blue-500 focus:border-transparent font-medium placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
-
-                {/* Manual Objectives */}
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
                     Learning Objectives
                   </label>
                   <textarea
@@ -939,13 +890,11 @@ export default function PresentationPage() {
                     onChange={(e) => setManualObjectives(e.target.value)}
                     placeholder="e.g. Explain compound interest, compare budget models, and calculate simple interest formulas."
                     rows={3}
-                    className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white text-gray-800 outline-none focus:ring-1 focus:ring-emerald-500 font-medium resize-none"
+                    className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-[#004A83] dark:focus:ring-blue-500 focus:border-transparent font-medium resize-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
-
-                {/* Manual Subtopics */}
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
                     Subtopics / Core Concepts (Optional)
                   </label>
                   <textarea
@@ -953,20 +902,18 @@ export default function PresentationPage() {
                     onChange={(e) => setManualSubtopics(e.target.value)}
                     placeholder="e.g. Simple vs Compound interest, 50-30-20 budget plan, emergency fund creation."
                     rows={2}
-                    className="w-full p-2.5 border border-gray-300 rounded-lg text-xs bg-white text-gray-800 outline-none focus:ring-1 focus:ring-emerald-500 font-medium resize-none"
+                    className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 outline-none focus:ring-2 focus:ring-[#004A83] dark:focus:ring-blue-500 focus:border-transparent font-medium resize-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
               </div>
             )}
-
-
 
             {(entryMode === 'manual' || selectedPlan || pdfFile) && (
               <button
                 type="button"
                 onClick={handleGeneratePresentation}
                 disabled={generating}
-                className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-colors active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer disabled:bg-slate-300 disabled:cursor-not-allowed"
+                className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-colors active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer disabled:bg-slate-300 dark:disabled:bg-slate-800 dark:disabled:text-slate-600 disabled:cursor-not-allowed"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
@@ -977,22 +924,19 @@ export default function PresentationPage() {
 
             {message && (
               <div className={`p-4 rounded-xl text-xs border ${
-                message.type === 'success' ? 'bg-green-50 border-green-200 text-green-700 font-medium' : 
-                message.type === 'error' ? 'bg-red-50 border-red-200 text-red-700 font-medium' :
-                'bg-blue-50 border-blue-200 text-blue-700 animate-pulse'
+                message.type === 'success' ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 font-medium' : 
+                message.type === 'error' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 font-medium' :
+                'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900 text-blue-800 dark:text-blue-300 font-medium'
               }`}>
                 {message.text}
               </div>
             )}
           </div>
-
-          {/* Details & List Column */}
           <div className="lg:col-span-2 space-y-6">
-            {/* selected plan info card */}
             {selectedPlan && (
-              <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
-                <h3 className="text-lg font-bold text-[#004A83] border-b pb-2">Active Plan Details</h3>
-                <div className="text-xs space-y-2 text-gray-700">
+              <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <h3 className="text-lg font-bold text-[#004A83] dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">Active Plan Details</h3>
+                <div className="text-xs space-y-2 text-slate-700 dark:text-slate-300">
                   <p><strong>Lesson Title:</strong> {selectedPlan.header?.lesson_title || 'Untitled'}</p>
                   <p><strong>Learning Area:</strong> {selectedPlan.header?.learning_area || 'General'}</p>
                   <p><strong>Grade Level & Section:</strong> {selectedPlan.header?.grade_level_section || 'N/A'}</p>
@@ -1003,21 +947,21 @@ export default function PresentationPage() {
             )}
 
             {pdfFile && (
-              <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
-                <h3 className="text-lg font-bold text-[#004A83] border-b pb-2">Active PDF Details</h3>
-                <div className="text-xs space-y-2 text-gray-700">
+              <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <h3 className="text-lg font-bold text-[#004A83] dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">Active PDF Details</h3>
+                <div className="text-xs space-y-2 text-slate-700 dark:text-slate-300">
                   <p><strong>File Name:</strong> {pdfFile.name}</p>
                   <p><strong>File Size:</strong> {(pdfFile.size / 1024 / 1024).toFixed(2)} MB</p>
                   <p><strong>Status:</strong> Ready to convert & generate slides.</p>
                 </div>
               </div>
             )}
-
-            {/* List of saved plans in local storage */}
-            <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
-              <h3 className="text-lg font-bold text-gray-800 border-b pb-2">Drafted ILAW Plans Database</h3>
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 pb-2">Drafted ILAW Plans Database</h3>
               {savedPlans.length === 0 ? (
-                <p className="text-xs text-gray-400 italic py-4 text-center">No lesson plans drafted yet. Go to Lesson Planner page to draft.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
+                  No lesson plans drafted in local registry yet. Formulate a daily lesson plan in the Lesson Planner workstation to convert it into presentation slides.
+                </p>
               ) : (
                 <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2">
                   {savedPlans.map((p) => (
@@ -1026,20 +970,20 @@ export default function PresentationPage() {
                       onClick={() => handleSelectPlan(p.id)}
                       className={`flex items-center justify-between p-3 rounded-lg border transition-all cursor-pointer ${
                         selectedPlanId === p.id 
-                          ? 'border-[#004A83] bg-emerald-50/50 shadow-sm' 
-                          : 'border-gray-150 bg-gray-50/50 hover:bg-gray-50'
+                          ? 'border-[#004A83] bg-blue-50/50 dark:bg-blue-950/30 shadow-sm' 
+                          : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800'
                       }`}
                     >
                       <div className="min-w-0 flex-1 pr-2">
-                        <h4 className="font-bold text-xs text-gray-800 truncate">{p.lesson_title}</h4>
-                        <p className="text-xs text-slate-400 font-medium">
+                        <h4 className="font-bold text-xs text-slate-800 dark:text-slate-200 truncate">{p.lesson_title}</h4>
+                        <p className="text-xs text-slate-400 dark:text-slate-400 font-medium">
                           {p.subject_name} • {new Date(p.created_at).toLocaleDateString()}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={(e) => handleDeletePlan(p.id, e)}
-                        className="text-gray-400 hover:text-red-500 p-1.5 rounded hover:bg-red-50 transition-colors shrink-0"
+                        className="text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors shrink-0"
                         title="Delete saved plan"
                         aria-label="Delete saved plan"
                       >
@@ -1052,30 +996,28 @@ export default function PresentationPage() {
                 </div>
               )}
             </div>
-
-            {/* Widescreen Interactive Slide Preview Pane / Empty State */}
             {generatedSlides.length === 0 ? (
-              <div className="bg-white p-12 rounded-xl border border-slate-200 shadow-sm text-center space-y-4">
-                <div className="w-14 h-14 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+              <div className="bg-white dark:bg-slate-900 p-12 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-4">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-7 h-7" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3-3 2.143 2.143L15.75 6" />
                   </svg>
                 </div>
                 <div className="space-y-1 max-w-md mx-auto">
-                  <h3 className="text-base font-semibold text-slate-800">
+                  <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
                     No Presentation Slides Generated Yet
                   </h3>
-                  <p className="text-sm text-slate-500 leading-relaxed">
+                  <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
                     Select a saved lesson plan above or enter topics manually, then click &apos;Generate Presentation Slides&apos; to preview and download.
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm space-y-6">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+              <div className="bg-white dark:bg-slate-900 p-8 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+                <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
                   <div>
-                    <h3 className="text-xl font-bold text-slate-800">Generated PowerPoint Slide Preview</h3>
-                    <p className="text-xs text-slate-500">Widescreen 16:9 layout rendering (Interactive Preview)</p>
+                    <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100">Generated PowerPoint Slide Preview</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Widescreen 16:9 layout rendering (Interactive Preview)</p>
                   </div>
                   <button
                     type="button"
@@ -1088,9 +1030,7 @@ export default function PresentationPage() {
                     Download PowerPoint Slides
                   </button>
                 </div>
-
-                {/* Slide Box (16:9 Ratio Container) */}
-                <div className="relative aspect-[16/9] w-full max-w-4xl mx-auto rounded-xl shadow-lg overflow-hidden border border-slate-200 flex flex-col font-sans select-none transition-all duration-300">
+                <div className="relative aspect-[16/9] w-full max-w-4xl mx-auto rounded-xl shadow-lg overflow-hidden border border-slate-200 dark:border-slate-700 flex flex-col font-sans select-none transition-all duration-300">
                   {generatedSlides[currentSlideIndex].bg === 'emerald' ? (
                     // Section Header Slide
                     <div className="absolute inset-0 bg-[#004A83] text-white p-8 sm:p-12 flex flex-col justify-between">
@@ -1108,33 +1048,27 @@ export default function PresentationPage() {
                     </div>
                   ) : (
                     // Light Content Slide
-                    <div className="absolute inset-0 bg-slate-50 text-slate-800 p-6 sm:p-8 flex flex-col justify-between">
+                    <div className="absolute inset-0 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-6 sm:p-8 flex flex-col justify-between">
                       <div className="space-y-3 flex-1 flex flex-col">
-                        {/* Header */}
                         <div className="space-y-1">
-                          <h2 className="text-base sm:text-lg font-semibold text-[#004A83] tracking-tight">
+                          <h2 className="text-base sm:text-lg font-semibold text-[#004A83] dark:text-blue-400 tracking-tight">
                             {generatedSlides[currentSlideIndex].title}
                           </h2>
-                          <div className="h-0.5 bg-[#004A83] w-full rounded-full"></div>
+                          <div className="h-0.5 bg-[#004A83] dark:bg-blue-400 w-full rounded-full"></div>
                         </div>
-
-                        {/* Columns */}
                         <div className="grid grid-cols-2 gap-6 flex-1 items-start mt-2">
-                          {/* Left Column */}
                           <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
-                            <h3 className="text-xs font-semibold text-[#004A83] uppercase tracking-wider">
+                            <h3 className="text-xs font-semibold text-[#004A83] dark:text-blue-400 uppercase tracking-wider">
                               {generatedSlides[currentSlideIndex].leftTitle}
                             </h3>
-                            <p className={`text-slate-700 font-medium whitespace-pre-line leading-relaxed ${
-                              generatedSlides[currentSlideIndex].visualCategory ? 'text-xs sm:text-sm font-semibold text-slate-800' : 'text-xs'
+                            <p className={`text-slate-700 dark:text-slate-300 font-medium whitespace-pre-line leading-relaxed ${
+                              generatedSlides[currentSlideIndex].visualCategory ? 'text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100' : 'text-xs'
                             }`}>
                               {generatedSlides[currentSlideIndex].leftContent}
                             </p>
                           </div>
-
-                          {/* Right Column: either Text or a gorgeous Unsplash Photo */}
                           {generatedSlides[currentSlideIndex].visualCategory ? (
-                            <div className="relative h-full w-full rounded-lg overflow-hidden border border-slate-200 shadow-sm min-h-[140px] max-h-[175px]">
+                            <div className="relative h-full w-full rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm min-h-[140px] max-h-[175px]">
                               <img
                                 src={getCategoryImageUrl(generatedSlides[currentSlideIndex].visualCategory)}
                                 alt={generatedSlides[currentSlideIndex].visualCategory}
@@ -1146,41 +1080,37 @@ export default function PresentationPage() {
                             </div>
                           ) : (
                             <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
-                              <h3 className="text-xs font-semibold text-[#004A83] uppercase tracking-wider">
+                              <h3 className="text-xs font-semibold text-[#004A83] dark:text-blue-400 uppercase tracking-wider">
                                 {generatedSlides[currentSlideIndex].rightTitle}
                               </h3>
-                              <p className="text-xs text-slate-700 font-medium whitespace-pre-line leading-relaxed">
+                              <p className="text-xs text-slate-700 dark:text-slate-300 font-medium whitespace-pre-line leading-relaxed">
                                 {generatedSlides[currentSlideIndex].rightContent}
                               </p>
                             </div>
                           )}
                         </div>
                       </div>
-
-                      {/* Footer */}
-                      <div className="text-xs text-slate-500 font-medium border-t border-slate-200 pt-2 flex items-center justify-between">
+                      <div className="text-xs text-slate-500 dark:text-slate-400 font-medium border-t border-slate-200 dark:border-slate-700 pt-2 flex items-center justify-between">
                         <span>ILAW Lesson Presentation • DepEd Limay SHS</span>
                         <span>Slide {currentSlideIndex + 1} of {generatedSlides.length}</span>
                       </div>
                     </div>
                   )}
                 </div>
-
-                {/* Slider Controls */}
-                <div className="flex items-center justify-between bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/80 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
                   <button
                     type="button"
                     onClick={() => setCurrentSlideIndex(prev => Math.max(0, prev - 1))}
                     disabled={currentSlideIndex === 0}
                     aria-label="Previous slide"
-                    className="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                     </svg>
                     Previous Slide
                   </button>
-                  <div className="text-xs font-semibold text-slate-600">
+                  <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                     Slide {currentSlideIndex + 1} of {generatedSlides.length}
                   </div>
                   <button
@@ -1188,7 +1118,7 @@ export default function PresentationPage() {
                     onClick={() => setCurrentSlideIndex(prev => Math.min(generatedSlides.length - 1, prev + 1))}
                     disabled={currentSlideIndex === generatedSlides.length - 1}
                     aria-label="Next slide"
-                    className="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Next Slide
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
@@ -1196,30 +1126,28 @@ export default function PresentationPage() {
                     </svg>
                   </button>
                 </div>
-
-                {/* Pedagogical metadata notes card */}
                 {(generatedSlides[currentSlideIndex].pedagogicalGoal || 
                   generatedSlides[currentSlideIndex].layout || 
                   generatedSlides[currentSlideIndex].teacherPrompt) && (
-                  <div className="bg-[#004A83]/5 border border-[#004A83]/20 rounded-xl p-5 space-y-4">
-                    <h4 className="text-[#004A83] font-semibold text-xs uppercase tracking-wider">Pedagogical Presentation Meta-Guide</h4>
+                  <div className="bg-[#004A83]/5 dark:bg-blue-950/30 border border-[#004A83]/20 dark:border-blue-900/40 rounded-xl p-5 space-y-4">
+                    <h4 className="text-[#004A83] dark:text-blue-400 font-semibold text-xs uppercase tracking-wider">Pedagogical Presentation Meta-Guide</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                       {generatedSlides[currentSlideIndex].pedagogicalGoal && (
                         <div className="space-y-1">
-                          <span className="font-semibold text-slate-500 block uppercase text-xs">Pedagogical Goal</span>
-                          <p className="text-slate-700 font-medium">{generatedSlides[currentSlideIndex].pedagogicalGoal}</p>
+                          <span className="font-semibold text-slate-500 dark:text-slate-400 block uppercase text-xs">Pedagogical Goal</span>
+                          <p className="text-slate-700 dark:text-slate-300 font-medium">{generatedSlides[currentSlideIndex].pedagogicalGoal}</p>
                         </div>
                       )}
                       {generatedSlides[currentSlideIndex].layout && (
                         <div className="space-y-1">
-                          <span className="font-semibold text-slate-500 block uppercase text-xs">Visual Layout Guideline</span>
-                          <p className="text-slate-700 font-medium">{generatedSlides[currentSlideIndex].layout}</p>
+                          <span className="font-semibold text-slate-500 dark:text-slate-400 block uppercase text-xs">Visual Layout Guideline</span>
+                          <p className="text-slate-700 dark:text-slate-300 font-medium">{generatedSlides[currentSlideIndex].layout}</p>
                         </div>
                       )}
                       {generatedSlides[currentSlideIndex].teacherPrompt && (
                         <div className="space-y-1">
-                          <span className="font-semibold text-[#004A83] block uppercase text-xs">Teacher&apos;s Interactive Prompt</span>
-                          <p className="text-slate-800 font-bold italic">&ldquo;{generatedSlides[currentSlideIndex].teacherPrompt}&rdquo;</p>
+                          <span className="font-semibold text-[#004A83] dark:text-blue-400 block uppercase text-xs">Teacher&apos;s Interactive Prompt</span>
+                          <p className="text-slate-800 dark:text-slate-200 font-bold italic">&ldquo;{generatedSlides[currentSlideIndex].teacherPrompt}&rdquo;</p>
                         </div>
                       )}
                     </div>
@@ -1227,42 +1155,38 @@ export default function PresentationPage() {
                 )}
               </div>
             )}
-          </div> {/* Closes right column lg:col-span-2 */}
-        </div> {/* Closes grid grid-cols-1 lg:grid-cols-3 */}
-      </div> {/* Closes main container max-w-[1600px] */}
-
-      {/* Generator Loading Modal */}
+          </div>
+        </div>
       {generating && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl border border-slate-100 flex flex-col items-center text-center space-y-6">
-            <div className="relative flex items-center justify-center w-24 h-24">
-              <div className="absolute inset-0 rounded-full bg-emerald-500/10 animate-ping"></div>
-              <div className="absolute inset-2 rounded-full border-4 border-emerald-500/20"></div>
-              <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
-              <div className="relative bg-emerald-100 text-emerald-700 p-4 rounded-full shadow-inner animate-pulse">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8" aria-hidden="true">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-xl p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center space-y-6">
+            <div className="relative flex items-center justify-center w-20 h-20">
+              <div className="absolute inset-0 rounded-full border-4 border-slate-100 dark:border-slate-800"></div>
+              <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
+              <div className="relative bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400 p-3.5 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-7 h-7" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
                 </svg>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <h3 className="text-xl font-bold text-gray-800">Drafting with Project L.I.G.H.T.</h3>
-              <p className="text-xs font-semibold text-[#004A83] animate-pulse">
-                Less time prepping, more time teaching.
+            <div className="space-y-1.5">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">Compiling Instructional Slide Deck</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                DepEd Standards Aligned Presentation
               </p>
-              <p className="text-xs text-gray-500 min-h-[40px] px-2 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-300 min-h-[40px] px-2 leading-relaxed pt-1">
                 {statusText}
               </p>
             </div>
 
             <div className="w-full space-y-4">
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs font-bold text-emerald-800">
-                  <span>Progress</span>
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span>Compilation Progress</span>
                   <span>{progress}%</span>
                 </div>
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
                   <div 
                     className="bg-[#004A83] h-full rounded-full transition-all duration-300 ease-out" 
                     style={{ width: `${progress}%` }}
@@ -1271,12 +1195,13 @@ export default function PresentationPage() {
               </div>
             </div>
             
-            <p className="text-xs text-slate-400 italic">
-              ILAW Slide Deck Builder • Client-side Generation
+            <p className="text-[11px] text-slate-400 dark:text-slate-500">
+              ILAW Slide Deck Builder • Local Browser Generation
             </p>
           </div>
         </div>
       )}
-    </main>
+      </main>
+    </div>
   );
 }

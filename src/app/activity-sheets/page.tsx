@@ -102,7 +102,7 @@ export default function ActivitySheetsPage() {
     }
 
     if (!file.name.endsWith('.json')) {
-      setMessage({ type: 'error', text: 'Please upload a valid lesson plan .json or .pdf file.' });
+      setMessage({ type: 'error', text: 'Please upload a valid lesson plan (.pdf or backup file).' });
       return;
     }
 
@@ -420,7 +420,7 @@ export default function ActivitySheetsPage() {
         </head>
         <body>
           <p style="text-align: center; font-style: italic; font-size: 9px; margin-bottom: 20px; color: #718096;">
-            Generated via AI ILAW Lesson Planner • Department of Education
+            Department of Education • Schools Division of Bataan • Limay Senior High School
           </p>
           ${htmlContent}
           <script>
@@ -438,80 +438,45 @@ export default function ActivitySheetsPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-gray-900 pb-16">
-      {/* Premium Header Banner */}
-      <div className="bg-gradient-to-r from-[#004A83] via-[#003762] to-[#BCB47C] text-white shadow-md">
-        <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-between text-xs font-semibold">
-          <div className="flex items-center gap-3">
-            <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-7 w-7 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm" />
-            <span className="ml-1">DepEd Limay SHS Portal</span>
+    <div className="w-full flex-1 flex flex-col justify-between">
+      <main className="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-8 space-y-6 flex-1">
+        <header className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                <Link href="/dashboard" className="hover:text-[#004A83] dark:hover:text-blue-400">Dashboard</Link>
+                <span>/</span>
+                <span className="text-[#004A83] dark:text-blue-400">Activity Worksheets</span>
+              </div>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                Student Activity Sheet & Performance Task Studio
+              </h1>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400 text-xs font-bold px-2.5 py-1 rounded-md border border-blue-100 dark:border-blue-900/50">
+                Differentiated Activities
+              </span>
+              <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700">
+                Printable Exercises
+              </span>
+            </div>
           </div>
-          <Link 
-            href="/"
-            className="bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs px-3 py-1.5 border border-slate-200 rounded-lg shadow-sm flex items-center gap-1.5 transition-colors"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-            </svg>
-            Back to Dashboard
-          </Link>
-        </div>
-      </div>
-
-      <div className="max-w-[1600px] mx-auto px-6 py-10 space-y-10">
-        <header className="text-center space-y-3">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#004A83] uppercase flex items-center justify-center gap-3">
-            Project L.I.G.H.T. Worksheet Maker
-            <span className="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded-full border border-amber-200 normal-case tracking-normal">Preview</span>
-          </h1>
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider -mt-1">
-            Lesson Innovation and Generative Hub for Teachers
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-3">
+            Draft structured student activity sheets, problem sets, and rubric-guided performance tasks directly derived from your approved lesson plan competencies.
           </p>
-          <h2 className="text-sm font-semibold text-slate-700 max-w-2xl mx-auto leading-relaxed">
-            An Automated Workflow Co-Pilot for Limay SHS Educators
-          </h2>
-          <div className="py-1">
-            <span className="text-xs font-semibold italic text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full shadow-sm">
-              Less time prepping, more time teaching.
-            </span>
-          </div>
-          <p className="text-sm text-slate-600 font-normal leading-relaxed max-w-2xl mx-auto">
-            Co-piloting student activities. Select your lesson to draft structured worksheets and performance tasks. <span className="text-amber-700/80 font-normal italic block mt-1">(Under development: this feature may generate inaccurate output)</span>
-          </p>
-          <div className="w-24 h-1 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
 
-        {/* New Features & Disclaimer Alert Box */}
-        <div className="bg-[#004A83]/5 border border-[#004A83]/20 rounded-xl p-5 space-y-2 text-xs text-slate-700 animate-fadeIn">
-          <div className="flex items-center gap-2 text-[#004A83] font-semibold uppercase tracking-wider text-xs">
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-            </span>
-            New Feature: Direct PDF Processing & Live Document Previews
-          </div>
-          <p className="leading-relaxed">
-            <strong>What&apos;s New:</strong> You can now upload complete ILAW Lesson Plans in <strong>PDF format</strong> directly! The system will automatically extract and structure your lesson data.
-          </p>
-          <p className="leading-relaxed text-slate-500 italic">
-            <strong>Disclaimer:</strong> This tool uses generative AI to draft student activities, quizzes, and exams based on your lesson plan content. It summarises, reformats, and structures materials dynamically according to DepEd guidelines without copying raw bulk paragraphs directly. Please review generated previews prior to printing.
-          </p>
-        </div>
-
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          {/* Controls Column */}
-          <div className="lg:col-span-1 bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-6">
-            <h2 className="text-lg font-semibold text-slate-800 border-b border-slate-200 pb-2">Select ILAW Lesson Plan</h2>
-
-            {/* Selection Options */}
+          <div className="lg:col-span-1 bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 pb-2">Select ILAW Lesson Plan</h2>
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wide">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
                 Option A: Choose from Drafted Plans ({savedPlans.length})
               </label>
               <select
                 value={selectedPlanId}
                 onChange={(e) => handleSelectPlan(e.target.value)}
-                className="w-full p-2.5 border border-slate-300 rounded-lg text-sm text-slate-800 font-medium bg-white focus:ring-2 focus:ring-[#004A83] focus:border-transparent outline-none"
+                className="w-full p-2.5 border border-slate-300 dark:border-slate-700 rounded-lg text-sm text-slate-800 dark:text-slate-200 font-medium bg-white dark:bg-slate-800 focus:ring-2 focus:ring-[#004A83] focus:border-transparent outline-none"
               >
                 <option value="">-- Choose saved plan --</option>
                 {savedPlans.map((p) => (
@@ -523,40 +488,38 @@ export default function ActivitySheetsPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="flex-1 h-px bg-slate-200"></div>
-              <span className="text-xs font-semibold text-slate-400 uppercase">OR</span>
-              <div className="flex-1 h-px bg-slate-200"></div>
+              <div className="flex-1 h-px bg-slate-200 dark:bg-slate-800"></div>
+              <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase">OR</span>
+              <div className="flex-1 h-px bg-slate-200 dark:bg-slate-800"></div>
             </div>
 
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wide">
-                Option B: Upload Lesson Plan File (.JSON or .PDF)
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
+                Option B: Upload Lesson Plan File (.PDF or Backup File)
               </label>
               <input
                 type="file"
                 accept=".json,.pdf"
                 onChange={handleFileUpload}
-                className="w-full text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#004A83]/10 file:text-[#004A83] hover:file:bg-[#004A83]/20 cursor-pointer"
+                className="w-full text-xs text-slate-500 dark:text-slate-400 file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#004A83]/10 dark:file:bg-blue-900/40 file:text-[#004A83] dark:file:text-blue-300 hover:file:bg-[#004A83]/20 dark:hover:file:bg-blue-900/60 cursor-pointer"
               />
             </div>
 
 
             {(selectedPlan || pdfFile) && (
               <>
-                <div className="space-y-4 border-t border-slate-200 pt-4">
-                  <h3 className="text-xs font-semibold text-slate-700 uppercase tracking-wide">Configure Output Sheets</h3>
-                  
-                  {/* Sheet Type */}
+                <div className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-4">
+                  <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide">Configure Output Sheets</h3>
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-slate-600">Choose Sheet Format</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400">Choose Sheet Format</label>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => setSheetType('worksheet')}
                         className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
                           sheetType === 'worksheet' 
-                            ? 'border-[#004A83] bg-blue-50 text-[#004A83]' 
-                            : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600'
+                            ? 'border-[#004A83] bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400' 
+                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         Worksheet
@@ -566,8 +529,8 @@ export default function ActivitySheetsPage() {
                         onClick={() => setSheetType('activity')}
                         className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
                           sheetType === 'activity' 
-                            ? 'border-[#004A83] bg-blue-50 text-[#004A83]' 
-                            : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600'
+                            ? 'border-[#004A83] bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400' 
+                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         Activity Sheet
@@ -577,8 +540,8 @@ export default function ActivitySheetsPage() {
                         onClick={() => setSheetType('performance')}
                         className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
                           sheetType === 'performance' 
-                            ? 'border-[#004A83] bg-blue-50 text-[#004A83]' 
-                            : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600'
+                            ? 'border-[#004A83] bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400' 
+                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         Perf. Task
@@ -588,8 +551,8 @@ export default function ActivitySheetsPage() {
                         onClick={() => setSheetType('quiz')}
                         className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
                           sheetType === 'quiz' 
-                            ? 'border-[#004A83] bg-blue-50 text-[#004A83]' 
-                            : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600'
+                            ? 'border-[#004A83] bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400' 
+                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         Quiz
@@ -599,8 +562,8 @@ export default function ActivitySheetsPage() {
                         onClick={() => setSheetType('summative')}
                         className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
                           sheetType === 'summative' 
-                            ? 'border-[#004A83] bg-blue-50 text-[#004A83]' 
-                            : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600'
+                            ? 'border-[#004A83] bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400' 
+                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         Summative
@@ -610,26 +573,24 @@ export default function ActivitySheetsPage() {
                         onClick={() => setSheetType('term_exam')}
                         className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
                           sheetType === 'term_exam' 
-                            ? 'border-[#004A83] bg-blue-50 text-[#004A83]' 
-                            : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600'
+                            ? 'border-[#004A83] bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400' 
+                            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         Term Exam
                       </button>
                     </div>
                   </div>
-
-                  {/* Quiz Configuration (Conditional) */}
                   {sheetType === 'quiz' && (
-                    <div className="space-y-3 p-3 bg-slate-50 rounded-lg border border-slate-200 animate-fadeIn">
-                      <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wide">Quiz Settings</h4>
+                    <div className="space-y-3 p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700 animate-fadeIn">
+                      <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide">Quiz Settings</h4>
                       
                       <div className="space-y-1">
-                        <label className="block text-xs font-semibold text-slate-500">Quiz Format</label>
+                        <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Quiz Format</label>
                         <select
                           value={quizFormat}
                           onChange={(e) => setQuizFormat(e.target.value)}
-                          className="w-full p-2 border border-slate-300 rounded-lg text-xs text-slate-800 bg-white"
+                          className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800"
                         >
                           <option value="multiple_choice">Multiple Choice (A, B, C, D)</option>
                           <option value="fill_in_blanks">Fill in the Blanks</option>
@@ -640,11 +601,11 @@ export default function ActivitySheetsPage() {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="block text-xs font-semibold text-slate-500">Number of Items</label>
+                        <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400">Number of Items</label>
                         <select
                           value={quizItems}
                           onChange={(e) => setQuizItems(Number(e.target.value))}
-                          className="w-full p-2 border border-slate-300 rounded-lg text-xs text-slate-800 bg-white"
+                          className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800"
                         >
                           <option value={5}>5 items</option>
                           <option value={10}>10 items</option>
@@ -659,15 +620,13 @@ export default function ActivitySheetsPage() {
                       </div>
                     </div>
                   )}
-
-                  {/* Target Session (Conditional) */}
                   {sheetType !== 'summative' && sheetType !== 'term_exam' && (
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-semibold text-slate-600">Target Session Column</label>
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400">Target Session Column</label>
                       <select
                         value={targetSession}
                         onChange={(e) => setTargetSession(e.target.value)}
-                        className="w-full p-2 border border-slate-300 rounded-lg text-xs text-slate-800 bg-white"
+                        className="w-full p-2 border border-slate-300 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-800"
                       >
                         <option value="all">Generate for ALL sessions</option>
                         <option value="1">Session 1 only</option>
@@ -682,7 +641,7 @@ export default function ActivitySheetsPage() {
                 <button
                   onClick={handleGenerateSheets}
                   disabled={generating}
-                  className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-semibold py-2.5 px-4 rounded-lg shadow-sm transition-colors text-sm flex items-center justify-center gap-2 cursor-pointer disabled:bg-slate-300"
+                  className="w-full bg-[#004A83] hover:bg-[#003762] text-white font-semibold py-2.5 px-4 rounded-lg shadow-sm transition-colors text-sm flex items-center justify-center gap-2 cursor-pointer disabled:bg-slate-300 dark:disabled:bg-slate-800 dark:disabled:text-slate-600"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
@@ -694,21 +653,19 @@ export default function ActivitySheetsPage() {
 
             {message && (
               <div className={`p-4 rounded-xl text-xs border ${
-                message.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-medium' : 
-                message.type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800 font-medium' :
-                'bg-blue-50 border-blue-200 text-blue-800 animate-pulse'
+                message.type === 'success' ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 font-medium' : 
+                message.type === 'error' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 font-medium' :
+                'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900 text-blue-800 dark:text-blue-300 font-medium'
               }`}>
                 {message.text}
               </div>
             )}
           </div>
-
-          {/* List and Details Column */}
           <div className="lg:col-span-2 space-y-6">
             {selectedPlan && (
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-                <h3 className="text-sm font-semibold text-slate-800 uppercase tracking-wide border-b border-slate-200 pb-2">Active Plan Details</h3>
-                <div className="text-xs space-y-2 text-slate-700">
+              <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 uppercase tracking-wide border-b border-slate-200 dark:border-slate-800 pb-2">Active Plan Details</h3>
+                <div className="text-xs space-y-2 text-slate-700 dark:text-slate-300">
                   <p><strong>Lesson Title:</strong> {selectedPlan.header?.lesson_title || 'Untitled'}</p>
                   <p><strong>Learning Area:</strong> {selectedPlan.header?.learning_area || 'General'}</p>
                   <p><strong>Grade Level & Section:</strong> {selectedPlan.header?.grade_level_section || 'N/A'}</p>
@@ -718,9 +675,9 @@ export default function ActivitySheetsPage() {
             )}
 
             {pdfFile && (
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-                <h3 className="text-sm font-semibold text-slate-800 uppercase tracking-wide border-b border-slate-200 pb-2">Active PDF Details</h3>
-                <div className="text-xs space-y-2 text-slate-700">
+              <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100 uppercase tracking-wide border-b border-slate-200 dark:border-slate-800 pb-2">Active PDF Details</h3>
+                <div className="text-xs space-y-2 text-slate-700 dark:text-slate-300">
                   <p><strong>File Name:</strong> {pdfFile.name}</p>
                   <p><strong>File Size:</strong> {(pdfFile.size / 1024 / 1024).toFixed(2)} MB</p>
                   <p><strong>Status:</strong> Ready to generate sheets.</p>
@@ -729,28 +686,26 @@ export default function ActivitySheetsPage() {
             )}
 
             {!generatedContent && (
-              <div className="bg-white rounded-xl p-16 border-2 border-dashed border-slate-200 shadow-sm flex flex-col items-center justify-center text-center space-y-4 min-h-[400px]">
-                <div className="bg-blue-50 p-4 rounded-full shadow-sm text-[#004A83]">
+              <div className="bg-white dark:bg-slate-900 rounded-xl p-16 border-2 border-dashed border-slate-200 dark:border-slate-800 shadow-sm flex flex-col items-center justify-center text-center space-y-4 min-h-[400px]">
+                <div className="bg-blue-50 dark:bg-blue-950/40 p-4 rounded-2xl shadow-xs text-[#004A83] dark:text-blue-400">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-10 h-10" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold text-slate-800">No Activity Worksheet Drafted Yet</h3>
-                  <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto leading-normal">
+                  <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">No Activity Worksheet Drafted Yet</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto leading-normal">
                     Select a saved lesson plan above or upload a PDF matrix, then click &apos;Generate Activity Worksheet&apos; to produce localized exercises.
                   </p>
                 </div>
               </div>
             )}
-
-        {/* Preview Output Section */}
         {generatedContent && (
-          <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div className="bg-white dark:bg-slate-900 p-8 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
               <div>
-                <h3 className="text-xl font-semibold text-slate-800">Drafted Materials Preview</h3>
-                <p className="text-xs text-slate-500">Drafted client-side using Gemini AI model</p>
+                <h3 className="text-xl font-semibold text-slate-800 dark:text-slate-100">Drafted Materials Preview</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Formatted DepEd student worksheet preview</p>
               </div>
               <button
                 onClick={handlePrint}
@@ -762,8 +717,6 @@ export default function ActivitySheetsPage() {
                 Print / Download PDF
               </button>
             </div>
-            
-            {/* Render Preview (Formatted HTML representation) */}
             <div>
               <style dangerouslySetInnerHTML={{ __html: `
                 .print-preview-container .print-title {
@@ -852,48 +805,44 @@ export default function ActivitySheetsPage() {
                 }
               `}} />
               <div 
-                className="print-preview-container text-sm text-gray-800 font-serif leading-relaxed max-h-[600px] overflow-y-auto bg-white p-8 rounded-lg border border-gray-200 shadow-sm"
+                className="print-preview-container text-sm text-gray-800 font-serif leading-relaxed max-h-[600px] overflow-y-auto bg-white p-8 rounded-lg border border-gray-200 dark:border-slate-700 shadow-sm"
                 dangerouslySetInnerHTML={{ __html: parseMarkdownToHtml(generatedContent) }}
               />
             </div>
           </div>
         )}
-      </div> {/* Closes right column lg:col-span-2 */}
-    </div> {/* Closes grid grid-cols-1 lg:grid-cols-3 */}
-  </div> {/* Closes main container max-w-[1600px] */}
-
-      {/* Loading Modal Overlay */}
+        </div>
+      </div>
       {generating && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl border border-slate-100 flex flex-col items-center text-center space-y-6">
-            <div className="relative flex items-center justify-center w-24 h-24">
-              <div className="absolute inset-0 rounded-full bg-[#004A83]/10 animate-ping"></div>
-              <div className="absolute inset-2 rounded-full border-4 border-[#004A83]/20"></div>
-              <div className="absolute inset-2 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
-              <div className="relative bg-[#004A83]/10 text-[#004A83] p-4 rounded-full shadow-inner animate-pulse">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-xl p-8 max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center space-y-6">
+            <div className="relative flex items-center justify-center w-20 h-20">
+              <div className="absolute inset-0 rounded-full border-4 border-slate-100 dark:border-slate-800"></div>
+              <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
+              <div className="relative bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400 p-3.5 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-7 h-7" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                 </svg>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <h3 className="text-xl font-semibold text-slate-800">Drafting with Project L.I.G.H.T.</h3>
-              <p className="text-xs font-semibold text-[#004A83] animate-pulse">
-                Less time prepping, more time teaching.
+            <div className="space-y-1.5">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">Drafting Activity Worksheet</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                DepEd Standards Aligned Instructional Material
               </p>
-              <p className="text-xs text-slate-500 min-h-[40px] px-2 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-300 min-h-[40px] px-2 leading-relaxed pt-1">
                 {statusText}
               </p>
             </div>
 
             <div className="w-full space-y-4">
               <div className="space-y-2">
-                <div className="flex justify-between text-xs font-semibold text-slate-700">
+                <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
                   <span>Progress</span>
                   <span>{progress}%</span>
                 </div>
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
                   <div 
                     className="bg-[#004A83] h-full rounded-full transition-all duration-300 ease-out" 
                     style={{ width: `${progress}%` }}
@@ -907,19 +856,20 @@ export default function ActivitySheetsPage() {
                   setGenerating(false);
                   setMessage({ type: 'error', text: 'Generation was cancelled by the user.' });
                 }}
-                className="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-800 border border-rose-200 transition-colors font-semibold text-xs py-2.5 px-4 rounded-lg shadow-sm active:scale-95 cursor-pointer"
+                className="w-full bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900 transition-colors font-semibold text-xs py-2.5 px-4 rounded-lg shadow-sm active:scale-95 cursor-pointer"
               >
                 Cancel Drafting
               </button>
             </div>
             
-            <p className="text-xs text-slate-400 italic">
+            <p className="text-xs text-slate-400 dark:text-slate-500 italic">
               ILAW Materials Studio • Client-side Gemini processing
             </p>
           </div>
         </div>
       )}
-    </main>
+      </main>
+    </div>
   );
 }
 

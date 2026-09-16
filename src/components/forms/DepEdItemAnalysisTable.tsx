@@ -63,17 +63,16 @@ export function DepEdItemAnalysisTable({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-      {/* DepEd Header & Instructions */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-4">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <h3 className="text-base font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-[#004A83]" aria-hidden="true">
+          <h3 className="text-base font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wide flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-[#004A83] dark:text-sky-400" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.03 0 1.9.693 2.166 1.638m-7.332 0A2.25 2.25 0 0 0 5.25 6v13.5A2.25 2.25 0 0 0 7.5 21.75h9a2.25 2.25 0 0 0 2.25-2.25V6.75m-11.25 0h.008v.008H6.75V6.75Z" />
             </svg>
             DepEd Format Item Analysis Matrix
           </h3>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
             Input correct response counts to compute item difficulty index ($P$) & discrimination level ($D$).
           </p>
         </div>
@@ -82,7 +81,7 @@ export function DepEdItemAnalysisTable({
           <button
             type="button"
             onClick={onPopulateFromTOS}
-            className="bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-bold px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+            className="bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-900 dark:text-blue-200 border border-blue-200 dark:border-blue-800 font-bold px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
@@ -98,25 +97,21 @@ export function DepEdItemAnalysisTable({
           </button>
         </div>
       </div>
-
-      {/* Guide Banner for Seasoned Teachers */}
-      <div className="bg-amber-50/70 border border-amber-200 p-3 rounded-xl text-xs text-amber-900 flex items-start gap-2.5">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true">
+      <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-3 rounded-xl text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-9 3.75h.008v.008H12v-.008z" />
         </svg>
         <div className="space-y-0.5">
           <p className="font-bold">Seasoned Teacher Guide for Item Analysis:</p>
-          <p className="text-xs text-amber-800 leading-relaxed">
+          <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
             Enter the <strong>Number of Correct Answers</strong> scored by students for each test item. The platform will automatically calculate the <strong>Difficulty Index ($P$)</strong>, classify difficulty level (<em>Easy, Average, Difficult</em>), and recommend standard DepEd actions (<em>Retain, Revise, Reject</em>).
           </p>
         </div>
       </div>
-
-      {/* Item Analysis Grid (WITHOUT Code Column) */}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="bg-slate-100 text-slate-700 uppercase text-xs font-semibold border-b border-slate-200">
+            <tr className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 uppercase text-xs font-semibold border-b border-slate-200 dark:border-slate-700">
               <th className="p-2.5 w-12 text-center">Item #</th>
               <th className="p-2.5 min-w-[240px]">Competency Description</th>
               <th className="p-2.5 w-28 text-center">Correct Count / Total</th>
@@ -128,10 +123,10 @@ export function DepEdItemAnalysisTable({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200 text-slate-800">
+          <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
             {entries.length === 0 ? (
               <tr>
-                <td colSpan={7} className="text-center py-8 text-slate-400 italic text-xs">
+                <td colSpan={7} className="text-center py-8 text-slate-400 dark:text-slate-500 italic text-xs">
                   No item analysis entries recorded yet. Click &quot;+ Add Test Item&quot; or &quot;Auto-Sync from TOS Grid&quot; to populate.
                 </td>
               </tr>
@@ -143,21 +138,21 @@ export function DepEdItemAnalysisTable({
                 const isAverage = entry.difficultyLevel === 'Average';
 
                 const diffBadgeClass = isVeryEasy || isEasy
-                  ? 'bg-blue-50 text-blue-800 border-blue-200'
+                  ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800'
                   : isAverage
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : 'bg-rose-50 text-rose-800 border-rose-200';
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                  : 'bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800';
 
                 return (
-                  <tr key={entry.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="p-2 text-center font-bold text-slate-600">{idx + 1}</td>
+                  <tr key={entry.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="p-2 text-center font-bold text-slate-600 dark:text-slate-400">{idx + 1}</td>
                     <td className="p-2">
                       <input
                         type="text"
                         placeholder="Enter competency description..."
                         value={entry.competencyDescription || ''}
                         onChange={(e) => handleUpdateEntry(entry.id, 'competencyDescription', e.target.value)}
-                        className="w-full p-1.5 border border-slate-200 rounded text-xs text-slate-800 placeholder:text-slate-300"
+                        className="w-full p-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                       />
                     </td>
                     <td className="p-2 text-center">
@@ -167,17 +162,17 @@ export function DepEdItemAnalysisTable({
                           placeholder="e.g. 35"
                           value={entry.correctCount || ''}
                           onChange={(e) => handleUpdateEntry(entry.id, 'correctCount', Number(e.target.value))}
-                          className="w-14 p-1.5 border border-slate-200 rounded text-center text-xs font-bold text-slate-900 placeholder:text-slate-300"
+                          className="w-14 p-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded text-center text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
                         />
-                        <span className="text-slate-400">/</span>
-                        <span className="text-slate-600 font-semibold text-xs">{entry.totalStudents || totalStudents}</span>
+                        <span className="text-slate-400 dark:text-slate-500">/</span>
+                        <span className="text-slate-600 dark:text-slate-400 font-semibold text-xs">{entry.totalStudents || totalStudents}</span>
                       </div>
                     </td>
-                    <td className="p-2 text-center font-mono font-bold text-xs">
+                    <td className="p-2 text-center font-mono font-bold text-xs text-slate-800 dark:text-slate-200">
                       {pPercent}%
                     </td>
                     <td className="p-2 text-center">
-                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${diffBadgeClass}`}>
+                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${diffBadgeClass}`}>
                         {entry.difficultyLevel}
                       </span>
                     </td>
@@ -187,10 +182,10 @@ export function DepEdItemAnalysisTable({
                         onChange={(e) => handleUpdateEntry(entry.id, 'actionDecision', e.target.value)}
                         className={`p-1 border rounded text-xs font-semibold ${
                           entry.actionDecision === 'Retain'
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                             : entry.actionDecision === 'Revise'
-                            ? 'bg-amber-50 text-amber-800 border-amber-200'
-                            : 'bg-rose-50 text-rose-800 border-rose-200'
+                            ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                            : 'bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800'
                         }`}
                       >
                         <option value="Retain">Retain (Good)</option>
@@ -202,7 +197,7 @@ export function DepEdItemAnalysisTable({
                       <button
                         type="button"
                         onClick={() => handleDeleteItem(entry.id)}
-                        className="text-rose-600 hover:text-rose-800 p-1 font-semibold text-xs cursor-pointer inline-flex items-center justify-center rounded hover:bg-rose-50 transition-colors"
+                        className="text-rose-600 dark:text-rose-400 hover:text-rose-800 p-1 font-semibold text-xs cursor-pointer inline-flex items-center justify-center rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
                         title="Delete Item"
                         aria-label="Delete Item"
                       >

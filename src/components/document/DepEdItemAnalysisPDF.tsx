@@ -14,16 +14,13 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
 
   return (
     <div className="bg-white text-black p-8 font-sans max-w-[8.5in] mx-auto text-xs leading-normal">
-      {/* DepEd Official Header */}
       <div className="text-center border-b-2 border-slate-900 pb-3 mb-4 space-y-1">
         <p className="text-[10px] uppercase font-bold tracking-wider text-slate-700">Republic of the Philippines</p>
         <p className="text-[12px] uppercase font-extrabold text-slate-900">Department of Education</p>
         <p className="text-[10px] font-semibold text-slate-700">REGION III – CENTRAL LUZON • DIVISION OF BATAAN</p>
         <p className="text-[12px] font-black text-[#004A83] uppercase tracking-wide">LIMAY NATIONAL HIGH SCHOOL – SENIOR HIGH SCHOOL</p>
-        <p className="text-[9px] italic text-slate-500">Project L.I.G.H.T. — Lesson Innovation & Generative Hub for Teachers</p>
+        <p className="text-[9px] italic text-slate-500">Project L.I.G.H.T. : Lesson Innovation & Generative Hub for Teachers</p>
       </div>
-
-      {/* Document Title */}
       <div className="text-center mb-5">
         <h2 className="text-sm font-black uppercase tracking-wider text-slate-900">
           ITEM ANALYSIS, TABLE OF SPECIFICATIONS (TOS) & COMPETENCY MASTERY REPORT
@@ -32,8 +29,6 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
           {report.term} • SY {report.schoolYear}
         </p>
       </div>
-
-      {/* Metadata Matrix */}
       <div className="grid grid-cols-2 gap-4 mb-5 border border-slate-300 p-3 rounded bg-slate-50/50 text-[10px]">
         <div>
           <p><span className="font-bold">Learning Area / Subject:</span> {report.subject}</p>
@@ -47,8 +42,6 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
           <p><span className="font-bold">Overall Subject MPS:</span> <strong className={report.overallMPS >= 75 ? 'text-emerald-800' : 'text-rose-800'}>{report.overallMPS.toFixed(1)}%</strong></p>
         </div>
       </div>
-
-      {/* Section 1: Table of Specifications (TOS) Blueprint */}
       {tosGrid.length > 0 && (
         <div className="mb-6">
           <h3 className="text-xs font-bold uppercase border-b-2 border-slate-800 pb-1 mb-2 text-slate-900">
@@ -88,15 +81,13 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
                   <td className="p-1 border border-slate-300 text-center">{row.eva || 0}</td>
                   <td className="p-1 border border-slate-300 text-center">{row.cre || 0}</td>
                   <td className="p-1 border border-slate-300 text-center font-bold">{row.numberOfItems || 0}</td>
-                  <td className="p-1 border border-slate-300 text-center font-mono">{row.itemPlacement || '—'}</td>
+                  <td className="p-1 border border-slate-300 text-center font-mono">{row.itemPlacement || '-'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-
-      {/* Section 2: DepEd Item Analysis Matrix */}
       {itemAnalysis.length > 0 && (
         <div className="mb-6">
           <h3 className="text-xs font-bold uppercase border-b-2 border-slate-800 pb-1 mb-2 text-slate-900">
@@ -128,14 +119,10 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
           </table>
         </div>
       )}
-
-      {/* Section 3: Most & Least Mastered Action Plan */}
       <div className="mb-6">
         <h3 className="text-xs font-bold uppercase border-b-2 border-slate-800 pb-1 mb-2 text-slate-900">
           SECTION III: LEAST & MOST MASTERED COMPETENCIES ACTION PLAN
         </h3>
-        
-        {/* Most Mastered */}
         <div className="mb-4">
           <p className="font-bold text-[11px] text-emerald-800 mb-1 uppercase">Part A: Most Mastered Competencies (MPS ≥ 80%)</p>
           <table className="w-full text-left border-collapse border border-slate-400 text-[10px]">
@@ -163,8 +150,6 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
             </tbody>
           </table>
         </div>
-
-        {/* Least Mastered */}
         <div>
           <p className="font-bold text-[11px] text-rose-800 mb-1 uppercase">Part B: Least Mastered Competencies & DepEd Action Plan (MPS &lt; 75%)</p>
           <table className="w-full text-left border-collapse border border-slate-400 text-[10px]">
@@ -195,8 +180,6 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
           </table>
         </div>
       </div>
-
-      {/* Dynamic Signatories Block */}
       <div className="pt-6 border-t border-slate-400 flex flex-wrap justify-between gap-6 text-[10px] page-break-inside-avoid">
         {(!report.signatories || report.signatories.length === 0) ? (
           <>
@@ -227,9 +210,9 @@ export function DepEdItemAnalysisPDF({ report }: DepEdItemAnalysisPDFProps) {
             <div key={idx} className="min-w-[150px] flex-1">
               <p className="text-slate-600 font-medium mb-8">{sig.role || 'Signatory'}:</p>
               <p className="font-bold uppercase text-slate-900 border-b border-slate-900 pb-0.5 inline-block w-full">
-                {sig.name || '—'}
+                {sig.name || '-'}
               </p>
-              <p className="text-slate-500 italic mt-0.5">{sig.title || '—'}</p>
+              <p className="text-slate-500 italic mt-0.5">{sig.title || '-'}</p>
             </div>
           ))
         )}

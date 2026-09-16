@@ -21,7 +21,7 @@ export const MODEL_OPTIONS = [
     id: 'gemini-2.5-flash',
     name: 'Gemini 2.5 Flash',
     description: 'Ultra-fast, state-of-the-art multimodal model (3-5s response time, high rate limit)',
-    badge: '⚡ Recommended (Fast & Accurate)',
+    badge: 'Recommended (Fast & Accurate)',
     category: 'flagship'
   },
   {
@@ -49,7 +49,7 @@ export const MODEL_OPTIONS = [
     id: 'gemini-2.5-pro',
     name: 'Gemini 2.5 Pro',
     description: 'Deep-reasoning model for complex pedagogical analysis (slower, ~30-60s generation time)',
-    badge: '🧠 Deep Reasoning (Slower)',
+    badge: 'Deep Reasoning (Slower)',
     category: 'flagship'
   },
   {

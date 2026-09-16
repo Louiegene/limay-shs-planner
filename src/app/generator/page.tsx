@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import GeneratorForm from '@/components/forms/GeneratorForm';
 import LessonPlanPreview from '@/components/document/LessonPlanPreview';
@@ -8,6 +8,15 @@ import LessonPlanPreview from '@/components/document/LessonPlanPreview';
 export default function GeneratorPage() {
   const [lessonPlan, setLessonPlan] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsModalOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isModalOpen]);
 
   const handleGenerate = (data: any) => {
     setLessonPlan(data);
@@ -33,80 +42,70 @@ export default function GeneratorPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-gray-900 pb-16">
-      {/* Premium Gradient Top Banner */}
-      <div className="bg-gradient-to-r from-[#004A83] via-[#003762] to-[#BCB47C] text-white shadow-md">
-        <div className="max-w-[1600px] mx-auto px-8 py-2 flex items-center justify-between text-xs font-semibold">
-          <div className="flex items-center gap-3">
-            <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-7 w-7 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm" />
-            <span className="ml-1">DepEd Limay SHS Portal</span>
+    <div className="w-full flex-1 flex flex-col justify-between">
+      <main className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6 flex-1">
+        <header className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-xs transition-colors">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                <Link href="/dashboard" className="hover:text-[#004A83] dark:hover:text-blue-400">Dashboard</Link>
+                <span>/</span>
+                <span className="text-[#004A83] dark:text-blue-400">Lesson Planner</span>
+              </div>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                Daily Lesson Log & ILAW Matrix Formulation
+              </h1>
+            </div>
           </div>
-          <Link 
-            href="/"
-            className="hover:text-amber-200 transition-colors flex items-center gap-1 py-1 px-2 rounded bg-[#004A83]/40 hover:bg-[#004A83]/80"
-          >
-            ← Back to Dashboard
-          </Link>
-        </div>
-      </div>
-
-      <div className="max-w-4xl mx-auto px-8 py-10 space-y-10">
-        {/* Global Page Header Configuration */}
-        <header className="text-center space-y-3">
-          <h1 className="text-4xl font-extrabold tracking-tight text-[#004A83] uppercase drop-shadow-sm sm:text-5xl">
-            Project L.I.G.H.T. Planner
-          </h1>
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider -mt-1">
-            Lesson Innovation and Generative Hub for Teachers
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-3">
+            Configure learning competency targets, Classroom Observation Tool (COT) indicators, and pedagogical structures. Formulate complete instructional matrices aligned with the Strengthened Senior High School curriculum guidelines.
           </p>
-          <p className="text-sm sm:text-base text-gray-600 font-medium leading-relaxed">
-            Co-piloting your next lesson. Input your details below, and L.I.G.H.T. will handle the alignment and structural layout.
-          </p>
-          <div className="w-24 h-1 bg-[#004A83] mx-auto rounded-full mt-4"></div>
         </header>
 
         {lessonPlan && (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center justify-between shadow-sm">
+          <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-xl p-4 flex items-center justify-between shadow-xs">
             <div>
-              <h3 className="text-sm font-bold text-emerald-800">Lesson Plan Ready!</h3>
-              <p className="text-xs text-emerald-600 font-medium">You can view the interactive preview or export it as a portrait PDF.</p>
+              <h3 className="text-xs font-bold text-emerald-900 dark:text-emerald-200">Lesson Matrix Ready for Review</h3>
+              <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5">
+                Lesson plan formulation completed. Inspect the printable table or export to official PDF format.
+              </p>
             </div>
             <button
+              type="button"
               onClick={() => setIsModalOpen(true)}
-              className="bg-[#004A83] text-white hover:bg-[#003762] transition-all font-bold text-xs px-4 py-2 rounded-lg shadow-sm cursor-pointer"
+              className="bg-[#004A83] hover:bg-[#003762] dark:bg-blue-600 dark:hover:bg-blue-700 text-white transition-colors font-bold text-xs px-4 py-2 rounded-lg shadow-xs cursor-pointer"
             >
-              View Lesson Plan
+              View Lesson Matrix
             </button>
           </div>
         )}
 
-        {/* Form Section */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-xl shadow-xs border border-slate-200 dark:border-slate-800 transition-colors">
           <GeneratorForm onGenerate={handleGenerate} />
         </div>
+      </main>
 
-        {/* Footer Info */}
-        <footer className="text-center text-xs text-gray-400 space-y-1 pt-8 border-t border-slate-200/80">
-          <div>Powered by Google Gemini AI. Fully client-side storage.</div>
-          <div className="font-semibold text-gray-500">Developed by Louiegene T. Donato, ICT Coordinator</div>
-        </footer>
-      </div>
-
-      {/* Modal for PDF Preview */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-6xl h-[90vh] rounded-xl shadow-2xl overflow-hidden flex flex-col">
-            <div className="bg-slate-50 border-b border-gray-200 px-6 py-4 flex items-center justify-between shrink-0">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="lesson-preview-modal-title"
+          className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+        >
+          <div className="bg-white dark:bg-slate-900 w-full max-w-6xl h-[90vh] rounded-xl shadow-2xl overflow-hidden flex flex-col border border-slate-200 dark:border-slate-800">
+            <div className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-3.5 flex items-center justify-between shrink-0">
               <div>
-                <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wide">Interactive Preview & Export</h3>
-                <p className="text-xs text-gray-500">Preview and print your DepEd ILAW Lesson Plan</p>
+                <h3 id="lesson-preview-modal-title" className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">DepEd Lesson Plan Preview & Print</h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">Official Long Legal Format (8.5 × 13 inches Landscape)</p>
               </div>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 hover:bg-gray-200 rounded-lg text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                className="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                aria-label="Close Preview"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
@@ -116,6 +115,6 @@ export default function GeneratorPage() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }
