@@ -11,9 +11,12 @@ import {
   calculateDiscriminationIndex,
   calculateActionDecision,
   calculateMPS,
-  recalculateItemAnalysisEntry
+  recalculateItemAnalysisEntry,
+  parseItemPlacement,
+  buildItemAnalysisFromTOS,
+  calculateCompetencyMasteryFromItemAnalysis
 } from '../src/lib/assessment';
-import { TOSGridRow, ItemAnalysisEntry } from '../src/types';
+import { TOSGridRow, ItemAnalysisEntry, CompetencyMasteryItem } from '../src/types';
 
 describe('Table of Specifications (TOS) Calculations', () => {
   describe('calculateTOSWeight', () => {
@@ -407,6 +410,271 @@ describe('DepEd Item Analysis Calculations', () => {
       expect(updated.difficultyLevel).toBe('Very Easy');
       expect(updated.actionDecision).toBe('Reject');
       expect(updated.discriminationIndex).toBeUndefined();
+    });
+  });
+
+  describe('parseItemPlacement', () => {
+    it('parses single item number strings', () => {
+      expect(parseItemPlacement('1')).toEqual([1]);
+      expect(parseItemPlacement('15')).toEqual([15]);
+    });
+
+    it('parses hyphenated ranges', () => {
+      expect(parseItemPlacement('1-4')).toEqual([1, 2, 3, 4]);
+      expect(parseItemPlacement('5 - 8')).toEqual([5, 6, 7, 8]);
+      expect(parseItemPlacement('10-12')).toEqual([10, 11, 12]);
+    });
+
+    it('parses comma-separated values', () => {
+      expect(parseItemPlacement('1, 2, 5')).toEqual([1, 2, 5]);
+      expect(parseItemPlacement('3,7,9')).toEqual([3, 7, 9]);
+    });
+
+    it('parses compound placement strings with mixed ranges and commas', () => {
+      expect(parseItemPlacement('1-3, 5, 8-10')).toEqual([1, 2, 3, 5, 8, 9, 10]);
+    });
+
+    it('safely handles empty, invalid, or undefined strings', () => {
+      expect(parseItemPlacement('')).toEqual([]);
+      expect(parseItemPlacement(undefined)).toEqual([]);
+      expect(parseItemPlacement('abc')).toEqual([]);
+    });
+  });
+
+  describe('recalculateTOSGrid with custom itemPlacement preservation', () => {
+    it('preserves teacher-specified itemPlacement when valid and matching item count', () => {
+      const rows: TOSGridRow[] = [
+        {
+          id: '1',
+          itemNumber: 1,
+          competencyDescription: 'Comp 1',
+          hoursTaught: 4,
+          rem: 2,
+          und: 2,
+          app: 0,
+          ana: 0,
+          eva: 0,
+          cre: 0,
+          numberOfItems: 4,
+          itemPlacement: '1-4'
+        },
+        {
+          id: '2',
+          itemNumber: 2,
+          competencyDescription: 'Comp 2',
+          hoursTaught: 4,
+          rem: 1,
+          und: 1,
+          app: 2,
+          ana: 0,
+          eva: 0,
+          cre: 0,
+          numberOfItems: 4,
+          itemPlacement: '5-8'
+        }
+      ];
+
+      const recalculated = recalculateTOSGrid(rows);
+      expect(recalculated[0].itemPlacement).toBe('1-4');
+      expect(recalculated[1].itemPlacement).toBe('5-8');
+    });
+  });
+
+  describe('buildItemAnalysisFromTOS', () => {
+    const tosRows: TOSGridRow[] = [
+      {
+        id: 'tos-1',
+        itemNumber: 1,
+        competencyCode: 'COMP-1',
+        competencyDescription: 'Represents functions',
+        hoursTaught: 4,
+        rem: 2,
+        und: 2,
+        app: 0,
+        ana: 0,
+        eva: 0,
+        cre: 0,
+        numberOfItems: 4,
+        itemPlacement: '1-4'
+      },
+      {
+        id: 'tos-2',
+        itemNumber: 2,
+        competencyCode: 'COMP-2',
+        competencyDescription: 'Evaluates functions',
+        hoursTaught: 4,
+        rem: 0,
+        und: 1,
+        app: 2,
+        ana: 0,
+        eva: 0,
+        cre: 0,
+        numberOfItems: 3,
+        itemPlacement: '5-7'
+      }
+    ];
+
+    it('generates item-by-item analysis entries matching itemPlacement ranges', () => {
+      const entries = buildItemAnalysisFromTOS(tosRows, 40);
+
+      expect(entries).toHaveLength(7);
+      expect(entries.map((e) => e.itemNumber)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+
+      // Items 1-4 should belong to COMP-1
+      expect(entries[0].competencyCode).toBe('COMP-1');
+      expect(entries[3].competencyCode).toBe('COMP-1');
+
+      // Items 5-7 should belong to COMP-2
+      expect(entries[4].competencyCode).toBe('COMP-2');
+      expect(entries[6].competencyCode).toBe('COMP-2');
+    });
+
+    it('assigns cognitive domain according to Bloom breakdown per competency', () => {
+      const entries = buildItemAnalysisFromTOS(tosRows, 40);
+
+      // In COMP-1: 2 Remembering, 2 Understanding
+      expect(entries[0].cognitiveDomain).toBe('Remembering');
+      expect(entries[1].cognitiveDomain).toBe('Remembering');
+      expect(entries[2].cognitiveDomain).toBe('Understanding');
+      expect(entries[3].cognitiveDomain).toBe('Understanding');
+
+      // In COMP-2: 1 Understanding, 2 Applying
+      expect(entries[4].cognitiveDomain).toBe('Understanding');
+      expect(entries[5].cognitiveDomain).toBe('Applying');
+      expect(entries[6].cognitiveDomain).toBe('Applying');
+    });
+
+    it('preserves existing correctCount entered by teacher for matching item numbers', () => {
+      const existingEntries: ItemAnalysisEntry[] = [
+        {
+          id: 'existing-1',
+          itemNumber: 1,
+          competencyDescription: 'Old Desc',
+          cognitiveDomain: 'Remembering',
+          correctCount: 35,
+          totalStudents: 40,
+          difficultyIndex: 0.875,
+          difficultyLevel: 'Very Easy',
+          actionDecision: 'Reject'
+        },
+        {
+          id: 'existing-2',
+          itemNumber: 2,
+          competencyDescription: 'Old Desc',
+          cognitiveDomain: 'Remembering',
+          correctCount: 20,
+          totalStudents: 40,
+          difficultyIndex: 0.5,
+          difficultyLevel: 'Average',
+          actionDecision: 'Retain'
+        }
+      ];
+
+      const entries = buildItemAnalysisFromTOS(tosRows, 40, existingEntries);
+
+      expect(entries[0].correctCount).toBe(35);
+      expect(entries[0].difficultyIndex).toBe(35 / 40);
+      expect(entries[1].correctCount).toBe(20);
+      expect(entries[1].difficultyIndex).toBe(20 / 40);
+
+      // Item 3 was not previously entered, so defaults to 0
+      expect(entries[2].correctCount).toBe(0);
+    });
+  });
+
+  describe('calculateCompetencyMasteryFromItemAnalysis', () => {
+    const tosRows: TOSGridRow[] = [
+      {
+        id: 'tos-1',
+        itemNumber: 1,
+        competencyCode: 'COMP-1',
+        competencyDescription: 'Represents functions',
+        hoursTaught: 4,
+        rem: 2,
+        und: 0,
+        app: 0,
+        ana: 0,
+        eva: 0,
+        cre: 0,
+        numberOfItems: 2,
+        itemPlacement: '1-2'
+      },
+      {
+        id: 'tos-2',
+        itemNumber: 2,
+        competencyCode: 'COMP-2',
+        competencyDescription: 'Solves problems',
+        hoursTaught: 4,
+        rem: 0,
+        und: 2,
+        app: 0,
+        ana: 0,
+        eva: 0,
+        cre: 0,
+        numberOfItems: 2,
+        itemPlacement: '3-4'
+      }
+    ];
+
+    it('calculates accurate MPS and classifies most_mastered vs least_mastered', () => {
+      const entries: ItemAnalysisEntry[] = [
+        // COMP-1 items: high scores -> MPS = (36 + 34) / (40 * 2) = 70 / 80 = 87.5% -> most_mastered
+        {
+          id: 'e1',
+          itemNumber: 1,
+          competencyCode: 'COMP-1',
+          correctCount: 36,
+          totalStudents: 40,
+          difficultyIndex: 0.9,
+          difficultyLevel: 'Very Easy',
+          actionDecision: 'Reject'
+        },
+        {
+          id: 'e2',
+          itemNumber: 2,
+          competencyCode: 'COMP-1',
+          correctCount: 34,
+          totalStudents: 40,
+          difficultyIndex: 0.85,
+          difficultyLevel: 'Easy',
+          actionDecision: 'Revise'
+        },
+        // COMP-2 items: low scores -> MPS = (15 + 10) / (40 * 2) = 25 / 80 = 31.25% -> least_mastered
+        {
+          id: 'e3',
+          itemNumber: 3,
+          competencyCode: 'COMP-2',
+          correctCount: 15,
+          totalStudents: 40,
+          difficultyIndex: 0.375,
+          difficultyLevel: 'Average',
+          actionDecision: 'Retain'
+        },
+        {
+          id: 'e4',
+          itemNumber: 4,
+          competencyCode: 'COMP-2',
+          correctCount: 10,
+          totalStudents: 40,
+          difficultyIndex: 0.25,
+          difficultyLevel: 'Difficult',
+          actionDecision: 'Revise'
+        }
+      ];
+
+      const mastery = calculateCompetencyMasteryFromItemAnalysis(tosRows, entries, 40);
+
+      expect(mastery).toHaveLength(2);
+
+      const comp1 = mastery.find((m) => m.code === 'COMP-1')!;
+      expect(comp1.mps).toBeCloseTo(87.5, 2);
+      expect(comp1.category).toBe('most_mastered');
+      expect(comp1.rank).toBe(1);
+
+      const comp2 = mastery.find((m) => m.code === 'COMP-2')!;
+      expect(comp2.mps).toBeCloseTo(31.25, 2);
+      expect(comp2.category).toBe('least_mastered');
+      expect(comp2.rank).toBe(2);
     });
   });
 });

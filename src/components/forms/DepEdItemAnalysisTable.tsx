@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { ItemAnalysisEntry } from '@/types';
 import { recalculateItemAnalysisEntry } from '@/lib/assessment';
 
@@ -17,6 +17,10 @@ export function DepEdItemAnalysisTable({
   onChangeEntries,
   onPopulateFromTOS
 }: DepEdItemAnalysisTableProps) {
+  const [bulkScore, setBulkScore] = useState<number | ''>('');
+  const [isPasteModalOpen, setIsPasteModalOpen] = useState(false);
+  const [pastedScoresText, setPastedScoresText] = useState('');
+
   // Add new item entry row
   const handleAddItem = () => {
     const nextItemNum = entries.length + 1;
@@ -62,6 +66,62 @@ export function DepEdItemAnalysisTable({
     onChangeEntries(updated);
   };
 
+  // Bulk fill all items with the specified score
+  const handleApplyBulkScore = () => {
+    if (bulkScore === '' || isNaN(Number(bulkScore))) return;
+    const scoreVal = Math.min(totalStudents, Math.max(0, Number(bulkScore)));
+    const updated = entries.map((entry) =>
+      recalculateItemAnalysisEntry({ ...entry, correctCount: scoreVal }, totalStudents)
+    );
+    onChangeEntries(updated);
+    setBulkScore('');
+  };
+
+  // Paste raw score list (separated by commas, spaces, tabs, or newlines)
+  const handleApplyPastedScores = () => {
+    if (!pastedScoresText.trim()) return;
+    const scores = pastedScoresText
+      .split(/[,;\s\t\n\r]+/)
+      .map((s) => parseInt(s.trim(), 10))
+      .filter((n) => !isNaN(n));
+
+    if (scores.length === 0) return;
+
+    const updated = entries.map((entry, idx) => {
+      if (idx < scores.length) {
+        const scoreVal = Math.min(entry.totalStudents || totalStudents, Math.max(0, scores[idx]));
+        return recalculateItemAnalysisEntry({ ...entry, correctCount: scoreVal }, totalStudents);
+      }
+      return entry;
+    });
+
+    onChangeEntries(updated);
+    setIsPasteModalOpen(false);
+    setPastedScoresText('');
+  };
+
+  // Reset all correct counts to 0
+  const handleResetScores = () => {
+    const updated = entries.map((entry) =>
+      recalculateItemAnalysisEntry({ ...entry, correctCount: 0 }, totalStudents)
+    );
+    onChangeEntries(updated);
+  };
+
+  // Summary Metrics
+  const totalItemsCount = entries.length;
+  const avgCorrectCount =
+    totalItemsCount > 0
+      ? (entries.reduce((sum, e) => sum + (e.correctCount || 0), 0) / totalItemsCount).toFixed(1)
+      : '0';
+  const avgDifficulty =
+    totalItemsCount > 0
+      ? ((entries.reduce((sum, e) => sum + e.difficultyIndex, 0) / totalItemsCount) * 100).toFixed(1)
+      : '0';
+  const retainCount = entries.filter((e) => e.actionDecision === 'Retain').length;
+  const reviseCount = entries.filter((e) => e.actionDecision === 'Revise').length;
+  const rejectCount = entries.filter((e) => e.actionDecision === 'Reject').length;
+
   return (
     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
@@ -73,20 +133,29 @@ export function DepEdItemAnalysisTable({
             DepEd Format Item Analysis Matrix
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-            Input correct response counts to compute item difficulty index ($P$) & discrimination level ($D$).
+            Set the number of correct responses per test item to compute Difficulty Index ($P$) and DepEd actions.
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={onPopulateFromTOS}
             className="bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-900 dark:text-blue-200 border border-blue-200 dark:border-blue-800 font-bold px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+            title="Map all items based on the TOS Grid Item Placements"
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
             </svg>
             Auto-Sync from TOS Grid
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsPasteModalOpen(true)}
+            className="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-bold px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+            title="Paste scores copied from Excel or Gradebook"
+          >
+            📋 Paste Scores
           </button>
           <button
             type="button"
@@ -97,27 +166,124 @@ export function DepEdItemAnalysisTable({
           </button>
         </div>
       </div>
-      <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 p-3 rounded-xl text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-9 3.75h.008v.008H12v-.008z" />
-        </svg>
-        <div className="space-y-0.5">
-          <p className="font-bold">Seasoned Teacher Guide for Item Analysis:</p>
-          <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-            Enter the <strong>Number of Correct Answers</strong> scored by students for each test item. The platform will automatically calculate the <strong>Difficulty Index ($P$)</strong>, classify difficulty level (<em>Easy, Average, Difficult</em>), and recommend standard DepEd actions (<em>Retain, Revise, Reject</em>).
-          </p>
+
+      {/* Teacher Quick-Set Controls Toolbar */}
+      {entries.length > 0 && (
+        <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-slate-700 dark:text-slate-300">Quick Fill All Items:</span>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                min={0}
+                max={totalStudents}
+                placeholder={`0 - ${totalStudents}`}
+                value={bulkScore}
+                onChange={(e) => setBulkScore(e.target.value === '' ? '' : Number(e.target.value))}
+                className="w-20 p-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 rounded text-center text-xs font-bold text-slate-900 dark:text-white"
+              />
+              <button
+                type="button"
+                onClick={handleApplyBulkScore}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-2.5 py-1 rounded text-xs transition-colors cursor-pointer"
+              >
+                Apply to All
+              </button>
+              <button
+                type="button"
+                onClick={handleResetScores}
+                className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 underline text-[11px] px-1.5 cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 text-xs font-semibold">
+            <div>
+              <span className="text-slate-500 dark:text-slate-400">Total Items: </span>
+              <strong className="text-slate-900 dark:text-white">{totalItemsCount}</strong>
+            </div>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400">Avg Correct: </span>
+              <strong className="text-[#004A83] dark:text-sky-300">{avgCorrectCount} / {totalStudents}</strong>
+            </div>
+            <div>
+              <span className="text-slate-500 dark:text-slate-400">Avg $P$: </span>
+              <strong className="text-slate-900 dark:text-white">{avgDifficulty}%</strong>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">
+                {retainCount} Retain
+              </span>
+              <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-bold">
+                {reviseCount} Revise
+              </span>
+              <span className="px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 text-[10px] font-bold">
+                {rejectCount} Reject
+              </span>
+            </div>
+          </div>
         </div>
-      </div>
-      <div className="overflow-x-auto">
+      )}
+
+      {/* Paste Scores Modal */}
+      {isPasteModalOpen && (
+        <div className="bg-blue-50/80 dark:bg-slate-800 border-2 border-blue-300 dark:border-blue-700 p-4 rounded-xl space-y-3">
+          <div className="flex justify-between items-center">
+            <h4 className="font-bold text-xs text-blue-950 dark:text-sky-200">
+              Paste Number of Correct Answers (from Excel / Google Sheets)
+            </h4>
+            <button
+              type="button"
+              onClick={() => setIsPasteModalOpen(false)}
+              className="text-slate-400 hover:text-slate-600 font-bold"
+            >
+              ✕
+            </button>
+          </div>
+          <p className="text-[11px] text-slate-600 dark:text-slate-400">
+            Paste counts separated by commas, tabs, or new lines. They will be mapped sequentially to Item 1, Item 2, Item 3...
+          </p>
+          <textarea
+            rows={3}
+            value={pastedScoresText}
+            onChange={(e) => setPastedScoresText(e.target.value)}
+            placeholder="e.g. 35, 38, 24, 30, 40, 18, 29, 33"
+            className="w-full p-2 border border-slate-300 dark:border-slate-600 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setIsPasteModalOpen(false)}
+              className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleApplyPastedScores}
+              className="px-4 py-1.5 rounded-lg bg-[#004A83] text-white text-xs font-bold hover:bg-[#003762]"
+            >
+              Apply Scores
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 uppercase text-xs font-semibold border-b border-slate-200 dark:border-slate-700">
               <th className="p-2.5 w-12 text-center">Item #</th>
+              <th className="p-2.5 w-24 text-center">Domain</th>
               <th className="p-2.5 min-w-[240px]">Competency Description</th>
-              <th className="p-2.5 w-28 text-center">Correct Count / Total</th>
-              <th className="p-2.5 w-20 text-center">Difficulty Index ($P$)</th>
-              <th className="p-2.5 w-24 text-center">Difficulty Level</th>
-              <th className="p-2.5 w-24 text-center">DepEd Action</th>
+              <th className="p-2.5 w-32 text-center bg-blue-50/50 dark:bg-blue-950/20">
+                Correct Answers ($R$) / $N$
+              </th>
+              <th className="p-2.5 w-24 text-center">Difficulty ($P$)</th>
+              <th className="p-2.5 w-28 text-center">Difficulty Level</th>
+              <th className="p-2.5 w-28 text-center">DepEd Action</th>
               <th className="p-2.5 w-10 text-center">
                 <span className="sr-only">Actions</span>
               </th>
@@ -126,8 +292,8 @@ export function DepEdItemAnalysisTable({
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-800 dark:text-slate-200">
             {entries.length === 0 ? (
               <tr>
-                <td colSpan={7} className="text-center py-8 text-slate-400 dark:text-slate-500 italic text-xs">
-                  No item analysis entries recorded yet. Click &quot;+ Add Test Item&quot; or &quot;Auto-Sync from TOS Grid&quot; to populate.
+                <td colSpan={8} className="text-center py-10 text-slate-400 dark:text-slate-500 italic text-xs">
+                  No item analysis entries recorded yet. Click &quot;Auto-Sync from TOS Grid&quot; to populate test items from your Table of Specifications.
                 </td>
               </tr>
             ) : (
@@ -145,27 +311,46 @@ export function DepEdItemAnalysisTable({
 
                 return (
                   <tr key={entry.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                    <td className="p-2 text-center font-bold text-slate-600 dark:text-slate-400">{idx + 1}</td>
+                    <td className="p-2 text-center font-bold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 border-r border-slate-200 dark:border-slate-800">
+                      {entry.itemNumber || idx + 1}
+                    </td>
+                    <td className="p-2 text-center">
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                        {entry.cognitiveDomain ? entry.cognitiveDomain.slice(0, 3).toUpperCase() : 'UND'}
+                      </span>
+                    </td>
                     <td className="p-2">
                       <input
                         type="text"
                         placeholder="Enter competency description..."
                         value={entry.competencyDescription || ''}
                         onChange={(e) => handleUpdateEntry(entry.id, 'competencyDescription', e.target.value)}
-                        className="w-full p-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                        className="w-full p-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                       />
                     </td>
-                    <td className="p-2 text-center">
-                      <div className="flex items-center justify-center gap-1">
+                    <td className="p-2 text-center bg-blue-50/30 dark:bg-blue-950/10">
+                      <div className="flex items-center justify-center gap-1.5">
                         <input
                           type="number"
-                          placeholder="e.g. 35"
-                          value={entry.correctCount || ''}
-                          onChange={(e) => handleUpdateEntry(entry.id, 'correctCount', Number(e.target.value))}
-                          className="w-14 p-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded text-center text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                          min={0}
+                          max={entry.totalStudents || totalStudents}
+                          placeholder="0"
+                          value={entry.correctCount === 0 ? '0' : entry.correctCount || ''}
+                          onChange={(e) => {
+                            const val = e.target.value === '' ? 0 : Number(e.target.value);
+                            handleUpdateEntry(entry.id, 'correctCount', val);
+                          }}
+                          className={`w-14 p-1.5 border rounded text-center text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                            (entry.correctCount || 0) > 0
+                              ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-400 dark:border-blue-600 text-blue-900 dark:text-sky-200 font-extrabold'
+                              : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                          }`}
+                          title={`Enter number of students who answered item #${entry.itemNumber} correctly`}
                         />
-                        <span className="text-slate-400 dark:text-slate-500">/</span>
-                        <span className="text-slate-600 dark:text-slate-400 font-semibold text-xs">{entry.totalStudents || totalStudents}</span>
+                        <span className="text-slate-400 dark:text-slate-500 font-bold">/</span>
+                        <span className="text-slate-600 dark:text-slate-400 font-bold text-xs" title="Total test takers">
+                          {entry.totalStudents || totalStudents}
+                        </span>
                       </div>
                     </td>
                     <td className="p-2 text-center font-mono font-bold text-xs text-slate-800 dark:text-slate-200">

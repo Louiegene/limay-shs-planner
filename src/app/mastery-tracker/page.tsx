@@ -19,6 +19,11 @@ import { MasteryCharts } from '@/components/analytics/MasteryCharts';
 import { TOSUploadModal } from '@/components/forms/TOSUploadModal';
 import { TOSInteractiveGrid } from '@/components/forms/TOSInteractiveGrid';
 import { DepEdItemAnalysisTable } from '@/components/forms/DepEdItemAnalysisTable';
+import {
+  buildItemAnalysisFromTOS,
+  calculateCompetencyMasteryFromItemAnalysis,
+  recalculateItemAnalysisEntry
+} from '@/lib/assessment';
 
 export default function MasteryTrackerPage() {
   const [savedReports, setSavedReports] = useState<CompetencyMasteryReport[]>([]);
@@ -102,66 +107,81 @@ export default function MasteryTrackerPage() {
       return;
     }
 
-    // 1. Build Item Analysis Entries
-    const newAnalysisEntries: ItemAnalysisEntry[] = tosGridRows.map((row, idx) => ({
-      id: row.id || crypto.randomUUID(),
-      itemNumber: idx + 1,
-      competencyCode: row.competencyCode,
-      competencyDescription: row.competencyDescription,
-      cognitiveDomain: row.cognitiveLevel,
-      correctCount: 0,
-      totalStudents,
-      difficultyIndex: 0,
-      difficultyLevel: 'Average',
-      actionDecision: 'Retain'
-    }));
+    // 1. Build Item Analysis Entries from TOS Grid, preserving existing teacher-entered correct counts
+    const newAnalysisEntries = buildItemAnalysisFromTOS(tosGridRows, totalStudents, itemAnalysisEntries);
     setItemAnalysisEntries(newAnalysisEntries);
 
-    // 2. Group TOS Grid Rows into Competencies
-    const map: { [codeOrDesc: string]: TOSGridRow[] } = {};
-    tosGridRows.forEach((r) => {
-      const key = r.competencyCode || r.competencyDescription || 'COMP-1';
-      if (!map[key]) map[key] = [];
-      map[key].push(r);
-    });
-
-    const newMasteryItems: CompetencyMasteryItem[] = [];
-    let rankCounter = 1;
-
-    Object.entries(map).forEach(([key, rowList]) => {
-      const code = rowList[0].competencyCode || `COMP-${rankCounter}`;
-      const desc = rowList[0].competencyDescription || key;
-      const cog = rowList[0].cognitiveLevel || 'Understanding';
-      const totalItems = rowList.length;
-      const itemNums = rowList.map((l) => l.itemNumber).join(', ');
-
-      newMasteryItems.push({
-        id: crypto.randomUUID(),
-        code,
-        description: desc,
-        totalStudentsTested: totalStudents,
-        totalItems,
-        correctAnswers: 0,
-        studentsPassed: 0,
-        itemNumbers: `Items ${itemNums}`,
-        cognitiveDomain: cog,
-        mps: 0,
-        category: 'least_mastered',
-        rank: rankCounter,
-        rootCause: 'Enter learning barrier or formulate action plan',
-        interventionPlan: 'Enter targeted intervention plan'
-      });
-      rankCounter++;
-    });
-
+    // 2. Compute Competency Mastery Items from Item Analysis & TOS Grid
+    const newMasteryItems = calculateCompetencyMasteryFromItemAnalysis(tosGridRows, newAnalysisEntries, totalStudents);
     setItems(newMasteryItems);
-    setStatusMsg({ type: 'success', text: `Successfully synced ${tosGridRows.length} test items from TOS Grid into Item Analysis & Competency Matrix!` });
+
+    setStatusMsg({
+      type: 'success',
+      text: `Successfully synced ${newAnalysisEntries.length} test items from TOS Grid into Item Analysis & Competency Matrix!`
+    });
+  };
+
+  // Synchronize competency scores whenever teacher updates item analysis entries
+  const handleItemAnalysisChange = (newEntries: ItemAnalysisEntry[]) => {
+    setItemAnalysisEntries(newEntries);
+
+    // Automatically recalculate Competency Mastery scores in real time
+    if (tosGridRows.length > 0) {
+      const updatedMastery = calculateCompetencyMasteryFromItemAnalysis(tosGridRows, newEntries, totalStudents);
+      setItems(updatedMastery);
+    } else if (items.length > 0) {
+      const updated = items.map((item) => {
+        const matched = newEntries.filter(
+          (e) => (item.code && e.competencyCode === item.code) || (e.competencyDescription === item.description)
+        );
+        if (matched.length === 0) return item;
+        const correctAnswers = matched.reduce((sum, e) => sum + (e.correctCount || 0), 0);
+        const totalPossible = (item.totalStudentsTested || totalStudents) * (item.totalItems || 1);
+        const mps = totalPossible > 0 ? (correctAnswers / totalPossible) * 100 : 0;
+        let category: 'most_mastered' | 'least_mastered' | 'average' = 'average';
+        if (mps >= 80) category = 'most_mastered';
+        else if (mps < 75) category = 'least_mastered';
+        return {
+          ...item,
+          correctAnswers,
+          totalStudentsTested: totalStudents,
+          mps,
+          category
+        };
+      });
+      updated.sort((a, b) => b.mps - a.mps);
+      setItems(updated.map((item, idx) => ({ ...item, rank: idx + 1 })));
+    }
+  };
+
+  // Handle Total Students change across entire assessment suite
+  const handleTotalStudentsChange = (newTotal: number) => {
+    const val = isNaN(newTotal) || newTotal <= 0 ? 1 : newTotal;
+    setTotalStudents(val);
+
+    if (itemAnalysisEntries.length > 0) {
+      const updatedEntries = itemAnalysisEntries.map((e) =>
+        recalculateItemAnalysisEntry({ ...e, totalStudents: val }, val)
+      );
+      setItemAnalysisEntries(updatedEntries);
+
+      if (tosGridRows.length > 0) {
+        setItems(calculateCompetencyMasteryFromItemAnalysis(tosGridRows, updatedEntries, val));
+      }
+    }
   };
 
   // Recalculate MPS scores and categories from Item Analysis / Correct Counts
   const handleRecalculate = () => {
-    if (items.length === 0 && itemAnalysisEntries.length === 0) {
+    if (items.length === 0 && itemAnalysisEntries.length === 0 && tosGridRows.length === 0) {
       setStatusMsg({ type: 'error', text: 'No competencies or test items to recalculate. Please add items to the TOS Grid or Item Analysis.' });
+      return;
+    }
+
+    if (tosGridRows.length > 0 && itemAnalysisEntries.length > 0) {
+      const updatedMastery = calculateCompetencyMasteryFromItemAnalysis(tosGridRows, itemAnalysisEntries, totalStudents);
+      setItems(updatedMastery);
+      setStatusMsg({ type: 'success', text: `Recalculated MPS scores, correct answers ratios, and rankings for ${updatedMastery.length} competencies across ${itemAnalysisEntries.length} items!` });
       return;
     }
 
@@ -227,30 +247,28 @@ export default function MasteryTrackerPage() {
   };
 
   // Callback when TOS File is imported
-  const handleImportTOSFile = (importedItems: CompetencyMasteryItem[], fileName: string) => {
-    setItems(importedItems);
+  const handleImportTOSFile = (
+    importedTOSRows: TOSGridRow[],
+    fileName: string,
+    importedMasteryItems?: CompetencyMasteryItem[]
+  ) => {
     setTosFileName(fileName);
+    setTosGridRows(importedTOSRows);
 
-    // Convert imported items into TOS Grid Rows
-    const tosRows: TOSGridRow[] = [];
-    let itemCounter = 1;
+    // Generate Item Analysis rows for every test item mapped by itemPlacement from the uploaded TOS
+    const analysisEntries = buildItemAnalysisFromTOS(importedTOSRows, totalStudents, itemAnalysisEntries);
+    setItemAnalysisEntries(analysisEntries);
 
-    importedItems.forEach((item) => {
-      for (let k = 0; k < (item.totalItems || 1); k++) {
-        tosRows.push({
-          id: crypto.randomUUID(),
-          itemNumber: itemCounter,
-          competencyCode: item.code || `COMP-${itemCounter}`,
-          competencyDescription: item.description,
-          cognitiveLevel: item.cognitiveDomain || 'Understanding',
-          weightPercent: Math.round(100 / (importedItems.length || 1))
-        });
-        itemCounter++;
-      }
+    // Build or use competency mastery items
+    const mastery = importedMasteryItems && importedMasteryItems.length > 0
+      ? importedMasteryItems
+      : calculateCompetencyMasteryFromItemAnalysis(importedTOSRows, analysisEntries, totalStudents);
+    setItems(mastery);
+
+    setStatusMsg({
+      type: 'success',
+      text: `Successfully imported TOS "${fileName}"! Mapped ${analysisEntries.length} test items and ${importedTOSRows.length} competencies into the Assessment Matrix.`
     });
-
-    setTosGridRows(tosRows);
-    setStatusMsg({ type: 'success', text: `Successfully imported TOS file "${fileName}"! (${tosRows.length} test items mapped into TOS Grid)` });
   };
 
   // AI Generation of DepEd Intervention & Root Cause Analysis
@@ -678,7 +696,7 @@ export default function MasteryTrackerPage() {
                     <input
                       type="number"
                       value={totalStudents}
-                      onChange={(e) => setTotalStudents(Number(e.target.value))}
+                      onChange={(e) => handleTotalStudentsChange(Number(e.target.value))}
                       placeholder="e.g. 40"
                       className="w-full p-2 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg text-slate-800 dark:text-slate-200 font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs focus:ring-2 focus:ring-[#004A83] dark:focus:ring-blue-500 focus:outline-none"
                     />
@@ -866,7 +884,7 @@ export default function MasteryTrackerPage() {
               <DepEdItemAnalysisTable
                 entries={itemAnalysisEntries}
                 totalStudents={totalStudents}
-                onChangeEntries={setItemAnalysisEntries}
+                onChangeEntries={handleItemAnalysisChange}
                 onPopulateFromTOS={handleSyncFromTOSGrid}
               />
             )}
@@ -1089,6 +1107,10 @@ export default function MasteryTrackerPage() {
                             setTerm(rep.term);
                             setExamName(rep.examName);
                             setTeacherName(rep.teacherName);
+                            if (rep.totalStudents) setTotalStudents(rep.totalStudents);
+                            if (rep.schoolYear) setSchoolYear(rep.schoolYear);
+                            if (rep.tosFileName) setTosFileName(rep.tosFileName);
+                            if (rep.signatories) setSignatories(rep.signatories);
                             setItems(rep.items);
                             if (rep.tosGridData) setTosGridRows(rep.tosGridData);
                             if (rep.itemAnalysisData) setItemAnalysisEntries(rep.itemAnalysisData);

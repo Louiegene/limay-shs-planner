@@ -55,14 +55,14 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
     recalculateGrid(updated);
   };
 
-  // Download DepEd TOS CSV Template (WITHOUT Competency Code column)
+  // Download DepEd TOS CSV Template aligned with GUI Manual TOS columns
   const handleDownloadCSVTemplate = () => {
     const csvContent =
-      'Learning Competency Description,Hours Taught,Rem (Remembering),Und (Understanding),App (Applying),Ana (Analyzing),Eva (Evaluating),Cre (Creating)\n' +
-      '"Represents real-life situations using functions, including piece-wise functions.",4,1,1,1,1,0,0\n' +
-      '"Evaluates functions accurately given specific domain values.",4,1,2,1,0,0,0\n' +
-      '"Performs addition, subtraction, multiplication, division, and composition of functions.",6,0,1,2,1,1,0\n' +
-      '"Solves rational equations and inequalities using algebraic methods.",6,0,1,1,2,1,0\n';
+      'Item #,Learning Competency,Hours Taught,Weight (%),Rem,Und,App,Ana,Eva,Cre,No. of Items,Item Placement\n' +
+      '1,"Represents real-life situations using functions, including piece-wise functions.",4,25.00%,1,1,1,1,0,0,4,1-4\n' +
+      '2,"Evaluates functions accurately given specific domain values.",4,25.00%,1,2,1,0,0,0,4,5-8\n' +
+      '3,"Performs addition, subtraction, multiplication, division, and composition of functions.",4,25.00%,0,1,2,1,0,0,4,9-12\n' +
+      '4,"Solves rational equations and inequalities using algebraic methods.",4,25.00%,0,1,1,1,1,0,4,13-16\n';
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -283,8 +283,15 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
                   <td className="p-1.5 border border-slate-300 dark:border-slate-700 text-center font-mono font-extrabold text-xs bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white">
                     {row.numberOfItems || 0}
                   </td>
-                  <td className="p-1.5 border border-slate-300 dark:border-slate-700 text-center font-mono font-semibold text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50">
-                    {row.itemPlacement || '-'}
+                  <td className="p-1 border border-slate-300 dark:border-slate-700 text-center">
+                    <input
+                      type="text"
+                      placeholder="e.g. 1-4"
+                      value={row.itemPlacement || ''}
+                      onChange={(e) => handleUpdateField(row.id, 'itemPlacement', e.target.value)}
+                      title="Set test item placement numbers (e.g. 1-4 or 1, 2, 5)"
+                      className="w-20 p-1 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded text-center text-xs font-mono font-bold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#004A83] dark:focus:ring-blue-500 focus:border-transparent"
+                    />
                   </td>
                   <td className="p-1.5 border border-slate-300 dark:border-slate-700 text-center">
                     <button

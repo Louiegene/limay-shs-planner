@@ -1,4 +1,4 @@
-import { TOSGridRow, ItemAnalysisEntry } from '@/types';
+import { TOSGridRow, ItemAnalysisEntry, CompetencyMasteryItem } from '@/types';
 
 export interface TOSTotals {
   totalHoursTaught: number;
@@ -16,6 +16,43 @@ export interface TOSTotals {
   anaPct: number;
   evaPct: number;
   crePct: number;
+}
+
+/**
+ * Parses item placement strings like "1-5", "1, 2, 5", "1-4, 8, 10-12"
+ * into a sorted, unique array of item numbers.
+ */
+export function parseItemPlacement(placementStr?: string): number[] {
+  if (!placementStr || typeof placementStr !== 'string') return [];
+
+  // Normalize whitespace around hyphens so "5 - 8" becomes "5-8"
+  const normalized = placementStr.replace(/\s*-\s*/g, '-').trim();
+  if (!normalized) return [];
+
+  const items: number[] = [];
+  const parts = normalized.split(/[,;\s]+/).filter(Boolean);
+
+  for (const part of parts) {
+    if (part.includes('-')) {
+      const subParts = part.split('-');
+      if (subParts.length === 2) {
+        const start = parseInt(subParts[0].trim(), 10);
+        const end = parseInt(subParts[1].trim(), 10);
+        if (!isNaN(start) && !isNaN(end) && start <= end && start > 0) {
+          for (let i = start; i <= end; i++) {
+            items.push(i);
+          }
+          continue;
+        }
+      }
+    }
+    const num = parseInt(part.trim(), 10);
+    if (!isNaN(num) && num > 0) {
+      items.push(num);
+    }
+  }
+
+  return Array.from(new Set(items)).sort((a, b) => a - b);
 }
 
 /**
@@ -77,6 +114,7 @@ export function determineDominantCognitiveLevel(
 
 /**
  * Recalculates weight percentages, item counts, placements, and cognitive levels across all rows.
+ * If the teacher has explicitly set itemPlacement, preserve it; otherwise auto-generate sequential placement.
  * Immutably returns new row objects without mutating inputs (D-02).
  */
 export function recalculateTOSGrid(currentRows: TOSGridRow[]): TOSGridRow[] {
@@ -86,9 +124,13 @@ export function recalculateTOSGrid(currentRows: TOSGridRow[]): TOSGridRow[] {
   return currentRows.map((r, idx) => {
     const weight = calculateTOSWeight(r.hoursTaught || 0, totalHours);
     const itemsCount = calculateItemCount(r);
-    const placement = formatItemPlacement(cumulativeItemIndex, itemsCount);
+    const autoPlacement = formatItemPlacement(cumulativeItemIndex, itemsCount);
+    const placement = (r.itemPlacement && r.itemPlacement.trim() !== '') ? r.itemPlacement : autoPlacement;
 
-    if (itemsCount > 0) {
+    const parsedPlacement = parseItemPlacement(r.itemPlacement);
+    if (parsedPlacement.length > 0) {
+      cumulativeItemIndex = Math.max(cumulativeItemIndex, Math.max(...parsedPlacement) + 1);
+    } else if (itemsCount > 0) {
       cumulativeItemIndex += itemsCount;
     }
 
@@ -268,4 +310,143 @@ export function recalculateItemAnalysisEntry(
     ...(discrimination !== undefined ? { discriminationIndex: discrimination } : {}),
     actionDecision
   };
+}
+
+/**
+ * Generates an item-by-item DepEd ItemAnalysisEntry list from TOS grid rows based on itemPlacement.
+ * Preserves any already entered correctCount for existing item numbers.
+ */
+export function buildItemAnalysisFromTOS(
+  tosRows: TOSGridRow[],
+  totalStudents: number,
+  existingEntries?: ItemAnalysisEntry[]
+): ItemAnalysisEntry[] {
+  const existingMap = new Map<number, ItemAnalysisEntry>();
+  if (existingEntries && existingEntries.length > 0) {
+    existingEntries.forEach((entry) => {
+      existingMap.set(entry.itemNumber, entry);
+    });
+  }
+
+  const entries: ItemAnalysisEntry[] = [];
+  let fallbackItemCounter = 1;
+
+  tosRows.forEach((row, rowIdx) => {
+    // 1. Determine item numbers for this row
+    let itemNumbers = parseItemPlacement(row.itemPlacement);
+    const rowItemCount = row.numberOfItems !== undefined ? row.numberOfItems : calculateItemCount(row);
+
+    // If itemPlacement was empty or invalid, generate sequential numbers based on rowItemCount
+    if (itemNumbers.length === 0 && rowItemCount > 0) {
+      itemNumbers = [];
+      for (let k = 0; k < rowItemCount; k++) {
+        itemNumbers.push(fallbackItemCounter + k);
+      }
+      fallbackItemCounter += rowItemCount;
+    } else if (itemNumbers.length > 0) {
+      fallbackItemCounter = Math.max(fallbackItemCounter, Math.max(...itemNumbers) + 1);
+    }
+
+    // 2. Determine cognitive levels distribution for the items in this row
+    const cogList: NonNullable<TOSGridRow['cognitiveLevel']>[] = [];
+    for (let k = 0; k < (row.rem || 0); k++) cogList.push('Remembering');
+    for (let k = 0; k < (row.und || 0); k++) cogList.push('Understanding');
+    for (let k = 0; k < (row.app || 0); k++) cogList.push('Applying');
+    for (let k = 0; k < (row.ana || 0); k++) cogList.push('Analyzing');
+    for (let k = 0; k < (row.eva || 0); k++) cogList.push('Evaluating');
+    for (let k = 0; k < (row.cre || 0); k++) cogList.push('Creating');
+
+    itemNumbers.forEach((itemNum, itemIdx) => {
+      const existing = existingMap.get(itemNum);
+      const cog = cogList[itemIdx] || row.cognitiveLevel || 'Understanding';
+      const initialCorrect = existing ? existing.correctCount : 0;
+      const initialTotal = existing && existing.totalStudents > 0 ? existing.totalStudents : totalStudents;
+
+      const p = calculateDifficultyIndex(initialCorrect, initialTotal);
+      const difficultyLevel = getDifficultyLevel(p);
+      const actionDecision = existing?.actionDecision || calculateActionDecision(difficultyLevel);
+
+      entries.push({
+        id: existing?.id || crypto.randomUUID(),
+        itemNumber: itemNum,
+        competencyCode: row.competencyCode || `COMP-${rowIdx + 1}`,
+        competencyDescription: row.competencyDescription,
+        cognitiveDomain: cog,
+        correctCount: initialCorrect,
+        totalStudents: initialTotal,
+        difficultyIndex: p,
+        difficultyLevel,
+        actionDecision
+      });
+    });
+  });
+
+  // Sort by itemNumber ascending
+  entries.sort((a, b) => a.itemNumber - b.itemNumber);
+  return entries;
+}
+
+/**
+ * Groups item analysis entries by competency to calculate MPS, total correct answers,
+ * and category (most_mastered / least_mastered / average) according to DepEd thresholds.
+ */
+export function calculateCompetencyMasteryFromItemAnalysis(
+  tosRows: TOSGridRow[],
+  analysisEntries: ItemAnalysisEntry[],
+  totalStudents: number
+): CompetencyMasteryItem[] {
+  const masteryItems: CompetencyMasteryItem[] = [];
+
+  tosRows.forEach((row, idx) => {
+    const code = row.competencyCode || `COMP-${idx + 1}`;
+    const desc = row.competencyDescription;
+    const rowItemCount = row.numberOfItems !== undefined ? row.numberOfItems : calculateItemCount(row);
+    const parsedPlacement = parseItemPlacement(row.itemPlacement);
+
+    // Find all matching item analysis entries
+    const matched = analysisEntries.filter((entry) => {
+      if (parsedPlacement.length > 0 && parsedPlacement.includes(entry.itemNumber)) {
+        return true;
+      }
+      if (entry.competencyCode && entry.competencyCode === code) return true;
+      if (entry.competencyDescription && entry.competencyDescription === desc) return true;
+      return false;
+    });
+
+    const totalItems = matched.length > 0 ? matched.length : (rowItemCount || 1);
+    const correctAnswers = matched.reduce((sum, e) => sum + (e.correctCount || 0), 0);
+    const mps = calculateMPS(correctAnswers, totalStudents, totalItems);
+
+    let category: 'most_mastered' | 'least_mastered' | 'average' = 'average';
+    if (mps >= 80) {
+      category = 'most_mastered';
+    } else if (mps < 75) {
+      category = 'least_mastered';
+    }
+
+    const itemNums = matched.length > 0
+      ? matched.map((m) => m.itemNumber).join(', ')
+      : (row.itemPlacement || `${idx + 1}`);
+
+    masteryItems.push({
+      id: row.id || crypto.randomUUID(),
+      code,
+      description: desc,
+      totalStudentsTested: totalStudents,
+      totalItems,
+      correctAnswers,
+      studentsPassed: Math.round((mps / 100) * totalStudents),
+      itemNumbers: itemNums.startsWith('Item') ? itemNums : `Items ${itemNums}`,
+      cognitiveDomain: row.cognitiveLevel || 'Understanding',
+      mps,
+      category,
+      rank: idx + 1,
+      rootCause: mps < 75 ? 'Identified learning gap requiring remediation' : '',
+      interventionPlan: mps < 75 ? 'Targeted remediation and differentiated activity sheets' : 'Enrichment activity'
+    });
+  });
+
+  // Sort descending by MPS to assign ranks
+  const sorted = [...masteryItems].sort((a, b) => b.mps - a.mps);
+  return sorted.map((item, i) => ({ ...item, rank: i + 1 }));
 }
