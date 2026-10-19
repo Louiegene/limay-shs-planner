@@ -1,1 +1,10 @@
-graphify-out/graph.json merge=graphify
+# Ensure consistent line endings across platforms
+* text=auto eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.pdf binary
+*.pptx binary

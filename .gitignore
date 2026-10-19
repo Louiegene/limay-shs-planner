@@ -1,46 +1,68 @@
-# dependencies
+# Dependencies
 /node_modules
 /.pnp
 .pnp.js
+.yarn/install-state.gz
 
-# testing
-/coverage
-
-# next.js
+# Next.js & Build Outputs
 /.next/
 /out/
-
-# production
 /build
+/dist
+*.tsbuildinfo
+next-env.d.ts.bak
 
-# misc
-.DS_Store
+# Testing & Coverage
+/coverage
+*.lcov
+.nyc_output
+
+# Environment & Secrets (Never commit credentials)
+.env
+.env*.local
+.env.production
+.env.development
+.env*
 *.pem
 
-# debug
+# Debug & Runtime Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
+*.log
 
-# env files
-.env
-.env*.local
+# Operating System & Editor Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
 
-# worktrees
-.worktrees/
-
-
-# agents
-.agents/
+# Vercel Deployment Metadata
 .vercel
-.env*
-supabase
 
-# generated / large files
-tsconfig.tsbuildinfo
+# AI Agents, Tools & Worktrees
+.agents/
+.worktrees/
+.superpowers/
+
+# Planning, Brainstorming & Internal Specs
+.planning/
+docs/superpowers/
+
+# Graphify Local Outputs & Caches
+graphify-out/
+
+# Deprecated Local Database
+supabase/
+
+# Large & Generated Assets
 package-lock.json
 public/assets/project-light-logo.png
-graphify-out
-
-docs/superpowers
-.planning/
