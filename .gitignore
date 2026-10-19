@@ -34,3 +34,8 @@ yarn-error.log*
 .agents/
 .vercel
 .env*
+
+# generated / large files
+tsconfig.tsbuildinfo
+package-lock.json
+public/assets/project-light-logo.png
