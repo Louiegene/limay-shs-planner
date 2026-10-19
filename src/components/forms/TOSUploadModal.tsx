@@ -259,7 +259,7 @@ export function TOSUploadModal({ isOpen, onClose, onImportTOS, totalStudents }: 
           </button>
         </div>
 
-        <div className="flex items-center justify-between bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 p-3 rounded-xl">
+        <div className="flex items-center justify-between bg-blue-50/70 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 p-3 rounded-xl">
           <div className="text-xs text-blue-900 dark:text-sky-300 space-y-0.5">
             <p className="font-bold">Need the aligned DepEd TOS CSV Template?</p>
             <p className="text-[11px] text-blue-700 dark:text-sky-400">Includes columns: Item #, Learning Competency, Hours, Bloom&apos;s, and Item Placement.</p>
@@ -267,7 +267,7 @@ export function TOSUploadModal({ isOpen, onClose, onImportTOS, totalStudents }: 
           <button
             type="button"
             onClick={handleDownloadTemplate}
-            className="bg-white dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 text-[#004A83] dark:text-sky-300 border border-blue-300 dark:border-blue-700 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer shadow-xs"
+            className="bg-white dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 text-[#004A83] dark:text-sky-300 border border-blue-300 dark:border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer shadow-xs"
           >
             Download CSV
           </button>

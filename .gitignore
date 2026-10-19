@@ -40,3 +40,4 @@ supabase
 tsconfig.tsbuildinfo
 package-lock.json
 public/assets/project-light-logo.png
+graphify-out/cache/

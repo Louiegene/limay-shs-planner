@@ -657,14 +657,14 @@ export default function PresentationPage() {
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
                 <Link href="/dashboard" className="hover:text-[#004A83] dark:hover:text-blue-400">Dashboard</Link>
                 <span>/</span>
-                <span className="text-[#004A83] dark:text-blue-400">Slide Studio</span>
+                <span className="text-[#004A83] dark:text-sky-400">Slide Studio</span>
               </div>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                 Instructional Presentation Slide Studio
               </h1>
             </div>
             <div className="flex items-center gap-2">
-              <span className="bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400 text-xs font-bold px-2.5 py-1 rounded-md border border-blue-100 dark:border-blue-900/50">
+              <span className="bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-400 text-xs font-bold px-2.5 py-1 rounded-md border border-blue-100 dark:border-slate-700">
                 PowerPoint PPTX Export
               </span>
               <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700">
@@ -806,7 +806,7 @@ export default function PresentationPage() {
                 onClick={() => setEntryMode('file')}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                   entryMode === 'file' 
-                    ? 'bg-white dark:bg-slate-900 text-[#004A83] dark:text-blue-400 shadow-sm' 
+                    ? 'bg-white dark:bg-slate-900 text-[#004A83] dark:text-sky-400 shadow-sm' 
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
@@ -820,7 +820,7 @@ export default function PresentationPage() {
                 onClick={() => setEntryMode('manual')}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                   entryMode === 'manual' 
-                    ? 'bg-white dark:bg-slate-900 text-[#004A83] dark:text-blue-400 shadow-sm' 
+                    ? 'bg-white dark:bg-slate-900 text-[#004A83] dark:text-sky-400 shadow-sm' 
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
@@ -926,7 +926,7 @@ export default function PresentationPage() {
               <div className={`p-4 rounded-xl text-xs border ${
                 message.type === 'success' ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 font-medium' : 
                 message.type === 'error' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 font-medium' :
-                'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900 text-blue-800 dark:text-blue-300 font-medium'
+                'bg-blue-50 dark:bg-slate-800 border-blue-200 dark:border-slate-700 text-blue-800 dark:text-slate-200 font-medium'
               }`}>
                 {message.text}
               </div>
@@ -935,7 +935,7 @@ export default function PresentationPage() {
           <div className="lg:col-span-2 space-y-6">
             {selectedPlan && (
               <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                <h3 className="text-lg font-bold text-[#004A83] dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">Active Plan Details</h3>
+                <h3 className="text-lg font-bold text-[#004A83] dark:text-sky-400 border-b border-slate-200 dark:border-slate-800 pb-2">Active Plan Details</h3>
                 <div className="text-xs space-y-2 text-slate-700 dark:text-slate-300">
                   <p><strong>Lesson Title:</strong> {selectedPlan.header?.lesson_title || 'Untitled'}</p>
                   <p><strong>Learning Area:</strong> {selectedPlan.header?.learning_area || 'General'}</p>
@@ -948,7 +948,7 @@ export default function PresentationPage() {
 
             {pdfFile && (
               <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                <h3 className="text-lg font-bold text-[#004A83] dark:text-blue-400 border-b border-slate-200 dark:border-slate-800 pb-2">Active PDF Details</h3>
+                <h3 className="text-lg font-bold text-[#004A83] dark:text-sky-400 border-b border-slate-200 dark:border-slate-800 pb-2">Active PDF Details</h3>
                 <div className="text-xs space-y-2 text-slate-700 dark:text-slate-300">
                   <p><strong>File Name:</strong> {pdfFile.name}</p>
                   <p><strong>File Size:</strong> {(pdfFile.size / 1024 / 1024).toFixed(2)} MB</p>
@@ -970,7 +970,7 @@ export default function PresentationPage() {
                       onClick={() => handleSelectPlan(p.id)}
                       className={`flex items-center justify-between p-3 rounded-lg border transition-all cursor-pointer ${
                         selectedPlanId === p.id 
-                          ? 'border-[#004A83] bg-blue-50/50 dark:bg-blue-950/30 shadow-sm' 
+                          ? 'border-[#004A83] bg-blue-50/50 dark:bg-slate-800 shadow-sm' 
                           : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 hover:bg-slate-50 dark:hover:bg-slate-800'
                       }`}
                     >
@@ -1051,14 +1051,14 @@ export default function PresentationPage() {
                     <div className="absolute inset-0 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-6 sm:p-8 flex flex-col justify-between">
                       <div className="space-y-3 flex-1 flex flex-col">
                         <div className="space-y-1">
-                          <h2 className="text-base sm:text-lg font-semibold text-[#004A83] dark:text-blue-400 tracking-tight">
+                          <h2 className="text-base sm:text-lg font-semibold text-[#004A83] dark:text-sky-400 tracking-tight">
                             {generatedSlides[currentSlideIndex].title}
                           </h2>
-                          <div className="h-0.5 bg-[#004A83] dark:bg-blue-400 w-full rounded-full"></div>
+                          <div className="h-0.5 bg-[#004A83] dark:bg-sky-400 w-full rounded-full"></div>
                         </div>
                         <div className="grid grid-cols-2 gap-6 flex-1 items-start mt-2">
                           <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
-                            <h3 className="text-xs font-semibold text-[#004A83] dark:text-blue-400 uppercase tracking-wider">
+                            <h3 className="text-xs font-semibold text-[#004A83] dark:text-sky-400 uppercase tracking-wider">
                               {generatedSlides[currentSlideIndex].leftTitle}
                             </h3>
                             <p className={`text-slate-700 dark:text-slate-300 font-medium whitespace-pre-line leading-relaxed ${
@@ -1080,7 +1080,7 @@ export default function PresentationPage() {
                             </div>
                           ) : (
                             <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
-                              <h3 className="text-xs font-semibold text-[#004A83] dark:text-blue-400 uppercase tracking-wider">
+                              <h3 className="text-xs font-semibold text-[#004A83] dark:text-sky-400 uppercase tracking-wider">
                                 {generatedSlides[currentSlideIndex].rightTitle}
                               </h3>
                               <p className="text-xs text-slate-700 dark:text-slate-300 font-medium whitespace-pre-line leading-relaxed">
@@ -1129,8 +1129,8 @@ export default function PresentationPage() {
                 {(generatedSlides[currentSlideIndex].pedagogicalGoal || 
                   generatedSlides[currentSlideIndex].layout || 
                   generatedSlides[currentSlideIndex].teacherPrompt) && (
-                  <div className="bg-[#004A83]/5 dark:bg-blue-950/30 border border-[#004A83]/20 dark:border-blue-900/40 rounded-xl p-5 space-y-4">
-                    <h4 className="text-[#004A83] dark:text-blue-400 font-semibold text-xs uppercase tracking-wider">Pedagogical Presentation Meta-Guide</h4>
+                  <div className="bg-[#004A83]/5 dark:bg-slate-800 border border-[#004A83]/20 dark:border-slate-700 rounded-xl p-5 space-y-4">
+                    <h4 className="text-[#004A83] dark:text-sky-400 font-semibold text-xs uppercase tracking-wider">Pedagogical Presentation Meta-Guide</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                       {generatedSlides[currentSlideIndex].pedagogicalGoal && (
                         <div className="space-y-1">
@@ -1146,7 +1146,7 @@ export default function PresentationPage() {
                       )}
                       {generatedSlides[currentSlideIndex].teacherPrompt && (
                         <div className="space-y-1">
-                          <span className="font-semibold text-[#004A83] dark:text-blue-400 block uppercase text-xs">Teacher&apos;s Interactive Prompt</span>
+                          <span className="font-semibold text-[#004A83] dark:text-sky-400 block uppercase text-xs">Teacher&apos;s Interactive Prompt</span>
                           <p className="text-slate-800 dark:text-slate-200 font-bold italic">&ldquo;{generatedSlides[currentSlideIndex].teacherPrompt}&rdquo;</p>
                         </div>
                       )}
@@ -1163,7 +1163,7 @@ export default function PresentationPage() {
             <div className="relative flex items-center justify-center w-20 h-20">
               <div className="absolute inset-0 rounded-full border-4 border-slate-100 dark:border-slate-800"></div>
               <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
-              <div className="relative bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400 p-3.5 rounded-full">
+              <div className="relative bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-400 p-3.5 rounded-full">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-7 h-7" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
                 </svg>

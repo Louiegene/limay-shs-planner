@@ -892,7 +892,7 @@ export default function QuizMakerPage() {
               </h1>
             </div>
             <div className="flex items-center gap-2">
-              <span className="bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-sky-300 text-xs font-bold px-2.5 py-1 rounded-md border border-blue-100 dark:border-blue-900">
+              <span className="bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-300 text-xs font-bold px-2.5 py-1 rounded-md border border-blue-100 dark:border-slate-700">
                 Bloom&apos;s Taxonomy
               </span>
               <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700">
@@ -908,7 +908,7 @@ export default function QuizMakerPage() {
           <div className={`max-w-4xl mx-auto p-4 rounded-xl border flex items-center justify-between shadow-sm text-xs font-semibold transition-all ${
             message.type === 'success' ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300' :
             message.type === 'error' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300' :
-            'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300'
+            'bg-blue-50 dark:bg-slate-800 border-blue-200 dark:border-slate-700 text-blue-800 dark:text-slate-200'
           }`}>
             <span>{message.text}</span>
             <button 
@@ -1099,7 +1099,7 @@ export default function QuizMakerPage() {
                       <button
                         type="button"
                         onClick={handleAddScratchRow}
-                        className="bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-[#004A83] dark:text-blue-300 px-2.5 py-1 rounded text-xs font-semibold border border-blue-200 dark:border-blue-800 shadow-sm cursor-pointer"
+                        className="bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 text-[#004A83] dark:text-slate-200 px-2.5 py-1 rounded text-xs font-semibold border border-blue-200 dark:border-slate-700 shadow-sm cursor-pointer"
                       >
                         + Add Row
                       </button>
@@ -1383,7 +1383,7 @@ export default function QuizMakerPage() {
 
             {!generating && !generatedContent && (
               <div className="bg-white dark:bg-slate-900 rounded-2xl p-16 border-2 border-dashed border-slate-200 dark:border-slate-800 shadow-sm flex flex-col items-center justify-center text-center space-y-4 min-h-[500px]">
-                <div className="bg-blue-50 dark:bg-blue-950/50 p-4 rounded-2xl shadow-xs text-[#004A83] dark:text-sky-400">
+                <div className="bg-blue-50 dark:bg-slate-800 p-4 rounded-2xl shadow-xs text-[#004A83] dark:text-sky-400">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-10 h-10" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.03 0 1.9.693 2.166 1.638m-7.332 0A2.25 2.25 0 0 0 5.25 6v13.5A2.25 2.25 0 0 0 7.5 21.75h9a2.25 2.25 0 0 0 2.25-2.25V6.75m-11.25 0h.008v.008H6.75V6.75Z" />
                   </svg>
@@ -1399,7 +1399,7 @@ export default function QuizMakerPage() {
 
             {!generating && generatedContent && (
               <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden flex flex-col min-h-[500px]">
-                <div className="bg-[#004A83] dark:bg-[#003762] px-6 py-4 flex flex-col sm:flex-row gap-3 justify-between items-center shrink-0 border-b border-[#003762] dark:border-[#002848]">
+                <div className="bg-[#004A83] dark:bg-slate-900 px-6 py-4 flex flex-col sm:flex-row gap-3 justify-between items-center shrink-0 border-b border-[#003762] dark:border-slate-800">
                   <div className="flex items-center gap-2 text-white">
                     <span className="p-1.5 bg-white/10 rounded-lg text-white">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
@@ -1408,7 +1408,7 @@ export default function QuizMakerPage() {
                     </span>
                     <div>
                       <h4 className="text-xs font-semibold uppercase tracking-wider">Exam Document Ready</h4>
-                      <p className="text-xs text-blue-100 font-normal">HOTS-Aligned & Psychometrically Credible</p>
+                      <p className="text-xs text-blue-100 dark:text-slate-400 font-normal">HOTS-Aligned & Psychometrically Credible</p>
                     </div>
                   </div>
                   

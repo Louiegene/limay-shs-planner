@@ -74,7 +74,7 @@ export default function DashboardPage() {
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
           <Link href="/" className="hover:text-[#004A83] dark:hover:text-blue-400">Home</Link>
           <span>/</span>
-          <span className="text-[#004A83] dark:text-blue-400">Teacher Portal</span>
+          <span className="text-[#004A83] dark:text-sky-400">Teacher Portal</span>
         </div>
         <section className="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 shadow-xs transition-colors overflow-hidden">
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -82,7 +82,7 @@ export default function DashboardPage() {
               <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
                 Project L.I.G.H.T.
               </h1>
-              <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#004A83] dark:text-blue-400">
+              <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#004A83] dark:text-sky-400">
                 Lesson Innovation and Generative Hub for Teachers
               </p>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -104,7 +104,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setIsTutorialOpen(true)}
-                className="flex items-center justify-center gap-2 bg-[#004A83] hover:bg-[#003762] text-white text-xs font-semibold px-3 py-2.5 rounded-lg shadow-xs transition-all active:scale-95 cursor-pointer dark:bg-blue-600 dark:hover:bg-blue-700"
+                className="flex items-center justify-center gap-2 bg-[#004A83] hover:bg-[#003762] text-white text-xs font-semibold px-3 py-2.5 rounded-lg shadow-xs transition-all active:scale-95 cursor-pointer dark:bg-sky-600 dark:hover:bg-sky-500"
               >
                 <svg className="w-4 h-4 shrink-0" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
@@ -146,23 +146,23 @@ export default function DashboardPage() {
           </div>
           <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
             <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-stretch">
-              <div className="md:col-span-2 p-5 rounded-xl bg-blue-50/90 dark:bg-blue-950/40 border-2 border-[#004A83]/30 dark:border-blue-700/60 shadow-xs flex flex-col justify-between relative overflow-hidden group">
+              <div className="md:col-span-2 p-5 rounded-xl bg-blue-50/90 dark:bg-slate-800 border-2 border-[#004A83]/30 dark:border-slate-700 shadow-xs flex flex-col justify-between relative overflow-hidden group">
                 <div className="flex items-start justify-between">
                   <div className="space-y-1">
                     <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                       Drafted Lesson Plans
                     </h3>
                   </div>
-                  <div className="h-11 w-11 rounded-xl bg-[#004A83] dark:bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                  <div className="h-11 w-11 rounded-xl bg-[#004A83] dark:bg-sky-600 text-white flex items-center justify-center shadow-xs shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
                     </svg>
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-blue-200/80 dark:border-blue-900/60 flex items-baseline justify-between">
+                <div className="mt-4 pt-3 border-t border-blue-200/80 dark:border-slate-700 flex items-baseline justify-between">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-4xl sm:text-5xl font-black text-[#004A83] dark:text-blue-300 tracking-tight">
+                    <span className="text-4xl sm:text-5xl font-black text-[#004A83] dark:text-sky-300 tracking-tight">
                       {savedPlans.length}
                     </span>
                     <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -171,7 +171,7 @@ export default function DashboardPage() {
                   </div>
                   <Link
                     href="/generator"
-                    className="inline-flex items-center text-xs font-bold text-[#004A83] dark:text-blue-400 hover:underline"
+                    className="inline-flex items-center text-xs font-bold text-[#004A83] dark:text-sky-400 hover:underline"
                   >
                     <span>Open Planner</span>
                   </Link>
@@ -230,12 +230,12 @@ export default function DashboardPage() {
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="h-10 w-10 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 flex items-center justify-center group-hover:bg-[#004A83] group-hover:text-white transition-colors shrink-0">
+                  <div className="h-10 w-10 rounded-lg bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-300 flex items-center justify-center group-hover:bg-[#004A83] group-hover:text-white transition-colors shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
                     </svg>
                   </div>
-                  <span className="text-[10px] font-bold text-[#004A83] dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50 uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-[#004A83] dark:text-sky-300 bg-blue-50 dark:bg-slate-800 px-2 py-0.5 rounded border border-blue-100 dark:border-slate-700 uppercase tracking-wider">
                     Core Standard
                   </span>
                 </div>
@@ -246,7 +246,7 @@ export default function DashboardPage() {
                   Formulate DepEd Order No. 003, s. 2026 daily lesson plan matrixes with automated curriculum competency alignment, Classroom Observation Tool (COT) indicators, and differentiated instruction.
                 </p>
               </div>
-              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-[#004A83] dark:text-blue-400">
+              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-[#004A83] dark:text-sky-400">
                 <span>Open Lesson Planner</span>
               </div>
             </Link>
@@ -256,12 +256,12 @@ export default function DashboardPage() {
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="h-10 w-10 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 flex items-center justify-center group-hover:bg-[#004A83] group-hover:text-white transition-colors shrink-0">
+                  <div className="h-10 w-10 rounded-lg bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-300 flex items-center justify-center group-hover:bg-[#004A83] group-hover:text-white transition-colors shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m-9-6h9.75M9.75 9l3 3m0 0 3-3m-3 3V6" />
                     </svg>
                   </div>
-                  <span className="text-[10px] font-bold text-[#004A83] dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50 uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-[#004A83] dark:text-sky-300 bg-blue-50 dark:bg-slate-800 px-2 py-0.5 rounded border border-blue-100 dark:border-slate-700 uppercase tracking-wider">
                     DepEd Matrix
                   </span>
                 </div>
@@ -272,7 +272,7 @@ export default function DashboardPage() {
                   Compute Mean Percentage Score (MPS), difficulty index ($P$), discriminate competency mastery distributions, and generate official DepEd Item Analysis and Remediation reports.
                 </p>
               </div>
-              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-[#004A83] dark:text-blue-400">
+              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-[#004A83] dark:text-sky-400">
                 <span>Open Item Analysis</span>
               </div>
             </Link>
@@ -282,12 +282,12 @@ export default function DashboardPage() {
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="h-10 w-10 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 flex items-center justify-center group-hover:bg-[#004A83] group-hover:text-white transition-colors shrink-0">
+                  <div className="h-10 w-10 rounded-lg bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-300 flex items-center justify-center group-hover:bg-[#004A83] group-hover:text-white transition-colors shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.03 0 1.9.693 2.166 1.638m-7.332 0A2.25 2.25 0 0 0 5.25 6v13.5A2.25 2.25 0 0 0 7.5 21.75h9a2.25 2.25 0 0 0 2.25-2.25V6.75m-11.25 0h.008v.008H6.75V6.75Z" />
                     </svg>
                   </div>
-                  <span className="text-[10px] font-bold text-[#004A83] dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50 uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-[#004A83] dark:text-sky-300 bg-blue-50 dark:bg-slate-800 px-2 py-0.5 rounded border border-blue-100 dark:border-slate-700 uppercase tracking-wider">
                     Assessment
                   </span>
                 </div>
@@ -298,7 +298,7 @@ export default function DashboardPage() {
                   Construct summative tests, diagnostic assessments, and periodic quarterly exams with balanced Bloom&apos;s cognitive distribution and automated answer keys.
                 </p>
               </div>
-              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-[#004A83] dark:text-blue-400">
+              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-[#004A83] dark:text-sky-400">
                 <span>Open Assessment Maker</span>
               </div>
             </Link>
@@ -308,12 +308,12 @@ export default function DashboardPage() {
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="h-10 w-10 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 flex items-center justify-center group-hover:bg-[#004A83] group-hover:text-white transition-colors shrink-0">
+                  <div className="h-10 w-10 rounded-lg bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-300 flex items-center justify-center group-hover:bg-[#004A83] group-hover:text-white transition-colors shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                     </svg>
                   </div>
-                  <span className="text-[10px] font-bold text-[#004A83] dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50 uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-[#004A83] dark:text-sky-300 bg-blue-50 dark:bg-slate-800 px-2 py-0.5 rounded border border-blue-100 dark:border-slate-700 uppercase tracking-wider">
                     Worksheets
                   </span>
                 </div>
@@ -324,7 +324,7 @@ export default function DashboardPage() {
                   Draft student activity sheets, problem sets, and performance task rubrics derived directly from your lesson plan competencies.
                 </p>
               </div>
-              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-[#004A83] dark:text-blue-400">
+              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-[#004A83] dark:text-sky-400">
                 <span>Open Worksheet Studio</span>
               </div>
             </Link>
@@ -334,12 +334,12 @@ export default function DashboardPage() {
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="h-10 w-10 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 flex items-center justify-center group-hover:bg-[#004A83] group-hover:text-white transition-colors shrink-0">
+                  <div className="h-10 w-10 rounded-lg bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-300 flex items-center justify-center group-hover:bg-[#004A83] group-hover:text-white transition-colors shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
                     </svg>
                   </div>
-                  <span className="text-[10px] font-bold text-[#004A83] dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50 uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-[#004A83] dark:text-sky-300 bg-blue-50 dark:bg-slate-800 px-2 py-0.5 rounded border border-blue-100 dark:border-slate-700 uppercase tracking-wider">
                     Instructional Media
                   </span>
                 </div>
@@ -350,7 +350,7 @@ export default function DashboardPage() {
                   Transform structured lesson plans into clean PowerPoint classroom presentation slides with pedagogical timings and discussion prompts.
                 </p>
               </div>
-              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-[#004A83] dark:text-blue-400">
+              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-[#004A83] dark:text-sky-400">
                 <span>Open Slide Studio</span>
               </div>
             </Link>
@@ -360,12 +360,12 @@ export default function DashboardPage() {
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="h-10 w-10 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 flex items-center justify-center group-hover:bg-[#004A83] group-hover:text-white transition-colors shrink-0">
+                  <div className="h-10 w-10 rounded-lg bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-300 flex items-center justify-center group-hover:bg-[#004A83] group-hover:text-white transition-colors shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
                     </svg>
                   </div>
-                  <span className="text-[10px] font-bold text-[#004A83] dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-900/50 uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-[#004A83] dark:text-sky-300 bg-blue-50 dark:bg-slate-800 px-2 py-0.5 rounded border border-blue-100 dark:border-slate-700 uppercase tracking-wider">
                     Administration
                   </span>
                 </div>
@@ -376,7 +376,7 @@ export default function DashboardPage() {
                   Upload Budget of Work (BOW) guides, configure school signatory profiles, and manage system Gemini model configurations.
                 </p>
               </div>
-              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-[#004A83] dark:text-blue-400">
+              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-[#004A83] dark:text-sky-400">
                 <span>Manage Settings</span>
               </div>
             </Link>
@@ -431,7 +431,7 @@ export default function DashboardPage() {
                               localStorage.setItem('form_additionalInstructions', data.header?.additional_instructions || '');
                             }
                           }}
-                          className="bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-[#004A83] dark:text-blue-300 p-1 rounded border border-slate-200 dark:border-slate-600 transition-colors flex items-center justify-center min-w-[32px] min-h-[32px] p-1.5"
+                          className="bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-[#004A83] dark:text-sky-300 p-1 rounded border border-slate-200 dark:border-slate-600 transition-colors flex items-center justify-center min-w-[32px] min-h-[32px] p-1.5"
                           title="Open in Lesson Generator"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
@@ -477,7 +477,7 @@ export default function DashboardPage() {
                       <div className="flex items-center gap-1 shrink-0">
                         <Link 
                           href="/quiz-maker" 
-                          className="bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-[#004A83] dark:text-blue-300 p-1 rounded border border-slate-200 dark:border-slate-600 transition-colors flex items-center justify-center min-w-[32px] min-h-[32px] p-1.5"
+                          className="bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-[#004A83] dark:text-sky-300 p-1 rounded border border-slate-200 dark:border-slate-600 transition-colors flex items-center justify-center min-w-[32px] min-h-[32px] p-1.5"
                           title="Open Quiz & Exam Maker"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
@@ -525,7 +525,7 @@ export default function DashboardPage() {
                         <div className="flex items-center gap-1 shrink-0">
                           <Link 
                             href="/settings" 
-                            className="bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-[#004A83] dark:text-blue-300 p-1 rounded border border-slate-200 dark:border-slate-600 transition-colors flex items-center justify-center min-w-[32px] min-h-[32px] p-1.5"
+                            className="bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-[#004A83] dark:text-sky-300 p-1 rounded border border-slate-200 dark:border-slate-600 transition-colors flex items-center justify-center min-w-[32px] min-h-[32px] p-1.5"
                             title="Open Curriculum Settings"
                           >
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
@@ -574,7 +574,7 @@ export default function DashboardPage() {
                       <div className="flex items-center gap-1 shrink-0">
                         <Link 
                           href="/mastery-tracker" 
-                          className="bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-[#004A83] dark:text-blue-300 p-1 rounded border border-slate-200 dark:border-slate-600 transition-colors flex items-center justify-center min-w-[32px] min-h-[32px] p-1.5"
+                          className="bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-[#004A83] dark:text-sky-300 p-1 rounded border border-slate-200 dark:border-slate-600 transition-colors flex items-center justify-center min-w-[32px] min-h-[32px] p-1.5"
                           title="Open Item Analysis & TOS"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5" aria-hidden="true">
@@ -609,10 +609,10 @@ export default function DashboardPage() {
         >
           <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl max-w-5xl w-full p-6 md:p-8 overflow-y-auto max-h-[90vh] flex flex-col border border-slate-200 dark:border-slate-800">
             <div className="border-b border-slate-200 dark:border-slate-800 pb-4 text-center">
-              <div className="inline-flex items-center gap-2 bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 text-xs font-semibold px-2.5 py-0.5 rounded mb-2 border border-blue-100 dark:border-blue-900/50">
+              <div className="inline-flex items-center gap-2 bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-300 text-xs font-semibold px-2.5 py-0.5 rounded mb-2 border border-blue-100 dark:border-slate-700">
                 Faculty Instructional Guide
               </div>
-              <h2 id="tutorial-modal-title" className="text-2xl font-bold uppercase tracking-tight text-[#004A83] dark:text-blue-400">
+              <h2 id="tutorial-modal-title" className="text-2xl font-bold uppercase tracking-tight text-[#004A83] dark:text-sky-400">
                 ILAW Planner Instructional Operations Guide
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -624,7 +624,7 @@ export default function DashboardPage() {
               <div className="space-y-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-xs flex flex-col justify-between">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="h-6 w-6 rounded-full bg-[#004A83] dark:bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                    <span className="h-6 w-6 rounded-full bg-[#004A83] dark:bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0">1</span>
                     <h3 className="font-bold text-slate-900 dark:text-slate-100 text-xs uppercase tracking-wide">API Configuration</h3>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -633,7 +633,7 @@ export default function DashboardPage() {
                   <div className="bg-white dark:bg-slate-800 p-3 rounded-lg border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs">
                     <span className="font-semibold text-slate-900 dark:text-slate-100 block">Procedure:</span>
                     <ol className="list-decimal pl-4 text-slate-600 dark:text-slate-300 space-y-1 text-xs">
-                      <li>Visit <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" className="text-[#004A83] dark:text-blue-400 hover:underline font-semibold">Google AI Studio</a>.</li>
+                      <li>Visit <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" className="text-[#004A83] dark:text-sky-400 hover:underline font-semibold">Google AI Studio</a>.</li>
                       <li>Sign in using your Google account.</li>
                       <li>Select <strong>Get API key</strong> in the sidebar.</li>
                       <li>Generate and copy your private key.</li>
@@ -648,7 +648,7 @@ export default function DashboardPage() {
               <div className="space-y-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-xs flex flex-col justify-between">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="h-6 w-6 rounded-full bg-[#004A83] dark:bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                    <span className="h-6 w-6 rounded-full bg-[#004A83] dark:bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0">2</span>
                     <h3 className="font-bold text-slate-900 dark:text-slate-100 text-xs uppercase tracking-wide">Curriculum Ingestion</h3>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -657,7 +657,7 @@ export default function DashboardPage() {
                   <div className="bg-white dark:bg-slate-800 p-3 rounded-lg border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs">
                     <span className="font-semibold text-slate-900 dark:text-slate-100 block">Procedure:</span>
                     <ol className="list-decimal pl-4 text-slate-600 dark:text-slate-300 space-y-1 text-xs">
-                      <li>Navigate to <Link href="/settings" className="text-[#004A83] dark:text-blue-400 hover:underline font-semibold" onClick={() => setIsTutorialOpen(false)}>Curriculum Settings</Link>.</li>
+                      <li>Navigate to <Link href="/settings" className="text-[#004A83] dark:text-sky-400 hover:underline font-semibold" onClick={() => setIsTutorialOpen(false)}>Curriculum Settings</Link>.</li>
                       <li>Upload your approved BOW syllabus.</li>
                       <li>Review parsed quarters and week bounds.</li>
                       <li>Confirm and save to local browser registry.</li>
@@ -671,7 +671,7 @@ export default function DashboardPage() {
               <div className="space-y-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-xs flex flex-col justify-between">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="h-6 w-6 rounded-full bg-[#004A83] dark:bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                    <span className="h-6 w-6 rounded-full bg-[#004A83] dark:bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0">3</span>
                     <h3 className="font-bold text-slate-900 dark:text-slate-100 text-xs uppercase tracking-wide">Lesson Formulation</h3>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -680,7 +680,7 @@ export default function DashboardPage() {
                   <div className="bg-white dark:bg-slate-800 p-3 rounded-lg border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs">
                     <span className="font-semibold text-slate-900 dark:text-slate-100 block">Procedure:</span>
                     <ol className="list-decimal pl-4 text-slate-600 dark:text-slate-300 space-y-1 text-xs">
-                      <li>Open <Link href="/generator" className="text-[#004A83] dark:text-blue-400 hover:underline font-semibold" onClick={() => setIsTutorialOpen(false)}>Lesson Planner</Link>.</li>
+                      <li>Open <Link href="/generator" className="text-[#004A83] dark:text-sky-400 hover:underline font-semibold" onClick={() => setIsTutorialOpen(false)}>Lesson Planner</Link>.</li>
                       <li>Select your registered learning area & week.</li>
                       <li>Specify learner context and COT targets.</li>
                       <li>Generate, inspect matrix, and export PDF.</li>
@@ -694,7 +694,7 @@ export default function DashboardPage() {
               <div className="space-y-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-xs flex flex-col justify-between">
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="h-6 w-6 rounded-full bg-[#004A83] dark:bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">4</span>
+                    <span className="h-6 w-6 rounded-full bg-[#004A83] dark:bg-sky-600 text-white font-bold text-xs flex items-center justify-center shrink-0">4</span>
                     <h3 className="font-bold text-slate-900 dark:text-slate-100 text-xs uppercase tracking-wide">Assessment & Delivery</h3>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -720,7 +720,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setIsTutorialOpen(false)}
-                className="bg-[#004A83] hover:bg-[#003762] dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-semibold text-xs px-5 py-2.5 rounded-lg shadow-xs transition-colors cursor-pointer"
+                className="bg-[#004A83] hover:bg-[#003762] dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-semibold text-xs px-5 py-2.5 rounded-lg shadow-xs transition-colors cursor-pointer"
               >
                 Close Guide
               </button>

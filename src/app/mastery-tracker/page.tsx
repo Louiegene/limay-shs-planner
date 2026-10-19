@@ -563,7 +563,7 @@ export default function MasteryTrackerPage() {
               </h1>
             </div>
             <div className="flex items-center gap-2">
-              <span className="bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 text-xs font-bold px-2.5 py-1 rounded-md border border-blue-100 dark:border-blue-900/50">
+              <span className="bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-slate-200 text-xs font-bold px-2.5 py-1 rounded-md border border-blue-100 dark:border-slate-700">
                 DepEd Standard Matrix
               </span>
               <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700">
@@ -579,7 +579,7 @@ export default function MasteryTrackerPage() {
           <div className={`p-4 rounded-xl text-xs font-medium border flex items-center justify-between ${
             statusMsg.type === 'success' ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300' :
             statusMsg.type === 'error' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300' :
-            'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 font-medium'
+            'bg-blue-50 dark:bg-slate-800 border-blue-200 dark:border-slate-700 text-blue-800 dark:text-slate-200 font-medium'
           }`}>
             <span>{statusMsg.text}</span>
             <button 
@@ -602,11 +602,11 @@ export default function MasteryTrackerPage() {
                 <span className="text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded">DepEd Form</span>
               </h2>
               {savedCurriculums.length > 0 && (
-                <div className="space-y-1 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 p-3 rounded-xl">
+                <div className="space-y-1 bg-blue-50/70 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 p-3 rounded-xl">
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase mb-1">Load from Curriculum Guide</label>
                   <select
                     onChange={(e) => e.target.value && handleLoadFromCurriculum(e.target.value)}
-                    className="w-full p-2 border border-blue-300 dark:border-blue-800 rounded-lg text-xs bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-medium"
+                    className="w-full p-2 border border-blue-300 dark:border-slate-700 rounded-lg text-xs bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-medium"
                     defaultValue=""
                   >
                     <option value="" disabled>-- Select Extracted Subject --</option>
@@ -1115,7 +1115,7 @@ export default function MasteryTrackerPage() {
                             if (rep.tosGridData) setTosGridRows(rep.tosGridData);
                             if (rep.itemAnalysisData) setItemAnalysisEntries(rep.itemAnalysisData);
                           }}
-                          className="bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 px-2.5 py-1 rounded-lg font-semibold text-xs transition-colors cursor-pointer"
+                          className="bg-blue-50 dark:bg-slate-800 text-blue-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-700 px-2.5 py-1 rounded-lg font-semibold text-xs transition-colors cursor-pointer"
                         >
                           Open
                         </button>

@@ -78,10 +78,10 @@
     "semantic_hash": "5827e6d2f3a9358a6048d1be8665538d"
   },
   "src/app/activity-sheets/page.tsx": {
-    "mtime": 1789393397.7713938,
-    "seen": 1792405093.9637928,
-    "ast_hash": "bd33a6243b6e5b7559f96454310dbc92",
-    "semantic_hash": "bd33a6243b6e5b7559f96454310dbc92"
+    "mtime": 1792409052.6423337,
+    "seen": 1792409126.0505579,
+    "ast_hash": "39f41b2cca4123ba23bf3bfdb4b6b4f9",
+    "semantic_hash": ""
   },
   "src/app/api/extract-curriculum/route.ts": {
     "mtime": 1788969565.3183498,
@@ -102,16 +102,16 @@
     "semantic_hash": "72c5c4ba3a10891206e2b0701c3fed27"
   },
   "src/app/dashboard/page.tsx": {
-    "mtime": 1789402661.6054025,
-    "seen": 1792405093.963796,
-    "ast_hash": "a7246ad90b011936013f566f33ebd5b2",
-    "semantic_hash": "a7246ad90b011936013f566f33ebd5b2"
+    "mtime": 1792409005.9170053,
+    "seen": 1792409126.0506449,
+    "ast_hash": "100277a283eb14a745415cef868cc821",
+    "semantic_hash": ""
   },
   "src/app/generator/page.tsx": {
-    "mtime": 1789393392.0192134,
-    "seen": 1792405093.963797,
-    "ast_hash": "e2ebada412c5e91f6b6e5e3a352b1483",
-    "semantic_hash": "e2ebada412c5e91f6b6e5e3a352b1483"
+    "mtime": 1792409081.1153293,
+    "seen": 1792409126.050646,
+    "ast_hash": "676cf00913155abd1cc3c5988d63f3c2",
+    "semantic_hash": ""
   },
   "src/app/layout.tsx": {
     "mtime": 1792407133.9892447,
@@ -120,10 +120,10 @@
     "semantic_hash": ""
   },
   "src/app/mastery-tracker/page.tsx": {
-    "mtime": 1789622928.5608208,
-    "seen": 1792405093.963798,
-    "ast_hash": "aa10e23ce52fc29aca9e4cc43bba5779",
-    "semantic_hash": "aa10e23ce52fc29aca9e4cc43bba5779"
+    "mtime": 1792409052.644924,
+    "seen": 1792409126.050669,
+    "ast_hash": "ece8e58b1c64cd63ad72c3c0a760a954",
+    "semantic_hash": ""
   },
   "src/app/not-found.tsx": {
     "mtime": 1778776809.3372138,
@@ -132,34 +132,34 @@
     "semantic_hash": "be9b7e6784285c486126e97da7bdefc9"
   },
   "src/app/page.tsx": {
-    "mtime": 1792406313.5687387,
-    "seen": 1792407157.942932,
-    "ast_hash": "16257b06eff5ac4c5021e37a08f8a24c",
+    "mtime": 1792408230.7519495,
+    "seen": 1792409126.050692,
+    "ast_hash": "313810e6c63106bb92b87d5d9669eb6a",
     "semantic_hash": ""
   },
   "src/app/presentation/page.tsx": {
-    "mtime": 1789393415.436927,
-    "seen": 1792405093.9638,
-    "ast_hash": "aa29086dd22f835466d0ed960e8c9ed0",
-    "semantic_hash": "aa29086dd22f835466d0ed960e8c9ed0"
+    "mtime": 1792409052.6436243,
+    "seen": 1792409126.050692,
+    "ast_hash": "19d425f2116ea0a459a1956e890f9b99",
+    "semantic_hash": ""
   },
   "src/app/quiz-maker/page.tsx": {
-    "mtime": 1789393505.5521677,
-    "seen": 1792405093.9638011,
-    "ast_hash": "69d3fab5cd894fb6893ae3138067ed7c",
-    "semantic_hash": "69d3fab5cd894fb6893ae3138067ed7c"
+    "mtime": 1792407400.4752276,
+    "seen": 1792409126.050693,
+    "ast_hash": "5aaac9934480478f0afeb91ed962df8d",
+    "semantic_hash": ""
   },
   "src/app/settings/page.tsx": {
-    "mtime": 1789395260.727171,
-    "seen": 1792405093.963802,
-    "ast_hash": "b86c536e2f471df46f04c2fe4ac0bdab",
-    "semantic_hash": "b86c536e2f471df46f04c2fe4ac0bdab"
+    "mtime": 1792409052.645873,
+    "seen": 1792409126.050694,
+    "ast_hash": "005ec90c984b04ddb61116b5bee2e2a5",
+    "semantic_hash": ""
   },
   "src/components/analytics/MasteryCharts.tsx": {
-    "mtime": 1789393629.2624488,
-    "seen": 1792405093.963802,
-    "ast_hash": "3d5fa4a719d244f4af0d1bd0b03a0777",
-    "semantic_hash": "3d5fa4a719d244f4af0d1bd0b03a0777"
+    "mtime": 1792409052.6528552,
+    "seen": 1792409126.050695,
+    "ast_hash": "9897584bc84418099cbbe6f83b28c676",
+    "semantic_hash": ""
   },
   "src/components/document/COTTemplate.tsx": {
     "mtime": 1789393786.4110868,
@@ -192,28 +192,28 @@
     "semantic_hash": "0d3147cf77e4ce6b3e27ed5a847e35ec"
   },
   "src/components/feedback/FeedbackWidget.tsx": {
-    "mtime": 1789393786.406684,
-    "seen": 1792405093.963806,
-    "ast_hash": "acda591789db1ae963635ec120908498",
-    "semantic_hash": "acda591789db1ae963635ec120908498"
+    "mtime": 1792409052.6533778,
+    "seen": 1792409126.050816,
+    "ast_hash": "3630da6833c3391a0150dba6ca3c6319",
+    "semantic_hash": ""
   },
   "src/components/forms/CurriculumUpload.tsx": {
-    "mtime": 1789393920.7550173,
-    "seen": 1792405093.9638069,
-    "ast_hash": "bf184c03ccf8d0d8bd121f5daba8b9bc",
-    "semantic_hash": "bf184c03ccf8d0d8bd121f5daba8b9bc"
+    "mtime": 1792409052.6469743,
+    "seen": 1792409126.050817,
+    "ast_hash": "56f4a6c311f95a7c37c969fbc909673d",
+    "semantic_hash": ""
   },
   "src/components/forms/DepEdItemAnalysisTable.tsx": {
-    "mtime": 1789622819.3134167,
-    "seen": 1792405093.963808,
-    "ast_hash": "1417dc007498d26fb94c1105e8340d34",
-    "semantic_hash": "1417dc007498d26fb94c1105e8340d34"
+    "mtime": 1792409052.6474957,
+    "seen": 1792409126.050818,
+    "ast_hash": "e45d94a19cb5b4d5191657891e9a060b",
+    "semantic_hash": ""
   },
   "src/components/forms/GeneratorForm.tsx": {
-    "mtime": 1792403518.9434476,
-    "seen": 1792405093.963808,
-    "ast_hash": "a0d55e0125a6bf5da00802fe1c9e3a07",
-    "semantic_hash": "a0d55e0125a6bf5da00802fe1c9e3a07"
+    "mtime": 1792409052.649661,
+    "seen": 1792409126.050818,
+    "ast_hash": "50bdb7b32e2ecea0afd18f7850969844",
+    "semantic_hash": ""
   },
   "src/components/forms/SignatoryForm.tsx": {
     "mtime": 1789393786.4193661,
@@ -228,16 +228,16 @@
     "semantic_hash": "eebe5cb48f5ce44b6978e384934f641b"
   },
   "src/components/forms/TOSInteractiveGrid.tsx": {
-    "mtime": 1789622734.8375514,
-    "seen": 1792405093.96381,
-    "ast_hash": "189b7b9ce598c803ae8b38f4034415da",
-    "semantic_hash": "189b7b9ce598c803ae8b38f4034415da"
+    "mtime": 1792409052.6504471,
+    "seen": 1792409126.050865,
+    "ast_hash": "23f6f26e519e539a1c040afdde28156b",
+    "semantic_hash": ""
   },
   "src/components/forms/TOSUploadModal.tsx": {
-    "mtime": 1789622781.4641094,
-    "seen": 1792405093.9638112,
-    "ast_hash": "401325c57af37db7753402817b5064dc",
-    "semantic_hash": "401325c57af37db7753402817b5064dc"
+    "mtime": 1792409052.651024,
+    "seen": 1792409126.050866,
+    "ast_hash": "e7c68a65b44a1f05b005773ce470da47",
+    "semantic_hash": ""
   },
   "src/components/navigation/AppFooter.tsx": {
     "mtime": 1792406210.4458323,
@@ -245,23 +245,17 @@
     "ast_hash": "942a72facb6f8ec251c56a834bde8a25",
     "semantic_hash": ""
   },
-  "src/components/navigation/AppHeader.tsx": {
-    "mtime": 1789400019.512436,
-    "seen": 1792405093.963812,
-    "ast_hash": "5d6df1395e6ffd6328228947a9d61f47",
-    "semantic_hash": "5d6df1395e6ffd6328228947a9d61f47"
-  },
   "src/components/preview/LessonPreview.tsx": {
-    "mtime": 1789393786.401356,
-    "seen": 1792405093.963813,
-    "ast_hash": "abddc6d147a48785147c2b3687742574",
-    "semantic_hash": "abddc6d147a48785147c2b3687742574"
+    "mtime": 1792407336.8934093,
+    "seen": 1792409126.050914,
+    "ast_hash": "0ea2319fffc472241afdaa6e19ed39f3",
+    "semantic_hash": ""
   },
   "src/components/ui/FirstTimeApiKeyChecker.tsx": {
-    "mtime": 1789396106.6629403,
-    "seen": 1792405093.9638138,
-    "ast_hash": "542d343c09fa3a4d4960af4d5f364015",
-    "semantic_hash": "542d343c09fa3a4d4960af4d5f364015"
+    "mtime": 1792409052.651807,
+    "seen": 1792409126.050915,
+    "ast_hash": "b236b5a0904c184d8cca6a758392be49",
+    "semantic_hash": ""
   },
   "src/components/ui/TemplateErrorBoundary.tsx": {
     "mtime": 1789366992.5893116,
@@ -380,7 +374,7 @@
   "supabase/schema.sql": {
     "mtime": 1778776809.1908944,
     "seen": 1792407157.942967,
-    "ast_hash": "f403540d5b6ceb5f0d0076e6c4c8f2e5",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "vitest.config.ts": {
@@ -630,9 +624,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1778776809.0247555,
-    "seen": 1792407157.9430022,
-    "ast_hash": "25c6eb9f8beb276337d94169aab8183d",
+    "mtime": 1792409118.2853298,
+    "seen": 1792409126.052109,
+    "ast_hash": "5b7d6c12e94bdece8faf1cce7a2b4330",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-05-13-limay-shs-planner.md": {

@@ -48,9 +48,9 @@ export default function GeneratorPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                <Link href="/dashboard" className="hover:text-[#004A83] dark:hover:text-blue-400">Dashboard</Link>
+                <Link href="/dashboard" className="hover:text-[#004A83] dark:hover:text-sky-400">Dashboard</Link>
                 <span>/</span>
-                <span className="text-[#004A83] dark:text-blue-400">Lesson Planner</span>
+                <span className="text-[#004A83] dark:text-sky-400">Lesson Planner</span>
               </div>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                 Daily Lesson Log & ILAW Matrix Formulation
@@ -73,7 +73,7 @@ export default function GeneratorPage() {
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
-              className="bg-[#004A83] hover:bg-[#003762] dark:bg-blue-600 dark:hover:bg-blue-700 text-white transition-colors font-bold text-xs px-4 py-2 rounded-lg shadow-xs cursor-pointer"
+              className="bg-[#004A83] hover:bg-[#003762] dark:bg-sky-600 dark:hover:bg-sky-500 text-white transition-colors font-bold text-xs px-4 py-2 rounded-lg shadow-xs cursor-pointer"
             >
               View Lesson Matrix
             </button>

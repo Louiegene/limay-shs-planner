@@ -141,7 +141,7 @@ export function DepEdItemAnalysisTable({
           <button
             type="button"
             onClick={onPopulateFromTOS}
-            className="bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-blue-900 dark:text-blue-200 border border-blue-200 dark:border-blue-800 font-bold px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer"
+            className="bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 text-blue-900 dark:text-slate-200 border border-blue-200 dark:border-slate-700 font-bold px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer"
             title="Map all items based on the TOS Grid Item Placements"
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4" aria-hidden="true">
@@ -229,7 +229,7 @@ export function DepEdItemAnalysisTable({
 
       {/* Paste Scores Modal */}
       {isPasteModalOpen && (
-        <div className="bg-blue-50/80 dark:bg-slate-800 border-2 border-blue-300 dark:border-blue-700 p-4 rounded-xl space-y-3">
+        <div className="bg-blue-50/80 dark:bg-slate-800 border-2 border-blue-300 dark:border-slate-700 p-4 rounded-xl space-y-3">
           <div className="flex justify-between items-center">
             <h4 className="font-bold text-xs text-blue-950 dark:text-sky-200">
               Paste Number of Correct Answers (from Excel / Google Sheets)
@@ -278,7 +278,7 @@ export function DepEdItemAnalysisTable({
               <th className="p-2.5 w-12 text-center">Item #</th>
               <th className="p-2.5 w-24 text-center">Domain</th>
               <th className="p-2.5 min-w-[240px]">Competency Description</th>
-              <th className="p-2.5 w-32 text-center bg-blue-50/50 dark:bg-blue-950/20">
+              <th className="p-2.5 w-32 text-center bg-blue-50/50 dark:bg-slate-800/50">
                 Correct Answers ($R$) / $N$
               </th>
               <th className="p-2.5 w-24 text-center">Difficulty ($P$)</th>
@@ -304,7 +304,7 @@ export function DepEdItemAnalysisTable({
                 const isAverage = entry.difficultyLevel === 'Average';
 
                 const diffBadgeClass = isVeryEasy || isEasy
-                  ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800'
+                  ? 'bg-blue-50 dark:bg-slate-800 text-blue-800 dark:text-slate-200 border-blue-200 dark:border-slate-700'
                   : isAverage
                   ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                   : 'bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800';
@@ -328,7 +328,7 @@ export function DepEdItemAnalysisTable({
                         className="w-full p-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                       />
                     </td>
-                    <td className="p-2 text-center bg-blue-50/30 dark:bg-blue-950/10">
+                    <td className="p-2 text-center bg-blue-50/30 dark:bg-slate-800/40">
                       <div className="flex items-center justify-center gap-1.5">
                         <input
                           type="number"
@@ -342,7 +342,7 @@ export function DepEdItemAnalysisTable({
                           }}
                           className={`w-14 p-1.5 border rounded text-center text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                             (entry.correctCount || 0) > 0
-                              ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-400 dark:border-blue-600 text-blue-900 dark:text-sky-200 font-extrabold'
+                              ? 'bg-blue-50 dark:bg-slate-800 border-blue-400 dark:border-slate-600 text-blue-900 dark:text-sky-200 font-extrabold'
                               : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                           }`}
                           title={`Enter number of students who answered item #${entry.itemNumber} correctly`}

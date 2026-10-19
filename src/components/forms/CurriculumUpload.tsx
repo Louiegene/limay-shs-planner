@@ -780,9 +780,9 @@ export default function CurriculumUploader({
 
       {message && (
         <div className={`p-3 rounded-lg text-xs border ${
-          message.type === 'success' ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800 text-[#004A83] dark:text-blue-300' : 
+          message.type === 'success' ? 'bg-blue-50 dark:bg-slate-800 border-blue-200 dark:border-slate-700 text-[#004A83] dark:text-slate-200' : 
           message.type === 'error' ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300' :
-          'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800 text-[#004A83] dark:text-blue-300 font-medium'
+          'bg-blue-50 dark:bg-slate-800 border-blue-200 dark:border-slate-700 text-[#004A83] dark:text-slate-200 font-medium'
         }`}>
           {message.text}
         </div>
@@ -823,7 +823,7 @@ export default function CurriculumUploader({
                 <div className="relative flex items-center justify-center w-20 h-20">
                   <div className="absolute inset-0 rounded-full border-4 border-slate-100 dark:border-slate-800"></div>
                   <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
-                  <div className="relative bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-400 p-3.5 rounded-full">
+                  <div className="relative bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-400 p-3.5 rounded-full">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-7 h-7" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
                     </svg>

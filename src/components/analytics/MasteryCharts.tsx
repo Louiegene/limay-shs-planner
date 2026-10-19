@@ -205,7 +205,7 @@ export function MasteryCharts({ items, overallMPS }: MasteryChartsProps) {
             {domainData.map((d) => {
               const isHOTS = ['Analyzing', 'Evaluating', 'Creating'].includes(d.domain);
               const cardBg = d.mps >= 80 ? 'bg-emerald-50/60 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : d.mps >= 75 ? 'bg-amber-50/60 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800' : d.mps > 0 ? 'bg-rose-50/60 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700';
-              const badgeBg = isHOTS ? 'bg-violet-100 dark:bg-violet-950/60 text-violet-800 dark:text-violet-300 border-violet-200 dark:border-violet-800' : 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800';
+              const badgeBg = isHOTS ? 'bg-violet-100 dark:bg-violet-950/60 text-violet-800 dark:text-violet-300 border-violet-200 dark:border-violet-800' : 'bg-blue-100 dark:bg-slate-800 text-blue-800 dark:text-slate-200 border-blue-200 dark:border-slate-700';
 
               return (
                 <div key={d.domain} className={`p-4 rounded-xl border ${cardBg} space-y-2`}>

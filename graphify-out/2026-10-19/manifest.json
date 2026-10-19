@@ -245,17 +245,11 @@
     "ast_hash": "942a72facb6f8ec251c56a834bde8a25",
     "semantic_hash": ""
   },
-  "src/components/navigation/AppHeader.tsx": {
-    "mtime": 1789400019.512436,
-    "seen": 1792405093.963812,
-    "ast_hash": "5d6df1395e6ffd6328228947a9d61f47",
-    "semantic_hash": "5d6df1395e6ffd6328228947a9d61f47"
-  },
   "src/components/preview/LessonPreview.tsx": {
-    "mtime": 1789393786.401356,
-    "seen": 1792405093.963813,
-    "ast_hash": "abddc6d147a48785147c2b3687742574",
-    "semantic_hash": "abddc6d147a48785147c2b3687742574"
+    "mtime": 1792407327.567569,
+    "seen": 1792407328.760946,
+    "ast_hash": "06904e75f9884c7a26fe90ad2e0d7358",
+    "semantic_hash": ""
   },
   "src/components/ui/FirstTimeApiKeyChecker.tsx": {
     "mtime": 1789396106.6629403,

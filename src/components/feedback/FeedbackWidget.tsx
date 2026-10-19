@@ -115,7 +115,7 @@ export default function FeedbackWidget() {
                     onClick={() => setCategory(cat)}
                     className={`py-1.5 px-1 rounded-lg font-semibold border transition-colors text-center text-xs cursor-pointer ${
                       category === cat
-                        ? 'border-[#004A83] dark:border-sky-500 bg-blue-50 dark:bg-blue-950/60 text-[#004A83] dark:text-sky-300'
+                        ? 'border-[#004A83] dark:border-sky-500 bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-300'
                         : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                     }`}
                   >

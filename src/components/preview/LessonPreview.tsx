@@ -228,7 +228,7 @@ export default function LessonPreview({ data: rawData, onReset }: LessonPreviewP
   return (
     <TemplateErrorBoundary fallbackTitle="Lesson Plan Preview Notice" onReset={onReset}>
       <div className="bg-slate-100 dark:bg-slate-950 flex flex-col h-full text-xs">
-      <div className="bg-[#004A83] dark:bg-[#003762] px-6 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center shrink-0 shadow-sm z-10 border-b border-[#003762] dark:border-slate-800">
+      <div className="bg-[#004A83] dark:bg-slate-900 px-6 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center shrink-0 shadow-sm z-10 border-b border-[#003762] dark:border-slate-800">
         <div className="flex items-center gap-3">
           <img src="/assets/lshs-logo.png" alt="LSHS Logo" className="h-8 w-8 object-contain bg-white rounded-full p-0.5 border border-[#BCB47C]/50 shadow-sm" />
           <div>
@@ -240,7 +240,7 @@ export default function LessonPreview({ data: rawData, onReset }: LessonPreviewP
                 </span>
               )}
             </h2>
-            <p className="text-xs text-blue-200">Interactive Preview & Quick Copy Tools</p>
+            <p className="text-xs text-blue-100 dark:text-slate-400">Interactive Preview & Quick Copy Tools</p>
           </div>
         </div>
         <div className="bg-[#003762] dark:bg-slate-900/80 p-1 rounded-xl flex items-center border border-white/10 dark:border-slate-700">
@@ -248,7 +248,7 @@ export default function LessonPreview({ data: rawData, onReset }: LessonPreviewP
             onClick={() => setActiveTab('document')}
             className={`px-4 py-1.5 rounded-lg font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'document' 
-                ? 'bg-white dark:bg-slate-800 text-[#004A83] dark:text-blue-300 shadow-sm' 
+                ? 'bg-white dark:bg-slate-800 text-[#004A83] dark:text-slate-100 shadow-sm' 
                 : 'text-blue-100 hover:text-white hover:bg-white/10'
             }`}
           >
@@ -261,7 +261,7 @@ export default function LessonPreview({ data: rawData, onReset }: LessonPreviewP
             onClick={() => setActiveTab('reflections')}
             className={`px-4 py-1.5 rounded-lg font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'reflections' 
-                ? 'bg-white dark:bg-slate-800 text-[#004A83] dark:text-blue-300 shadow-sm' 
+                ? 'bg-white dark:bg-slate-800 text-[#004A83] dark:text-slate-100 shadow-sm' 
                 : 'text-blue-100 hover:text-white hover:bg-white/10'
             }`}
           >
@@ -286,7 +286,7 @@ export default function LessonPreview({ data: rawData, onReset }: LessonPreviewP
 
           <button 
             onClick={handleExportPDF}
-            className="bg-white dark:bg-slate-800 text-[#004A83] dark:text-blue-300 px-3 py-1.5 rounded-lg font-bold text-xs hover:bg-blue-50 dark:hover:bg-slate-700 active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer border border-slate-200 dark:border-slate-700"
+            className="bg-white dark:bg-slate-800 text-[#004A83] dark:text-slate-100 px-3 py-1.5 rounded-lg font-bold text-xs hover:bg-blue-50 dark:hover:bg-slate-700 active:scale-95 transition-all shadow-sm flex items-center gap-1 cursor-pointer border border-slate-200 dark:border-slate-700"
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 1.252a1.125 1.125 0 0 1-1.12 1.328H7.231a1.125 1.125 0 0 1-1.12-1.328L6.34 18m11.32 0a1.15 1.15 0 0 0-.115-.1H6.455c-.039.03-.078.065-.115.1M21 7.5a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 7.5v9a2.25 2.25 0 0 0 2.25 2.25h1.384m12.732 0H18.75a2.25 2.25 0 0 0 2.25-2.25v-9zM6.75 6.75h10.5V3.75c0-.621-.504-1.125-1.125-1.125H7.875c-.621 0-1.125.504-1.125 1.125v3z" />
@@ -367,10 +367,10 @@ export default function LessonPreview({ data: rawData, onReset }: LessonPreviewP
                 const objectives = data.session_matrix?.[session]?.learning_objectives || 'No objectives listed.';
 
                 return (
-                  <div key={session} className="group bg-slate-50/50 dark:bg-slate-800/40 p-5 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-blue-300 dark:hover:border-blue-500 transition-all flex flex-col md:flex-row gap-4 items-start justify-between">
+                  <div key={session} className="group bg-slate-50/50 dark:bg-slate-800/40 p-5 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-blue-300 dark:hover:border-slate-600 transition-all flex flex-col md:flex-row gap-4 items-start justify-between">
                     <div className="space-y-2 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-xs text-[#004A83] dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 px-2.5 py-0.5 rounded border border-blue-100 dark:border-blue-800 uppercase tracking-wide">
+                        <span className="font-semibold text-xs text-[#004A83] dark:text-slate-200 bg-blue-50 dark:bg-slate-800 px-2.5 py-0.5 rounded border border-blue-100 dark:border-slate-700 uppercase tracking-wide">
                           Session {idx + 1}
                         </span>
                         <span className="text-xs text-slate-400 dark:text-slate-400 font-medium max-w-lg truncate">

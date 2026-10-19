@@ -129,7 +129,7 @@ export default function FirstTimeApiKeyChecker() {
 
         {/* Header Icon & Titles */}
         <div className="flex items-start gap-3.5">
-          <div className="bg-blue-50 dark:bg-blue-950/60 p-3 rounded-xl text-[#004A83] dark:text-blue-400 border border-blue-100 dark:border-blue-900/50 shadow-xs shrink-0">
+          <div className="bg-blue-50 dark:bg-slate-800 p-3 rounded-xl text-[#004A83] dark:text-sky-400 border border-blue-100 dark:border-slate-700 shadow-xs shrink-0">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z" />
             </svg>
@@ -180,7 +180,7 @@ export default function FirstTimeApiKeyChecker() {
           <button
             type="submit"
             disabled={success}
-            className="w-full bg-[#004A83] hover:bg-[#003762] dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow-xs transition-colors min-h-[44px] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-75"
+            className="w-full bg-[#004A83] hover:bg-[#003762] dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow-xs transition-colors min-h-[44px] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-75"
           >
             {success ? 'Connected!' : 'Save Key & Continue'}
           </button>
@@ -192,7 +192,7 @@ export default function FirstTimeApiKeyChecker() {
             Need a free API key?
           </p>
           <ol className="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-400">
-            <li>Open <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" className="text-[#004A83] dark:text-blue-400 underline font-semibold">Google AI Studio</a>.</li>
+            <li>Open <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" className="text-[#004A83] dark:text-sky-400 underline font-semibold">Google AI Studio</a>.</li>
             <li>Click <strong>Create API key</strong> (free with any Google account).</li>
             <li>Copy and paste it into the field above.</li>
           </ol>
@@ -206,7 +206,7 @@ export default function FirstTimeApiKeyChecker() {
           <Link
             href="/settings"
             onClick={() => setIsOpen(false)}
-            className="text-[#004A83] dark:text-blue-400 hover:underline font-semibold min-h-[44px] inline-flex items-center"
+            className="text-[#004A83] dark:text-sky-400 hover:underline font-semibold min-h-[44px] inline-flex items-center"
           >
             Open Settings Page
           </Link>

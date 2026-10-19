@@ -1019,7 +1019,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
         <div className={`p-4 rounded-lg flex items-center justify-between text-sm shadow-xs transition-all border ${
           statusMsg.type === 'success' ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200' :
           statusMsg.type === 'error' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200' :
-          'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+          'bg-blue-50 dark:bg-slate-800 border-blue-200 dark:border-slate-700 text-blue-800 dark:text-slate-200'
         }`}>
           <div className="flex items-center gap-2">
             <span className="font-bold">
@@ -1039,7 +1039,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
             <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wide">
               Weekly Lesson Details & Intentions
             </h2>
-            <span className="text-[10px] bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 px-2.5 py-0.5 rounded font-bold border border-blue-100 dark:border-blue-900/50 uppercase">
+            <span className="text-[10px] bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-slate-200 px-2.5 py-0.5 rounded font-bold border border-blue-100 dark:border-slate-700 uppercase">
               DepEd ILAW Design
             </span>
           </div>
@@ -1138,7 +1138,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
               </div>
 
               <div className="md:col-span-2 lg:col-span-3">
-                <label className="block text-[10px] font-bold text-[#004A83] dark:text-blue-300 uppercase mb-1 flex items-center gap-1.5">
+                <label className="block text-[10px] font-bold text-[#004A83] dark:text-slate-200 uppercase mb-1 flex items-center gap-1.5">
                   <span>Pedagogical Model & Instructional Strategy</span>
                 </label>
                 <select
@@ -1159,13 +1159,13 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   <option value="I Do, We Do, You Do">I Do, We Do, You Do (Gradual Release of Responsibility)</option>
                 </select>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 italic">
-                  Selected strategy: <strong className="text-[#004A83] dark:text-blue-400">{pedagogicalModel}</strong>. The lesson delivery flow will structure around this specific pedagogical model.
+                  Selected strategy: <strong className="text-[#004A83] dark:text-sky-400">{pedagogicalModel}</strong>. The lesson delivery flow will structure around this specific pedagogical model.
                 </p>
               </div>
             </div>
             <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-4 rounded-xl space-y-2 mt-4">
-              <label className="block text-xs font-bold text-[#004A83] dark:text-blue-300 uppercase tracking-wide flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 text-[#004A83] dark:text-blue-400">
+              <label className="block text-xs font-bold text-[#004A83] dark:text-slate-200 uppercase tracking-wide flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4 text-[#004A83] dark:text-sky-400">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9z" />
                 </svg>
                 Target Lesson Plan Format
@@ -1364,7 +1364,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100">Extract from Budget of Work (BOW)</h4>
                   <p className="text-[10px] text-slate-500 dark:text-slate-400">Allows automated parsing of curriculum schedules directly using Gemini.</p>
                 </div>
-                <span className="text-[9px] bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 border border-blue-100 dark:border-blue-900/50 px-2 py-0.5 rounded font-bold self-start uppercase">
+                <span className="text-[9px] bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-slate-200 border border-blue-100 dark:border-slate-700 px-2 py-0.5 rounded font-bold self-start uppercase">
                   Curriculum Parser
                 </span>
               </div>
@@ -1569,7 +1569,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
 
                   {contextSelection === 'other' && (
                     <div>
-                      <label className="block text-[9px] font-bold text-[#004A83] dark:text-blue-300 uppercase mb-1">
+                      <label className="block text-[9px] font-bold text-[#004A83] dark:text-slate-200 uppercase mb-1">
                         Custom Learner Context
                       </label>
                       <textarea
@@ -1601,7 +1601,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
           </div>
           <div className="space-y-6 pt-6 border-t border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
-              <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-300 border border-blue-100 dark:border-blue-900/50 rounded text-[10px] font-bold">
+              <span className="px-2 py-0.5 bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-slate-200 border border-blue-100 dark:border-slate-700 rounded text-[10px] font-bold">
                 Part 3
               </span>
               <h3 className="text-xs font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
@@ -1642,14 +1642,14 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                           onClick={() => setResources(prev => ({ ...prev, [item.key as keyof typeof resources]: !prev[item.key as keyof typeof resources] }))}
                           className={`flex items-center justify-between p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all select-none ${
                             isSelected
-                              ? 'bg-blue-50 dark:bg-blue-950/50 border-[#004A83] dark:border-blue-600 text-[#004A83] dark:text-blue-200 font-semibold shadow-xs'
+                              ? 'bg-blue-50 dark:bg-slate-800 border-[#004A83] dark:border-slate-600 text-[#004A83] dark:text-slate-200 font-semibold shadow-xs'
                               : 'bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-slate-300 dark:hover:border-slate-600 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                           }`}
                         >
                           <span className="flex items-center gap-2">
                             <span>{item.label}</span>
                           </span>
-                          {isSelected && <span className="text-[#004A83] dark:text-blue-400 font-bold text-[11px]">✓</span>}
+                          {isSelected && <span className="text-[#004A83] dark:text-sky-400 font-bold text-[11px]">✓</span>}
                         </button>
                       );
                     })}
@@ -1660,14 +1660,14 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                       onClick={() => setResources(prev => ({ ...prev, other: !prev.other }))}
                       className={`flex items-center justify-between w-full p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all select-none ${
                         resources.other
-                          ? 'bg-blue-50 dark:bg-blue-950/50 border-[#004A83] dark:border-blue-600 text-[#004A83] dark:text-blue-200 font-semibold shadow-xs'
+                          ? 'bg-blue-50 dark:bg-slate-800 border-[#004A83] dark:border-slate-600 text-[#004A83] dark:text-slate-200 font-semibold shadow-xs'
                           : 'bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-slate-300 dark:hover:border-slate-600 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       <span className="flex items-center gap-2">
                         <span>Other Resource</span>
                       </span>
-                      {resources.other && <span className="text-[#004A83] dark:text-blue-400 font-bold text-[11px]">✓</span>}
+                      {resources.other && <span className="text-[#004A83] dark:text-sky-400 font-bold text-[11px]">✓</span>}
                     </button>
 
                     {resources.other && (
@@ -1713,14 +1713,14 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                           onClick={() => setReferences(prev => ({ ...prev, [item.key as keyof typeof references]: !prev[item.key as keyof typeof references] }))}
                           className={`flex items-center justify-between p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all select-none ${
                             isSelected
-                              ? 'bg-blue-50 dark:bg-blue-950/50 border-[#004A83] dark:border-blue-600 text-[#004A83] dark:text-blue-200 font-semibold shadow-xs'
+                              ? 'bg-blue-50 dark:bg-slate-800 border-[#004A83] dark:border-slate-600 text-[#004A83] dark:text-slate-200 font-semibold shadow-xs'
                               : 'bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-slate-300 dark:hover:border-slate-600 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                           }`}
                         >
                           <span className="flex items-center gap-2">
                             <span>{item.label}</span>
                           </span>
-                          {isSelected && <span className="text-[#004A83] dark:text-blue-400 font-bold text-[11px]">✓</span>}
+                          {isSelected && <span className="text-[#004A83] dark:text-sky-400 font-bold text-[11px]">✓</span>}
                         </button>
                       );
                     })}
@@ -1731,14 +1731,14 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                       onClick={() => setReferences(prev => ({ ...prev, other: !prev.other }))}
                       className={`flex items-center justify-between w-full p-2.5 rounded-xl border text-xs text-left cursor-pointer transition-all select-none ${
                         references.other
-                          ? 'bg-blue-50 dark:bg-blue-950/50 border-[#004A83] dark:border-blue-600 text-[#004A83] dark:text-blue-200 font-semibold shadow-xs'
+                          ? 'bg-blue-50 dark:bg-slate-800 border-[#004A83] dark:border-slate-600 text-[#004A83] dark:text-slate-200 font-semibold shadow-xs'
                           : 'bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-slate-300 dark:hover:border-slate-600 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       <span className="flex items-center gap-2">
                         <span>Other Reference</span>
                       </span>
-                      {references.other && <span className="text-[#004A83] dark:text-blue-400 font-bold text-[11px]">✓</span>}
+                      {references.other && <span className="text-[#004A83] dark:text-sky-400 font-bold text-[11px]">✓</span>}
                     </button>
                     {references.other && (
                       <input
@@ -1768,7 +1768,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   onClick={handleZoneClick}
                   className={`group border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 select-none ${
                     isDragging
-                      ? 'border-[#004A83] dark:border-blue-400 bg-blue-50/80 dark:bg-blue-950/40 shadow-sm scale-[1.01]'
+                      ? 'border-[#004A83] dark:border-sky-400 bg-blue-50/80 dark:bg-slate-800 shadow-sm scale-[1.01]'
                       : 'border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 hover:border-[#004A83] dark:hover:border-blue-400 hover:bg-blue-50/40 dark:hover:bg-blue-950/20 shadow-2xs hover:shadow-sm active:scale-[0.99]'
                   }`}
                 >
@@ -1780,7 +1780,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                     stroke="currentColor"
                     className={`w-10 h-10 mb-2 transition-all duration-200 ${
                       isDragging
-                        ? 'text-[#004A83] dark:text-blue-400 scale-110'
+                        ? 'text-[#004A83] dark:text-sky-400 scale-110'
                         : 'text-slate-400 dark:text-slate-500 group-hover:text-[#004A83] dark:group-hover:text-blue-400 group-hover:scale-110'
                     }`}
                   >
@@ -1793,7 +1793,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                   
                   <span className={`text-[11px] font-bold transition-colors ${
                     isDragging
-                      ? 'text-[#004A83] dark:text-blue-300'
+                      ? 'text-[#004A83] dark:text-slate-200'
                       : 'text-slate-700 dark:text-slate-200 group-hover:text-[#004A83] dark:group-hover:text-blue-300'
                   }`}>
                     {isDragging ? 'Release to upload files' : 'Drag & Drop files here'}
@@ -1910,7 +1910,7 @@ export default function GeneratorForm({ onGenerate }: GeneratorFormProps) {
                 <div className="relative flex items-center justify-center w-20 h-20">
                   <div className="absolute inset-0 rounded-full border-4 border-slate-100 dark:border-slate-800"></div>
                   <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
-                  <div className="relative bg-blue-50 dark:bg-blue-950/50 text-[#004A83] dark:text-blue-400 p-3.5 rounded-full">
+                  <div className="relative bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-400 p-3.5 rounded-full">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-7 h-7">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
                     </svg>

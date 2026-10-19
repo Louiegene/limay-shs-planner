@@ -216,7 +216,7 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
                       value={row.rem || 0}
                       onChange={(e) => handleUpdateField(row.id, 'rem', Math.max(0, Number(e.target.value)))}
                       className={`w-10 p-1 border rounded text-center text-xs font-bold transition-all ${
-                        (row.rem || 0) > 0 ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-900 dark:text-sky-300 border-blue-400 dark:border-blue-700 font-extrabold' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400 dark:text-slate-500'
+                        (row.rem || 0) > 0 ? 'bg-blue-100 dark:bg-slate-800 text-blue-900 dark:text-sky-300 border-blue-400 dark:border-slate-700 font-extrabold' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400 dark:text-slate-500'
                       }`}
                     />
                   </td>
@@ -228,7 +228,7 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
                       value={row.und || 0}
                       onChange={(e) => handleUpdateField(row.id, 'und', Math.max(0, Number(e.target.value)))}
                       className={`w-10 p-1 border rounded text-center text-xs font-bold transition-all ${
-                        (row.und || 0) > 0 ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-900 dark:text-sky-300 border-blue-400 dark:border-blue-700 font-extrabold' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400 dark:text-slate-500'
+                        (row.und || 0) > 0 ? 'bg-blue-100 dark:bg-slate-800 text-blue-900 dark:text-sky-300 border-blue-400 dark:border-slate-700 font-extrabold' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400 dark:text-slate-500'
                       }`}
                     />
                   </td>
@@ -240,7 +240,7 @@ export function TOSInteractiveGrid({ rows, onChangeRows, onImportTOSFileClick }:
                       value={row.app || 0}
                       onChange={(e) => handleUpdateField(row.id, 'app', Math.max(0, Number(e.target.value)))}
                       className={`w-10 p-1 border rounded text-center text-xs font-bold transition-all ${
-                        (row.app || 0) > 0 ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-900 dark:text-sky-300 border-blue-400 dark:border-blue-700 font-extrabold' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400 dark:text-slate-500'
+                        (row.app || 0) > 0 ? 'bg-blue-100 dark:bg-slate-800 text-blue-900 dark:text-sky-300 border-blue-400 dark:border-slate-700 font-extrabold' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400 dark:text-slate-500'
                       }`}
                     />
                   </td>

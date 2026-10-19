@@ -357,7 +357,7 @@ export default function SettingsPage() {
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
                 <Link href="/dashboard" className="hover:text-[#004A83] dark:hover:text-blue-400">Dashboard</Link>
                 <span>/</span>
-                <span className="text-[#004A83] dark:text-blue-400">Settings</span>
+                <span className="text-[#004A83] dark:text-sky-400">Settings</span>
               </div>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                 Settings & School Setup
@@ -377,7 +377,7 @@ export default function SettingsPage() {
               onClick={() => switchTab('ai')}
               className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 transition-colors min-h-[44px] cursor-pointer whitespace-nowrap ${
                 activeTab === 'ai'
-                  ? 'border-[#004A83] text-[#004A83] dark:border-blue-400 dark:text-blue-400 bg-white dark:bg-slate-900'
+                  ? 'border-[#004A83] text-[#004A83] dark:border-sky-400 dark:text-sky-400 bg-white dark:bg-slate-900'
                   : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
               }`}
             >
@@ -401,7 +401,7 @@ export default function SettingsPage() {
               onClick={() => switchTab('curriculum')}
               className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 transition-colors min-h-[44px] cursor-pointer whitespace-nowrap ${
                 activeTab === 'curriculum'
-                  ? 'border-[#004A83] text-[#004A83] dark:border-blue-400 dark:text-blue-400 bg-white dark:bg-slate-900'
+                  ? 'border-[#004A83] text-[#004A83] dark:border-sky-400 dark:text-sky-400 bg-white dark:bg-slate-900'
                   : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
               }`}
             >
@@ -410,7 +410,7 @@ export default function SettingsPage() {
               </svg>
               <span>Curriculum Guides</span>
               {savedCurriculums.length > 0 && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-[#004A83] dark:bg-blue-950/60 dark:text-blue-300">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-[#004A83] dark:bg-slate-800 dark:text-slate-200">
                   {savedCurriculums.length}
                 </span>
               )}
@@ -421,7 +421,7 @@ export default function SettingsPage() {
               onClick={() => switchTab('signatories')}
               className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 transition-colors min-h-[44px] cursor-pointer whitespace-nowrap ${
                 activeTab === 'signatories'
-                  ? 'border-[#004A83] text-[#004A83] dark:border-blue-400 dark:text-blue-400 bg-white dark:bg-slate-900'
+                  ? 'border-[#004A83] text-[#004A83] dark:border-sky-400 dark:text-sky-400 bg-white dark:bg-slate-900'
                   : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-700'
               }`}
             >
@@ -477,7 +477,7 @@ export default function SettingsPage() {
                         type="button"
                         onClick={() => detectBestModel(apiKey)}
                         disabled={isDetecting}
-                        className="text-xs font-semibold text-[#004A83] dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 px-3 py-2 rounded-lg border border-blue-200 dark:border-blue-800 transition-colors min-h-[44px] cursor-pointer"
+                        className="text-xs font-semibold text-[#004A83] dark:text-slate-200 bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 px-3 py-2 rounded-lg border border-blue-200 dark:border-slate-700 transition-colors min-h-[44px] cursor-pointer"
                       >
                         {isDetecting ? 'Testing...' : 'Check Connection'}
                       </button>
@@ -519,7 +519,7 @@ export default function SettingsPage() {
                         <button
                           type="button"
                           onClick={handleSaveApiKey}
-                          className="bg-[#004A83] hover:bg-[#003762] dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-lg transition-colors min-h-[44px] cursor-pointer whitespace-nowrap"
+                          className="bg-[#004A83] hover:bg-[#003762] dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-lg transition-colors min-h-[44px] cursor-pointer whitespace-nowrap"
                         >
                           Save Key
                         </button>
@@ -539,12 +539,12 @@ export default function SettingsPage() {
                     </div>
                   </div>
 
-                  <div className="bg-blue-50/70 dark:bg-blue-950/30 rounded-lg p-4 border border-blue-100 dark:border-blue-900/40 text-xs text-slate-700 dark:text-slate-300 space-y-2">
-                    <p className="font-semibold text-[#004A83] dark:text-blue-300">
+                  <div className="bg-blue-50/70 dark:bg-slate-800 rounded-lg p-4 border border-blue-100 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 space-y-2">
+                    <p className="font-semibold text-[#004A83] dark:text-slate-200">
                       Need a free API key?
                     </p>
                     <ol className="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-300">
-                      <li>Go to <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" className="text-[#004A83] dark:text-blue-400 underline font-semibold">Google AI Studio (free key)</a>.</li>
+                      <li>Go to <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" className="text-[#004A83] dark:text-sky-400 underline font-semibold">Google AI Studio (free key)</a>.</li>
                       <li>Sign in with your Google account and select <strong>Create API key</strong>.</li>
                       <li>Copy the generated key and paste it above.</li>
                     </ol>
@@ -592,7 +592,7 @@ export default function SettingsPage() {
                   <p className="text-slate-600 dark:text-slate-400 leading-snug">
                     {MODEL_OPTIONS.find((m) => m.id === selectedModel)?.description || 'Reliable text generation.'}
                   </p>
-                  <p className="text-[11px] text-[#004A83] dark:text-blue-400 font-medium pt-1">
+                  <p className="text-[11px] text-[#004A83] dark:text-sky-400 font-medium pt-1">
                     Automatic backup: If your selected model is busy, requests automatically switch to an available model so drafting continues smoothly.
                   </p>
                 </div>
@@ -604,8 +604,8 @@ export default function SettingsPage() {
         {/* Tab 2: Curriculum Guides (BOW) */}
         {activeTab === 'curriculum' && (
           <div className="space-y-6">
-            <div className="bg-blue-50/60 dark:bg-blue-950/30 rounded-xl p-4 border border-blue-100 dark:border-blue-900/40 text-xs text-slate-700 dark:text-slate-300">
-              <p className="font-semibold text-[#004A83] dark:text-blue-300 mb-1">
+            <div className="bg-blue-50/60 dark:bg-slate-800 rounded-xl p-4 border border-blue-100 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300">
+              <p className="font-semibold text-[#004A83] dark:text-slate-200 mb-1">
                 About Curriculum Guides
               </p>
               <p>
@@ -677,7 +677,7 @@ export default function SettingsPage() {
                           <button
                             type="button"
                             onClick={() => handleExportCurriculumJSON(c)}
-                            className="text-[#004A83] dark:text-blue-400 hover:text-[#003762] dark:hover:text-blue-300 p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+                            className="text-[#004A83] dark:text-sky-400 hover:text-[#003762] dark:hover:text-sky-300 p-2 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
                             title="Export Backup File"
                             aria-label="Export Backup File"
                           >
@@ -734,7 +734,7 @@ export default function SettingsPage() {
               {signatoriesPool.map((sig, idx) => (
                 <div key={sig.id} className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-[#004A83] dark:text-blue-400">
+                    <span className="text-[11px] font-semibold text-[#004A83] dark:text-sky-400">
                       Signatory #{idx + 1}
                     </span>
                     {signatoriesPool.length > 1 && (
@@ -812,7 +812,7 @@ export default function SettingsPage() {
                 <div>
                   <button
                     type="submit"
-                    className="w-full bg-[#004A83] hover:bg-[#003762] dark:bg-blue-600 dark:hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg transition-colors min-h-[44px] cursor-pointer"
+                    className="w-full bg-[#004A83] hover:bg-[#003762] dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg transition-colors min-h-[44px] cursor-pointer"
                   >
                     Add Signatory
                   </button>

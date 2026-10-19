@@ -446,14 +446,14 @@ export default function ActivitySheetsPage() {
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
                 <Link href="/dashboard" className="hover:text-[#004A83] dark:hover:text-blue-400">Dashboard</Link>
                 <span>/</span>
-                <span className="text-[#004A83] dark:text-blue-400">Activity Worksheets</span>
+                <span className="text-[#004A83] dark:text-sky-400">Activity Worksheets</span>
               </div>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                 Student Activity Sheet & Performance Task Studio
               </h1>
             </div>
             <div className="flex items-center gap-2">
-              <span className="bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400 text-xs font-bold px-2.5 py-1 rounded-md border border-blue-100 dark:border-blue-900/50">
+              <span className="bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-400 text-xs font-bold px-2.5 py-1 rounded-md border border-blue-100 dark:border-slate-700">
                 Differentiated Activities
               </span>
               <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700">
@@ -518,7 +518,7 @@ export default function ActivitySheetsPage() {
                         onClick={() => setSheetType('worksheet')}
                         className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
                           sheetType === 'worksheet' 
-                            ? 'border-[#004A83] bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400' 
+                            ? 'border-[#004A83] bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-400' 
                             : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
@@ -529,7 +529,7 @@ export default function ActivitySheetsPage() {
                         onClick={() => setSheetType('activity')}
                         className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
                           sheetType === 'activity' 
-                            ? 'border-[#004A83] bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400' 
+                            ? 'border-[#004A83] bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-400' 
                             : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
@@ -540,7 +540,7 @@ export default function ActivitySheetsPage() {
                         onClick={() => setSheetType('performance')}
                         className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
                           sheetType === 'performance' 
-                            ? 'border-[#004A83] bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400' 
+                            ? 'border-[#004A83] bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-400' 
                             : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
@@ -551,7 +551,7 @@ export default function ActivitySheetsPage() {
                         onClick={() => setSheetType('quiz')}
                         className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
                           sheetType === 'quiz' 
-                            ? 'border-[#004A83] bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400' 
+                            ? 'border-[#004A83] bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-400' 
                             : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
@@ -562,7 +562,7 @@ export default function ActivitySheetsPage() {
                         onClick={() => setSheetType('summative')}
                         className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
                           sheetType === 'summative' 
-                            ? 'border-[#004A83] bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400' 
+                            ? 'border-[#004A83] bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-400' 
                             : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
@@ -573,7 +573,7 @@ export default function ActivitySheetsPage() {
                         onClick={() => setSheetType('term_exam')}
                         className={`p-2 rounded-lg border text-xs font-semibold transition-all ${
                           sheetType === 'term_exam' 
-                            ? 'border-[#004A83] bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400' 
+                            ? 'border-[#004A83] bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-400' 
                             : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
@@ -655,7 +655,7 @@ export default function ActivitySheetsPage() {
               <div className={`p-4 rounded-xl text-xs border ${
                 message.type === 'success' ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 font-medium' : 
                 message.type === 'error' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 font-medium' :
-                'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900 text-blue-800 dark:text-blue-300 font-medium'
+                'bg-blue-50 dark:bg-slate-800 border-blue-200 dark:border-slate-700 text-blue-800 dark:text-slate-200 font-medium'
               }`}>
                 {message.text}
               </div>
@@ -687,7 +687,7 @@ export default function ActivitySheetsPage() {
 
             {!generatedContent && (
               <div className="bg-white dark:bg-slate-900 rounded-xl p-16 border-2 border-dashed border-slate-200 dark:border-slate-800 shadow-sm flex flex-col items-center justify-center text-center space-y-4 min-h-[400px]">
-                <div className="bg-blue-50 dark:bg-blue-950/40 p-4 rounded-2xl shadow-xs text-[#004A83] dark:text-blue-400">
+                <div className="bg-blue-50 dark:bg-slate-800 p-4 rounded-2xl shadow-xs text-[#004A83] dark:text-sky-400">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-10 h-10" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                   </svg>
@@ -819,7 +819,7 @@ export default function ActivitySheetsPage() {
             <div className="relative flex items-center justify-center w-20 h-20">
               <div className="absolute inset-0 rounded-full border-4 border-slate-100 dark:border-slate-800"></div>
               <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#004A83] animate-spin"></div>
-              <div className="relative bg-blue-50 dark:bg-blue-950/40 text-[#004A83] dark:text-blue-400 p-3.5 rounded-full">
+              <div className="relative bg-blue-50 dark:bg-slate-800 text-[#004A83] dark:text-sky-400 p-3.5 rounded-full">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-7 h-7" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                 </svg>
