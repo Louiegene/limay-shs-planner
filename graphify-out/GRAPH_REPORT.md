@@ -6,26 +6,26 @@
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .ico 1, .webmanifest 1)
 
 ## Summary
-- 711 nodes · 1086 edges · 54 communities (46 shown, 8 thin omitted)
+- 712 nodes · 1084 edges · 65 communities (55 shown, 10 thin omitted)
 - Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 153 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `976605cc`
+- Built from commit: `2f47de03`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - mastery-tracker/page.tsx
-- getModelFallbackList
+- Coding Conventions
 - safeParseJson
 - package.json
 - DepEdLessonPlan
 - cot.ts
 - react
-- GeneratorForm.tsx
+- Codebase Concerns
 - compilerOptions
-- assessment.ts
+- gemini.ts
 - TemplateErrorBoundary
 - next.config.js
 - Implementation Decisions
@@ -36,7 +36,7 @@
 - Phase 7: Test Coverage & Formula Hardening - Context
 - Phase 08.1 — UI Design Contract
 - Architecture
-- LessonPlanPreview.tsx
+- GeneratorForm.tsx
 - Limay SHS Project L.I.G.H.T.
 - Design Spec: Signatories Module
 - Phase 08.1 Plan 01: Administration and Analytics UI Polish Summary
@@ -47,7 +47,7 @@
 - Design Spec: Limay SHS Planner
 - Design Spec: Favicon Update with LSHS Logo
 - Technology Stack
-- Codebase Structure
+- test-smtp.js
 - Architecture & Design Decisions
 - Phase 8: Schema Validation & AI Error Resilience - Discussion Log
 - Limay SHS Planner Implementation Plan
@@ -61,83 +61,94 @@
 - Phase 07: Plan 01 Summary
 - Phase 07: Plan 02 Summary
 - Phase 7: Test Coverage & Formula Hardening - Discussion Log
-- Existing Code Insights
+- dependencies
 - Phase 08: Schema Validation & AI Error Resilience Verification Report
 - Favicon Update Implementation Plan
 - TemplateErrorBoundary.tsx
+- devDependencies
+- getModelFallbackList
+- External Integrations
+- quiz-maker/page.tsx
+- scripts
+- Implementation Decisions
+- Signatory Selection in Generator Implementation Plan
+- Phase 08: Plan 02 Summary
+- activity-sheets/page.tsx
+- tailwindcss
+- app/page.tsx
 
 ## God Nodes (most connected - your core abstractions)
 1. `safeParseJson()` - 39 edges
 2. `react` - 25 edges
 3. `TemplateErrorBoundary` - 23 edges
-4. `getModelFallbackList()` - 20 edges
-5. `DepEdLessonPlan` - 20 edges
+4. `DepEdLessonPlan` - 20 edges
+5. `getModelFallbackList()` - 20 edges
 6. `next` - 17 edges
 7. `recalculateTOSGrid()` - 16 edges
 8. `compilerOptions` - 16 edges
 9. `recalculateItemAnalysisEntry()` - 15 edges
-10. `ensureLessonPlanDefaults()` - 14 edges
+10. `Naming Patterns` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Naming Patterns` --references--> `GeneratorFormProps`  [INFERRED]
   .planning/codebase/CONVENTIONS.md → src/components/forms/GeneratorForm.tsx
-- `Naming Patterns` --references--> `Props`  [INFERRED]
-  .planning/codebase/CONVENTIONS.md → src/components/ui/TemplateErrorBoundary.tsx
 - `Pillar 2: Visuals (2/4)` --references--> `TemplateErrorBoundary`  [INFERRED]
   .planning/phases/08-schema-validation-ai-error-resilience/08-UI-REVIEW.md → src/components/ui/TemplateErrorBoundary.tsx
+- `Naming Patterns` --references--> `Props`  [INFERRED]
+  .planning/codebase/CONVENTIONS.md → src/components/ui/TemplateErrorBoundary.tsx
+- `Required Artifacts` --references--> `ensureLessonPlanDefaults()`  [INFERRED]
+  .planning/phases/08-schema-validation-ai-error-resilience/08-VERIFICATION.md → src/lib/schemas/lessonPlan.ts
 - `Storing Unsanitized AI Responses in State` --references--> `safeParseJson()`  [INFERRED]
   .planning/codebase/ARCHITECTURE.md → src/lib/utils.ts
-- `Where to Add New Code` --references--> `safeParseJson()`  [INFERRED]
-  .planning/codebase/STRUCTURE.md → src/lib/utils.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (54 total, 8 thin omitted)
+## Communities (65 total, 10 thin omitted)
 
 ### Community 0 - "mastery-tracker/page.tsx"
-Cohesion: 0.14
-Nodes (29): Function Design, Naming Patterns, Directory Purposes, Existing Component Implementations, Reusable Assets, react, MasteryTrackerPage(), MasteryCharts() (+21 more)
+Cohesion: 0.08
+Nodes (62): Function Design, Naming Patterns, Artifacts this phase produces, Accomplishments, Artifacts this phase produces, Accomplishments, Calculation Logic Architecture, Canonical References (+54 more)
 
-### Community 1 - "getModelFallbackList"
-Cohesion: 0.07
-Nodes (34): Code Style, Coding Conventions, Comments, Error Handling, Import Organization, Logging, Module Design, @google/generative-ai (+26 more)
+### Community 1 - "Coding Conventions"
+Cohesion: 0.21
+Nodes (10): Code Style, Coding Conventions, Comments, Error Handling, Import Organization, Logging, Module Design, generateGemini() (+2 more)
 
 ### Community 2 - "safeParseJson"
-Cohesion: 0.07
-Nodes (33): Common Patterns, Coverage, Fixtures and Factories, Mocking, Test File Organization, Test Framework, Test Structure, Test Types (+25 more)
+Cohesion: 0.05
+Nodes (41): Codebase Structure, Directory Layout, Key File Locations, Naming Conventions, Special Directories, Where to Add New Code, Common Patterns, Coverage (+33 more)
 
 ### Community 3 - "package.json"
-Cohesion: 0.05
-Nodes (40): dependencies, @google/generative-ai, next, nodemailer, pptxgenjs, react, react-dom, @supabase/supabase-js (+32 more)
+Cohesion: 0.17
+Nodes (11): name, private, version, autoprefixer, postcss, @types/node, @types/nodemailer, @types/react (+3 more)
 
 ### Community 4 - "DepEdLessonPlan"
-Cohesion: 0.23
-Nodes (12): Artifacts this phase produces, Schema Architecture & Contracts, Phase 8: Schema Validation & AI Error Resilience, COTTemplate(), COTTemplateProps, LessonPlanPreviewProps, formatMarkdown(), PDFTemplate() (+4 more)
+Cohesion: 0.21
+Nodes (12): Directory Purposes, Artifacts this phase produces, Phase 8: Schema Validation & AI Error Resilience, react-dom, COTTemplate(), COTTemplateProps, formatMarkdown(), PDFTemplate() (+4 more)
 
 ### Community 5 - "cot.ts"
 Cohesion: 0.04
 Nodes (44): cotAdministrativeMetadataSchema, cotCompetenciesAndStandardsSchema, cotDataSchema, COTDataSchemaType, cotDifferentiationFlowSchema, cotFormativeAssessmentSchema, cotLearnerContextSchema, cotLearningObjectivesSchema (+36 more)
 
 ### Community 6 - "react"
-Cohesion: 0.08
-Nodes (15): next, nodemailer, fs, nodemailer, path, metadata, RootLayout(), metadata (+7 more)
+Cohesion: 0.17
+Nodes (11): next, react, metadata, RootLayout(), FeedbackWidget(), AppFooter(), AppSidebar(), CATEGORIES (+3 more)
 
-### Community 7 - "GeneratorForm.tsx"
-Cohesion: 0.06
-Nodes (33): Signatory Selection in Generator Implementation Plan, Task 1: Fetch Signatories and Setup State in GeneratorForm, Task 2: Render Signatory Selection UI, Task 3: Update Generator Page and Verification, Codebase Concerns, Dependencies at Risk, Fragile Areas, Known Bugs (+25 more)
+### Community 7 - "Codebase Concerns"
+Cohesion: 0.18
+Nodes (10): Codebase Concerns, Dependencies at Risk, Fragile Areas, Known Bugs, Missing Critical Features, Performance Bottlenecks, Scaling Limits, Security Considerations (+2 more)
 
 ### Community 8 - "compilerOptions"
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
-### Community 9 - "assessment.ts"
-Cohesion: 0.19
-Nodes (29): Artifacts this phase produces, Accomplishments, Artifacts this phase produces, Accomplishments, Calculation Logic Architecture, Anti-Patterns Found, Goal Achievement, Human Verification Required (+21 more)
+### Community 9 - "gemini.ts"
+Cohesion: 0.20
+Nodes (11): APIs & External Services, @google/generative-ai, PersonnelSignatory, SettingsPage(), SettingsTab, CurriculumUploader(), CurriculumUploaderProps, DEFAULT_PREFERRED_MODELS (+3 more)
 
 ### Community 10 - "TemplateErrorBoundary"
-Cohesion: 0.17
-Nodes (12): Artifacts this phase produces, Accomplishments, Performance, Phase 08: Plan 02 Summary, Task Commits, Verification, Goal Achievement, Key Link Verification (+4 more)
+Cohesion: 0.19
+Nodes (14): Artifacts this phase produces, Accomplishments, Files Audited, Phase 08 — UI Review, Pillar 6: Experience Design (2/4), Pillar Scores, Remediation Status (Applied 2026-09-12), Top 3 Priority Fixes (+6 more)
 
 ### Community 15 - "Implementation Decisions"
 Cohesion: 0.12
@@ -156,12 +167,12 @@ Cohesion: 0.13
 Nodes (14): 1. Executive Summary, 2. Requirement Traceability & Verification, 3. Implementation Decision Audit (D-01 to D-06), 4. Specific Automated Code Checks, 5. Automated Test & Build Evidence, 6. Verification Status, A. Micro-Font Elimination Scan, B. Non-Standard Tailwind Color Scan (+6 more)
 
 ### Community 19 - "Phase 8: Schema Validation & AI Error Resilience - Context"
-Cohesion: 0.14
-Nodes (14): Canonical References, Deferred Ideas, Existing Component & Type Implementations, Implementation Decisions, JSON Auto-Healing & Fault Tolerance, Phase 8: Schema Validation & AI Error Resilience - Context, Phase Boundary, Project Architecture & Conventions (+6 more)
+Cohesion: 0.15
+Nodes (13): Canonical References, Deferred Ideas, Established Patterns, Existing Code Insights, Existing Component & Type Implementations, Integration Points, Phase 8: Schema Validation & AI Error Resilience - Context, Phase Boundary (+5 more)
 
 ### Community 20 - "Phase 7: Test Coverage & Formula Hardening - Context"
-Cohesion: 0.14
-Nodes (13): Canonical References, Deferred Ideas, DepEd Formula Specifications, Established Patterns, Existing Code Insights, Implementation Decisions, Integration Points, Phase 7: Test Coverage & Formula Hardening - Context (+5 more)
+Cohesion: 0.22
+Nodes (8): Deferred Ideas, DepEd Formula Specifications, Implementation Decisions, Phase 7: Test Coverage & Formula Hardening - Context, Phase Boundary, Specific Ideas, Test Suite Organization, the agent's Discretion
 
 ### Community 21 - "Phase 08.1 — UI Design Contract"
 Cohesion: 0.14
@@ -171,9 +182,9 @@ Nodes (13): Checker Sign-Off, Color, Copywriting Contract, Design System, Focal 
 Cohesion: 0.15
 Nodes (12): Anti-Patterns, Architectural Constraints, Architectural Layers, Architecture, Cross-Cutting Concerns, Data Flow, Entry Points, Error Handling (+4 more)
 
-### Community 23 - "LessonPlanPreview.tsx"
-Cohesion: 0.27
-Nodes (9): Files Audited, Phase 08 — UI Review, Pillar 6: Experience Design (2/4), Pillar Scores, Remediation Status (Applied 2026-09-12), Top 3 Priority Fixes, GeneratorPage(), LessonPlanPreview() (+1 more)
+### Community 23 - "GeneratorForm.tsx"
+Cohesion: 0.31
+Nodes (7): GeneratorPage(), CAREER_STAGES, COT_CYCLE_DEFS, Curriculum, GeneratorForm(), GeneratorFormProps, getCOTCycleForYear()
 
 ### Community 24 - "Limay SHS Project L.I.G.H.T."
 Cohesion: 0.17
@@ -215,9 +226,9 @@ Nodes (7): Code Change, Considerations, Design Spec: Favicon Update with LSHS Lo
 Cohesion: 0.25
 Nodes (7): Configuration, Frameworks, Key Dependencies, Languages, Platform Requirements, Runtime, Technology Stack
 
-### Community 34 - "Codebase Structure"
-Cohesion: 0.29
-Nodes (6): Codebase Structure, Directory Layout, Key File Locations, Naming Conventions, Special Directories, Where to Add New Code
+### Community 34 - "test-smtp.js"
+Cohesion: 0.18
+Nodes (4): nodemailer, fs, nodemailer, path
 
 ### Community 35 - "Architecture & Design Decisions"
 Cohesion: 0.29
@@ -271,33 +282,69 @@ Nodes (4): Performance, Phase 07: Plan 02 Summary, Task Commits, Verification
 Cohesion: 0.40
 Nodes (4): Calculation Logic Extraction, Deferred Ideas, Phase 7: Test Coverage & Formula Hardening - Discussion Log, the agent's Discretion
 
-### Community 48 - "Existing Code Insights"
-Cohesion: 0.50
-Nodes (4): Established Patterns, Existing Code Insights, Integration Points, Reusable Assets
+### Community 48 - "dependencies"
+Cohesion: 0.20
+Nodes (10): dependencies, @google/generative-ai, next, nodemailer, pptxgenjs, react, react-dom, @supabase/supabase-js (+2 more)
 
 ### Community 49 - "Phase 08: Schema Validation & AI Error Resilience Verification Report"
-Cohesion: 0.50
-Nodes (3): Phase 08: Schema Validation & AI Error Resilience Verification Report, Regression Verification, Requirements Coverage
+Cohesion: 0.29
+Nodes (6): Goal Achievement, Key Link Verification, Phase 08: Schema Validation & AI Error Resilience Verification Report, Regression Verification, Required Artifacts, Requirements Coverage
+
+### Community 54 - "devDependencies"
+Cohesion: 0.20
+Nodes (10): devDependencies, autoprefixer, postcss, tailwindcss, @types/node, @types/nodemailer, @types/react, @types/react-dom (+2 more)
+
+### Community 55 - "getModelFallbackList"
+Cohesion: 0.28
+Nodes (6): pptxgenjs, POST(), PresentationPage(), SavedLessonPlan, getModelFallbackList(), depEdLessonPlanSchema
+
+### Community 56 - "External Integrations"
+Cohesion: 0.25
+Nodes (7): Authentication & Identity, CI/CD & Deployment, Data Storage, Environment Configuration, External Integrations, Monitoring & Observability, Webhooks & Callbacks
+
+### Community 57 - "quiz-maker/page.tsx"
+Cohesion: 0.43
+Nodes (6): buildHtmlTable(), parseMarkdownToHtml(), QuizMakerPage(), SavedLessonPlan, splitTOSAndExam(), TOSRow
+
+### Community 58 - "scripts"
+Cohesion: 0.33
+Nodes (6): scripts, build, dev, lint, start, test
+
+### Community 59 - "Implementation Decisions"
+Cohesion: 0.33
+Nodes (6): Implementation Decisions, JSON Auto-Healing & Fault Tolerance, Schema Architecture & Contracts, Test Suite Organization, the agent's Discretion, UI Template Safety Boundaries & Fallbacks
+
+### Community 60 - "Signatory Selection in Generator Implementation Plan"
+Cohesion: 0.40
+Nodes (4): Signatory Selection in Generator Implementation Plan, Task 1: Fetch Signatories and Setup State in GeneratorForm, Task 2: Render Signatory Selection UI, Task 3: Update Generator Page and Verification
+
+### Community 61 - "Phase 08: Plan 02 Summary"
+Cohesion: 0.40
+Nodes (4): Performance, Phase 08: Plan 02 Summary, Task Commits, Verification
+
+### Community 62 - "activity-sheets/page.tsx"
+Cohesion: 0.60
+Nodes (4): ActivitySheetsPage(), buildHtmlTable(), parseMarkdownToHtml(), SavedLessonPlan
 
 ## Knowledge Gaps
-- **8 isolated node(s):** `@vercel/speed-insights`, `@types/node`, `@types/nodemailer`, `@types/react`, `@types/react-dom` (+3 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 439 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **8 isolated node(s):** `autoprefixer`, `postcss`, `@types/node`, `@types/nodemailer`, `@types/react` (+3 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 440 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `safeParseJson()` connect `safeParseJson` to `mastery-tracker/page.tsx`, `getModelFallbackList`, `Codebase Structure`, `DepEdLessonPlan`, `GeneratorForm.tsx`, `TemplateErrorBoundary`, `Existing Code Insights`, `v1 Requirements`, `Phase 8: Schema Validation & AI Error Resilience - Context`, `Architecture`?**
-  _High betweenness centrality (0.127) - this node is a cross-community bridge._
+- **Why does `safeParseJson()` connect `safeParseJson` to `mastery-tracker/page.tsx`, `Coding Conventions`, `DepEdLessonPlan`, `gemini.ts`, `TemplateErrorBoundary`, `Phase 08: Schema Validation & AI Error Resilience Verification Report`, `v1 Requirements`, `Phase 8: Schema Validation & AI Error Resilience - Context`, `GeneratorForm.tsx`, `Architecture`, `getModelFallbackList`?**
+  _High betweenness centrality (0.128) - this node is a cross-community bridge._
 - **Are the 21 inferred relationships involving `safeParseJson()` (e.g. with `Data Flow` and `Storing Unsanitized AI Responses in State`) actually correct?**
   _`safeParseJson()` has 21 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `@vercel/speed-insights`, `@types/node`, `@types/nodemailer` to the rest of the system?**
+- **What connects `autoprefixer`, `postcss`, `@types/node` to the rest of the system?**
   _8 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `mastery-tracker/page.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.13513513513513514 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `mastery-tracker/page.tsx` to `getModelFallbackList`, `safeParseJson`, `package.json`, `DepEdLessonPlan`, `react`, `GeneratorForm.tsx`, `TemplateErrorBoundary.tsx`, `LessonPlanPreview.tsx`?**
+  _Cohesion score 0.07891891891891892 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `mastery-tracker/page.tsx`, `safeParseJson`, `package.json`, `DepEdLessonPlan`, `gemini.ts`, `TemplateErrorBoundary`, `TemplateErrorBoundary.tsx`, `GeneratorForm.tsx`, `getModelFallbackList`, `quiz-maker/page.tsx`, `activity-sheets/page.tsx`?**
   _High betweenness centrality (0.060) - this node is a cross-community bridge._
 - **Are the 13 inferred relationships involving `TemplateErrorBoundary` (e.g. with `08-02-PLAN.md` and `Artifacts this phase produces`) actually correct?**
   _`TemplateErrorBoundary` has 13 INFERRED edges - model-reasoned connections that need verification._
-- **Should `getModelFallbackList` be split into smaller, more focused modules?**
-  _Cohesion score 0.07123034227567067 - nodes in this community are weakly interconnected._
+- **Should `safeParseJson` be split into smaller, more focused modules?**
+  _Cohesion score 0.05380852550663871 - nodes in this community are weakly interconnected._

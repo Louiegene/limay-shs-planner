@@ -1,8 +1,5 @@
 {
-  "0": "mastery-tracker/page.tsx",
-  "1": "getModelFallbackList",
   "2": "safeParseJson",
-  "3": "package.json",
   "5": "cot.ts",
   "6": "react",
   "8": "compilerOptions",

@@ -3,14 +3,10 @@
   "1": "getModelFallbackList",
   "2": "safeParseJson",
   "3": "package.json",
-  "4": "LessonPreview.tsx",
   "5": "cot.ts",
   "6": "react",
   "8": "compilerOptions",
-  "9": "dependencies",
-  "10": "test-smtp.js",
   "11": "next.config.js",
-  "12": "next-env.d.ts",
   "13": "SubjectForm.tsx",
   "14": "postcss.config.js"
 }

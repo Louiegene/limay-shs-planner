@@ -373,8 +373,8 @@
   },
   "supabase/schema.sql": {
     "mtime": 1778776809.1908944,
-    "seen": 1792407157.942967,
-    "ast_hash": "",
+    "seen": 1792409260.132334,
+    "ast_hash": "f403540d5b6ceb5f0d0076e6c4c8f2e5",
     "semantic_hash": ""
   },
   "vitest.config.ts": {
