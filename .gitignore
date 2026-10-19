@@ -34,6 +34,7 @@ yarn-error.log*
 .agents/
 .vercel
 .env*
+supabase
 
 # generated / large files
 tsconfig.tsbuildinfo
