@@ -28,7 +28,7 @@ yarn-error.log*
 
 # worktrees
 .worktrees/
-.superpowers/
+
 
 # agents
 .agents/
@@ -40,4 +40,7 @@ supabase
 tsconfig.tsbuildinfo
 package-lock.json
 public/assets/project-light-logo.png
-graphify-out/cache/
+graphify-out
+
+docs/superpowers
+.planning/
