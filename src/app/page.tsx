@@ -326,30 +326,30 @@ export default function LandingPage() {
                 </Link>
               </div>
             </div>
-            <div className="bg-[#004A83] dark:bg-[#002D54] text-white rounded-xl p-6 flex flex-col justify-between shadow-xs border border-[#003762]">
+            <div className="bg-[#004A83] dark:bg-slate-900 text-white rounded-xl p-6 flex flex-col justify-between shadow-xs border border-[#003762] dark:border-slate-800">
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-blue-200">
+                  <span className="text-xs font-bold uppercase tracking-wider text-blue-200 dark:text-emerald-400">
                     Centralized Registry
                   </span>
                 </div>
-                <h3 className="text-lg font-bold">
+                <h3 className="text-lg font-bold text-white dark:text-slate-100">
                   Teacher Administrative Portal
                 </h3>
-                <p className="text-xs text-blue-100/90 leading-relaxed">
+                <p className="text-xs text-blue-100/90 dark:text-slate-300 leading-relaxed">
                   Access your local registries of saved lesson plan drafts, subject curriculum guides (BOW), periodic exam blueprints, and item analysis reports in one place.
                 </p>
-                <div className="pt-2 text-xs space-y-1 text-blue-200">
+                <div className="pt-2 text-xs space-y-1 text-blue-200 dark:text-slate-400">
                   <p>• Local offline cache inspection</p>
                   <p>• Fast restore and editing</p>
                   <p>• Institutional user guide</p>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-blue-400/30">
+              <div className="mt-6 pt-4 border-t border-blue-400/30 dark:border-slate-800">
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center justify-center w-full min-h-[44px] px-4 py-2 text-xs font-bold bg-white text-[#004A83] hover:bg-blue-50 rounded-lg transition-colors shadow-2xs"
+                  className="inline-flex items-center justify-center w-full min-h-[44px] px-4 py-2 text-xs font-bold bg-white text-[#004A83] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 hover:bg-blue-50 rounded-lg transition-colors shadow-2xs"
                 >
                   <span>Launch Teacher Portal</span>
                 </Link>
