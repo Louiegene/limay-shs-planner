@@ -20,13 +20,13 @@
 
   .dark select option,
   .dark select optgroup {
-    background-color: #0f172a;
-    color: #f1f5f9;
+    background-color: #18181b;
+    color: #f4f4f5;
   }
 
   /* Accessible focus indicators */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-[#004A83];
+    @apply outline-2 outline-offset-2 outline-[#004A83] dark:outline-sky-400;
   }
 }
 
@@ -37,26 +37,26 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #f4f4f5;
 }
 
 .dark ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #18181b;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d4d4d8;
   border-radius: 9999px;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #3f3f46;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #a1a1aa;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #52525b;
 }
