@@ -48,10 +48,10 @@
     "semantic_hash": "256e5c47d58cf4224cddc2c1b79587f2"
   },
   "next-env.d.ts": {
-    "mtime": 1792403518.9424582,
-    "seen": 1792405093.963789,
-    "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
-    "semantic_hash": "2a74d3909800ca5467fa83b0ab4a4890"
+    "mtime": 1792405987.4228299,
+    "seen": 1792407157.942919,
+    "ast_hash": "8195d2c60ce847a459ae9d308d6a5724",
+    "semantic_hash": ""
   },
   "next.config.js": {
     "mtime": 1778776809.0546556,
@@ -114,10 +114,10 @@
     "semantic_hash": "e2ebada412c5e91f6b6e5e3a352b1483"
   },
   "src/app/layout.tsx": {
-    "mtime": 1789402600.4573538,
-    "seen": 1792405093.963797,
-    "ast_hash": "864e56a4addd41db13a51528f4431e8a",
-    "semantic_hash": "864e56a4addd41db13a51528f4431e8a"
+    "mtime": 1792407133.9892447,
+    "seen": 1792407157.94293,
+    "ast_hash": "432ea87bf9d9cd60611b3fff9bb7dcc7",
+    "semantic_hash": ""
   },
   "src/app/mastery-tracker/page.tsx": {
     "mtime": 1789622928.5608208,
@@ -132,10 +132,10 @@
     "semantic_hash": "be9b7e6784285c486126e97da7bdefc9"
   },
   "src/app/page.tsx": {
-    "mtime": 1789402812.5558333,
-    "seen": 1792405093.9638,
-    "ast_hash": "8b1fadc1408f52bc63ffc96799e11d72",
-    "semantic_hash": "8b1fadc1408f52bc63ffc96799e11d72"
+    "mtime": 1792406313.5687387,
+    "seen": 1792407157.942932,
+    "ast_hash": "16257b06eff5ac4c5021e37a08f8a24c",
+    "semantic_hash": ""
   },
   "src/app/presentation/page.tsx": {
     "mtime": 1789393415.436927,
@@ -240,10 +240,10 @@
     "semantic_hash": "401325c57af37db7753402817b5064dc"
   },
   "src/components/navigation/AppFooter.tsx": {
-    "mtime": 1789392424.4473145,
-    "seen": 1792405093.963812,
-    "ast_hash": "eace6a03c718c0115e6c763de10233cd",
-    "semantic_hash": "eace6a03c718c0115e6c763de10233cd"
+    "mtime": 1792406210.4458323,
+    "seen": 1792407157.942949,
+    "ast_hash": "942a72facb6f8ec251c56a834bde8a25",
+    "semantic_hash": ""
   },
   "src/components/navigation/AppHeader.tsx": {
     "mtime": 1789400019.512436,
@@ -342,10 +342,10 @@
     "semantic_hash": "9180d2c22dd3a49ade7c6b123a90b9e8"
   },
   "tailwind.config.ts": {
-    "mtime": 1789233481.4637127,
-    "seen": 1792405093.963823,
-    "ast_hash": "80b8bcd93e0de2e7eeca6632adf91b97",
-    "semantic_hash": "80b8bcd93e0de2e7eeca6632adf91b97"
+    "mtime": 1792406116.389584,
+    "seen": 1792407157.942967,
+    "ast_hash": "b24adf789b93b1e5e250424edf3fdf59",
+    "semantic_hash": ""
   },
   "tests/assessment.test.ts": {
     "mtime": 1789622960.7714016,
@@ -370,5 +370,359 @@
     "seen": 1792405093.963826,
     "ast_hash": "d6e6b93fb360c85a309fc32ca6ebeb9b",
     "semantic_hash": "d6e6b93fb360c85a309fc32ca6ebeb9b"
+  },
+  "src/components/navigation/AppSidebar.tsx": {
+    "mtime": 1792407103.4163935,
+    "seen": 1792407157.942952,
+    "ast_hash": "dee4cd8274cab84422af9e225996b12c",
+    "semantic_hash": ""
+  },
+  "supabase/schema.sql": {
+    "mtime": 1778776809.1908944,
+    "seen": 1792407157.942967,
+    "ast_hash": "f403540d5b6ceb5f0d0076e6c4c8f2e5",
+    "semantic_hash": ""
+  },
+  "vitest.config.ts": {
+    "mtime": 1792405915.4415295,
+    "seen": 1792407157.942972,
+    "ast_hash": "095bd6d1f1c248cadd60b7226a4581ae",
+    "semantic_hash": ""
+  },
+  ".planning/INGEST-CONFLICTS.md": {
+    "mtime": 1788958308.6975124,
+    "seen": 1792407157.942973,
+    "ast_hash": "f813502e457358ddd149242a8c939f69",
+    "semantic_hash": ""
+  },
+  ".planning/PROJECT.md": {
+    "mtime": 1788958427.1862414,
+    "seen": 1792407157.9429739,
+    "ast_hash": "e85ab03bdc5b383d6ba3842d36bea67b",
+    "semantic_hash": ""
+  },
+  ".planning/REQUIREMENTS.md": {
+    "mtime": 1789229472.6917715,
+    "seen": 1792407157.9429739,
+    "ast_hash": "9adf178daf58cb51eed44622413ddf63",
+    "semantic_hash": ""
+  },
+  ".planning/ROADMAP.md": {
+    "mtime": 1789229580.9150572,
+    "seen": 1792407157.942975,
+    "ast_hash": "1ffadfd1e87eb6b2a7489f121409e00b",
+    "semantic_hash": ""
+  },
+  ".planning/STATE.md": {
+    "mtime": 1789229444.667253,
+    "seen": 1792407157.942976,
+    "ast_hash": "c364c2bd30881ffb2ff2f47a8ec87371",
+    "semantic_hash": ""
+  },
+  ".planning/codebase/ARCHITECTURE.md": {
+    "mtime": 1788957392.3064675,
+    "seen": 1792407157.942976,
+    "ast_hash": "9a442a2952c2b3e00ef960a421a23c1a",
+    "semantic_hash": ""
+  },
+  ".planning/codebase/CONCERNS.md": {
+    "mtime": 1788957495.1407719,
+    "seen": 1792407157.942977,
+    "ast_hash": "ea2f530b7233cda472f682ac7372a5d0",
+    "semantic_hash": ""
+  },
+  ".planning/codebase/CONVENTIONS.md": {
+    "mtime": 1788957437.7581325,
+    "seen": 1792407157.9429781,
+    "ast_hash": "9070588b8ef67bfde2aa4bee2f565c2a",
+    "semantic_hash": ""
+  },
+  ".planning/codebase/INTEGRATIONS.md": {
+    "mtime": 1788957169.6527147,
+    "seen": 1792407157.942979,
+    "ast_hash": "50e870b509120b526d995dc8593a8a80",
+    "semantic_hash": ""
+  },
+  ".planning/codebase/STACK.md": {
+    "mtime": 1788957061.3092468,
+    "seen": 1792407157.942979,
+    "ast_hash": "e8326f91a1438ca6a590d5a0ee465ab8",
+    "semantic_hash": ""
+  },
+  ".planning/codebase/STRUCTURE.md": {
+    "mtime": 1788957404.4344685,
+    "seen": 1792407157.94298,
+    "ast_hash": "93c4f35d2ca794d8b31cd3649d3e63c2",
+    "semantic_hash": ""
+  },
+  ".planning/codebase/TESTING.md": {
+    "mtime": 1788957448.708015,
+    "seen": 1792407157.942981,
+    "ast_hash": "6ddd60de53e6a6e56ceb1c337d459042",
+    "semantic_hash": ""
+  },
+  ".planning/intel/SYNTHESIS.md": {
+    "mtime": 1788958308.697629,
+    "seen": 1792407157.942982,
+    "ast_hash": "4e2d5593ed82978febabc162d38ba9d4",
+    "semantic_hash": ""
+  },
+  ".planning/intel/constraints.md": {
+    "mtime": 1788958308.6972759,
+    "seen": 1792407157.942982,
+    "ast_hash": "2120d502406074ecf79d4c3e81b769db",
+    "semantic_hash": ""
+  },
+  ".planning/intel/context.md": {
+    "mtime": 1788958308.6973956,
+    "seen": 1792407157.942983,
+    "ast_hash": "b90ebd3d6364d83c0ebf31cba932b351",
+    "semantic_hash": ""
+  },
+  ".planning/intel/decisions.md": {
+    "mtime": 1788958308.6969795,
+    "seen": 1792407157.9429839,
+    "ast_hash": "7575c801a4fe7ee2740ed73b491ba6bb",
+    "semantic_hash": ""
+  },
+  ".planning/intel/requirements.md": {
+    "mtime": 1788958308.6971548,
+    "seen": 1792407157.942985,
+    "ast_hash": "eec1d69ebee779654bd8da6acd24ad49",
+    "semantic_hash": ""
+  },
+  ".planning/onboarding/SUMMARY.md": {
+    "mtime": 1788958510.2121093,
+    "seen": 1792407157.942985,
+    "ast_hash": "3fb6aafea46f7db4004f47b7596e3b74",
+    "semantic_hash": ""
+  },
+  ".planning/phases/07-test-coverage-formula-hardening/07-01-PLAN.md": {
+    "mtime": 1788968078.253293,
+    "seen": 1792407157.942986,
+    "ast_hash": "76d5f95c66c97d1942219c601c446bf9",
+    "semantic_hash": ""
+  },
+  ".planning/phases/07-test-coverage-formula-hardening/07-01-SUMMARY.md": {
+    "mtime": 1788968561.2160835,
+    "seen": 1792407157.942987,
+    "ast_hash": "f53847e6fdb84f69763acb2b0d53b438",
+    "semantic_hash": ""
+  },
+  ".planning/phases/07-test-coverage-formula-hardening/07-02-PLAN.md": {
+    "mtime": 1788968089.6362522,
+    "seen": 1792407157.942987,
+    "ast_hash": "9cfae842d5431586b5b1baeab24f7a5b",
+    "semantic_hash": ""
+  },
+  ".planning/phases/07-test-coverage-formula-hardening/07-02-SUMMARY.md": {
+    "mtime": 1788968618.6078515,
+    "seen": 1792407157.942989,
+    "ast_hash": "8466362c2408d49be7844d01a59c6106",
+    "semantic_hash": ""
+  },
+  ".planning/phases/07-test-coverage-formula-hardening/07-CONTEXT.md": {
+    "mtime": 1788967565.8279502,
+    "seen": 1792407157.942989,
+    "ast_hash": "64ce278cd75fee180cb4275e4e90820f",
+    "semantic_hash": ""
+  },
+  ".planning/phases/07-test-coverage-formula-hardening/07-DISCUSSION-LOG.md": {
+    "mtime": 1788967592.0252447,
+    "seen": 1792407157.94299,
+    "ast_hash": "277f86f3d73df9bac69a15f70b0aaba2",
+    "semantic_hash": ""
+  },
+  ".planning/phases/07-test-coverage-formula-hardening/07-VERIFICATION.md": {
+    "mtime": 1788968683.5121555,
+    "seen": 1792407157.942991,
+    "ast_hash": "a40479f88ff802f210f8964a993aa581",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08-schema-validation-ai-error-resilience/08-01-PLAN.md": {
+    "mtime": 1788968978.6275961,
+    "seen": 1792407157.942991,
+    "ast_hash": "6b6f9253d3b32b0e3980442cc325e244",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08-schema-validation-ai-error-resilience/08-01-SUMMARY.md": {
+    "mtime": 1788969405.089386,
+    "seen": 1792407157.942992,
+    "ast_hash": "73c2582c9c866e34a8ecf5fbbb29307a",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08-schema-validation-ai-error-resilience/08-02-PLAN.md": {
+    "mtime": 1788968986.8442945,
+    "seen": 1792407157.942993,
+    "ast_hash": "38fc67bdcc5ea3aaf2b21d1056da3885",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08-schema-validation-ai-error-resilience/08-02-SUMMARY.md": {
+    "mtime": 1788969819.3414884,
+    "seen": 1792407157.942993,
+    "ast_hash": "58d6807ef8730beaad8ecf9ae8125388",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08-schema-validation-ai-error-resilience/08-CONTEXT.md": {
+    "mtime": 1788968839.6387937,
+    "seen": 1792407157.9429939,
+    "ast_hash": "af0dc08c77aa37a0a302675133c6a46f",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08-schema-validation-ai-error-resilience/08-DISCUSSION-LOG.md": {
+    "mtime": 1788968849.5022955,
+    "seen": 1792407157.9429948,
+    "ast_hash": "3c683c907638ac44cb49625281508fa0",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08-schema-validation-ai-error-resilience/08-UI-REVIEW.md": {
+    "mtime": 1789225569.458744,
+    "seen": 1792407157.942996,
+    "ast_hash": "f7d7d66e96811d95eac6dd5f3123c3fc",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08-schema-validation-ai-error-resilience/08-VERIFICATION.md": {
+    "mtime": 1788970089.19643,
+    "seen": 1792407157.942996,
+    "ast_hash": "36974479ba9b10a583327605dd17db39",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08.1-ui-polish-design-system-tokens/08.1-01-PLAN.md": {
+    "mtime": 1789227255.3360581,
+    "seen": 1792407157.942997,
+    "ast_hash": "61e605654ba3893a0edbea238f8f99da",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08.1-ui-polish-design-system-tokens/08.1-01-SUMMARY.md": {
+    "mtime": 1789228215.6328988,
+    "seen": 1792407157.942998,
+    "ast_hash": "5f11dc9e329294ee455e827463b31d39",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08.1-ui-polish-design-system-tokens/08.1-02-PLAN.md": {
+    "mtime": 1789227268.6727808,
+    "seen": 1792407157.942998,
+    "ast_hash": "b7dee78b2b65310029e1f7abd3e28575",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08.1-ui-polish-design-system-tokens/08.1-02-SUMMARY.md": {
+    "mtime": 1789229099.0970986,
+    "seen": 1792407157.9429991,
+    "ast_hash": "7b5407998cbdb3c90ae2a4a1bedf645a",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08.1-ui-polish-design-system-tokens/08.1-CONTEXT.md": {
+    "mtime": 1789226626.4273956,
+    "seen": 1792407157.943,
+    "ast_hash": "783ec4914f60447037038400ba704990",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08.1-ui-polish-design-system-tokens/08.1-UI-SPEC.md": {
+    "mtime": 1789226244.9156313,
+    "seen": 1792407157.943,
+    "ast_hash": "4c3e738498b8c394df2fec3908a290ce",
+    "semantic_hash": ""
+  },
+  ".planning/phases/08.1-ui-polish-design-system-tokens/08.1-VERIFICATION.md": {
+    "mtime": 1789229425.2877035,
+    "seen": 1792407157.943001,
+    "ast_hash": "621153d9120b519ba31acd632ed42f4a",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1778776809.0247555,
+    "seen": 1792407157.9430022,
+    "ast_hash": "25c6eb9f8beb276337d94169aab8183d",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-05-13-limay-shs-planner.md": {
+    "mtime": 1778776809.0369833,
+    "seen": 1792407157.943003,
+    "ast_hash": "4a646113bcfab9e71067e30c8b22c8ce",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-05-14-generator-signatory-selection.md": {
+    "mtime": 1778776809.2444098,
+    "seen": 1792407157.943003,
+    "ast_hash": "dc7b689857332e8608c8b4ae249cf2ab",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-05-14-signatories-module.md": {
+    "mtime": 1778776809.27798,
+    "seen": 1792407157.943004,
+    "ast_hash": "29597d0a4776e4b8116f5f78dcc8751c",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-05-15-favicon-update.md": {
+    "mtime": 1778801944.017048,
+    "seen": 1792407157.9430048,
+    "ast_hash": "5c075455bd93f936715fee52f162143d",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-05-13-limay-shs-planner-design.md": {
+    "mtime": 1778776809.037341,
+    "seen": 1792407157.9430048,
+    "ast_hash": "9557692872d55d01be7d67ade0c1095f",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-05-14-signatories-module-design.md": {
+    "mtime": 1778776809.2785797,
+    "seen": 1792407157.943006,
+    "ast_hash": "d7aae6b4caf2ba6b765d90d9a8193f7e",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-05-15-favicon-update-design.md": {
+    "mtime": 1778801884.4961138,
+    "seen": 1792407157.943007,
+    "ast_hash": "07ed68d3f42b328c4be576c49b937479",
+    "semantic_hash": ""
+  },
+  "public/assets/deped-logo.png": {
+    "mtime": 1778776809.2874174,
+    "seen": 1792407157.943007,
+    "ast_hash": "e8a8fefe9a78b7f5a98808d92a619d73",
+    "semantic_hash": ""
+  },
+  "public/assets/favicon_io/android-chrome-192x192.png": {
+    "mtime": 1778774560.0,
+    "seen": 1792407157.943008,
+    "ast_hash": "f62fc67eaf9221f192ab139d4326addb",
+    "semantic_hash": ""
+  },
+  "public/assets/favicon_io/android-chrome-512x512.png": {
+    "mtime": 1778774560.0,
+    "seen": 1792407157.9430091,
+    "ast_hash": "db18cdaa05f29367a2ace134cef1f7b7",
+    "semantic_hash": ""
+  },
+  "public/assets/favicon_io/apple-touch-icon.png": {
+    "mtime": 1778774560.0,
+    "seen": 1792407157.94301,
+    "ast_hash": "1650ed810b38810e732995e72ad5094e",
+    "semantic_hash": ""
+  },
+  "public/assets/favicon_io/favicon-16x16.png": {
+    "mtime": 1778774560.0,
+    "seen": 1792407157.943011,
+    "ast_hash": "7628c4be264becbff014a43b473853a8",
+    "semantic_hash": ""
+  },
+  "public/assets/favicon_io/favicon-32x32.png": {
+    "mtime": 1778774560.0,
+    "seen": 1792407157.943011,
+    "ast_hash": "265807f3c58d29190933d2a3adb3f17a",
+    "semantic_hash": ""
+  },
+  "public/assets/lshs-logo.png": {
+    "mtime": 1778776809.3087473,
+    "seen": 1792407157.943012,
+    "ast_hash": "44ce578b4fc4238c9c84ab2cddb49b0e",
+    "semantic_hash": ""
+  },
+  "public/assets/school-building.png": {
+    "mtime": 1789398268.5499234,
+    "seen": 1792407157.9430132,
+    "ast_hash": "c1367b0089997c21697401969093b70f",
+    "semantic_hash": ""
   }
 }
