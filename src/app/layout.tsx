@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import AppHeader from "@/components/navigation/AppHeader";
+import AppSidebar from "@/components/navigation/AppSidebar";
 import AppFooter from "@/components/navigation/AppFooter";
 import FeedbackWidget from "@/components/feedback/FeedbackWidget";
 import FirstTimeApiKeyChecker from "@/components/ui/FirstTimeApiKeyChecker";
@@ -39,12 +39,14 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col justify-between transition-colors duration-200 relative">
-        <AppHeader />
-        <div className="flex-1 flex flex-col w-full relative z-10">
-          {children}
+      <body className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200 relative antialiased">
+        <AppSidebar />
+        <div className="flex-1 flex flex-col w-full min-w-0 md:pl-64 transition-[padding] duration-200">
+          <main className="flex-1 flex flex-col w-full min-w-0">
+            {children}
+          </main>
+          <AppFooter />
         </div>
-        <AppFooter />
         <FeedbackWidget />
         <FirstTimeApiKeyChecker />
       </body>
